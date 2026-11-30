@@ -6,7 +6,7 @@ Tanggal: 2026-11-22. Merek tampilan: **donasi** (nama teknis app: `donasionline`
 - **USULAN** = rancangan yang diambil sebagai keputusan kerja; bisa diubah pemilik.
 - **ASUMSI** = diisi sementara karena sumbernya tidak diketahui; harus dikonfirmasi.
 
-Berkas: 00 ringkasan · 01 alur sistem · 02 alur data dan mesin status · 03 DFD · 04 ERD/DocType (otomatis) · 05 matriks keterlacakan (otomatis) · 06 keamanan, retensi, idempotensi · 07 integrasi keuangan PSAK · 08 celah, asumsi, risiko.
+Berkas: 00 ringkasan · 01 alur sistem · 02 alur data dan mesin status · 03 DFD · 04 ERD/DocType (otomatis) · 05 matriks keterlacakan (otomatis) · 06 keamanan, retensi, idempotensi · 07 integrasi keuangan PSAK · 08 celah, asumsi, risiko · 09 katalog API UI (berlaku; 05 = arsip dari katalog lama). Dokumen 01-04, 06-08 disegarkan 2026-11-30; tabel modul di bawah belum.
 
 ## 14 modul
 

@@ -87,3 +87,31 @@ erDiagram
 ```
 
 Catatan: Journal Entry, Cost Center, dan User adalah DocType ERPNext/Frappe. `Donation.je_receipt/je_amil/je_fee` mengikat jurnal PSAK (W4). Dimensi akuntansi `Dana` dan `Kampanye` berada pada GL Entry, bukan relasi ERD.
+
+
+## Tambahan sejak 2026-11-22 (ditulis tangan 2026-11-30; belum dihasilkan skrip)
+
+Bagian di atas dihasilkan dari `tools/spec_doctypes.py` dan tidak memuat perubahan berikut. Sumber kebenaran: JSON DocType di `apps/donasionline/donasionline/donasi_online/doctype/`.
+
+**DocType baru**
+| DocType | Jenis | Relasi keluar | Catatan |
+|---|---|---|---|
+| Penerusan Wakaf | transaksi, submittable | Kampanye Donasi, Mitra, (amended_from) | field: tanggal, jumlah, saldo_sebelum, nazhir_no_bwi, referensi_transfer, bukti, catatan. Peran: Petugas Donasi (draft), Akuntan Donasi dan System Manager (submit/cancel) |
+
+**Field baru pada DocType yang ada**
+| DocType | Field | Fungsi |
+|---|---|---|
+| Kampanye Donasi | `wakaf_mode` (Titipan ke nazhir mitra / Dikelola lembaga), `is_sample` | gerbang wakaf F4; penanda konten contoh |
+| Mitra | `nazhir_no_bwi`, `is_sample` | nomor registrasi nazhir tujuan titipan |
+| Pengaturan Donasi | `nazhir_terdaftar`, `nazhir_no_bwi`, `konten_contoh_dibersihkan` | gerbang mode Dikelola; penanda UI membaca konten server |
+| Donation | `doa_disembunyikan`, `doa_disembunyikan_alasan`, `doa_disembunyikan_oleh`, `doa_disembunyikan_pada` | moderasi doa |
+| Banner, Video Donasi, Penyaluran, Artikel | `is_sample` | penanda konten contoh |
+
+```mermaid
+erDiagram
+	"Penerusan Wakaf" }o--|| "Kampanye Donasi" : kampanye
+	"Penerusan Wakaf" }o--|| "Mitra" : mitra
+	"Kampanye Donasi" }o--o| "Mitra" : mitra_nazhir_tujuan
+```
+
+**Laporan (Script Report)**: Donasi Belum Dijurnal, Saldo Titipan Wakaf, Moderasi Doa.
