@@ -3,6 +3,17 @@
 Dibuat 2026-11-30 dari dokumen 08 (celah) dan 09 (katalog API). Konteks penting: **DocType (±37) dan API (±70 method) sudah dibangun dan teruji (60 tes)**. Sprint di bawah menutup celah yang tersisa, bukan membangun dari nol.
 Ukuran: S ≤ 0,5 hari, M ≈ 1–2 hari, L > 2 hari. "Butuh pemilik" = tak bisa jalan tanpa keputusan/akses dari pemilik.
 
+## Kemajuan (diperbarui 2026-11-30)
+| ID | Status |
+|---|---|
+| 3.1 | SELESAI: kanal WhatsApp (waspace) dipilih, kunci tersimpan di Pengaturan Donasi (tidak di git) |
+| 3.2 | SEBAGIAN: pesan uji dan permintaan OTP terkirim ke WA pemilik (TERBUKTI diterima). Verifikasi kode lewat UI belum diuji; tes otomatis kegagalan kirim belum ada |
+| 3.3 | SEBAGIAN: `donasionline_otp_dev_echo` = 0 di `donasi.localhost`. Tes otomatis bahwa kode tak bocor belum ditulis |
+| 7.5 | SELESAI: 4 volume `sedekah-erp_*` dihapus atas izin pemilik |
+| 1.4, 4.2, 3.4, 5.2 | KEPUTUSAN: 1.4 nanti; 4.2 qurban nanti; 3.4 diam-diam (donor tidak diberi tahu); 5.2 menunggu kunci Turnstile (menjelang produksi) |
+| 2.3 | DITUNDA sampai ada URL publik; pelunasan lewat polling |
+| lainnya | BELUM dimulai |
+
 ## Sprint 1 — Verifikasi nyata UI dan siap tampil
 Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 | ID | Tugas | Ukuran | Selesai bila |
