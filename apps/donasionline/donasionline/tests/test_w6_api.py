@@ -561,6 +561,15 @@ class TestApi(IntegrationTestCase):
 			survey.submit("SRV-NGAWUR", 1)
 		self.assertFalse(survey.get(lang="en")["enabled"])  # belum ada survei EN
 
+	def test_baik_missions_publik(self):
+		frappe.set_user("Guest")
+		ms = baik.missions()
+		self.assertTrue(ms)
+		m = ms[0]
+		for k in ("slug", "type", "title", "voucherAmount", "voucherLeft", "minDurationSec", "maxDurationSec", "campaignTitle", "sponsorName"):
+			self.assertIn(k, m)
+		self.assertEqual(m["sponsorName"], "Hamba Allah")
+
 	def test_baik_start_claim_release(self):
 		frappe.set_user("Guest")
 		ms = baik.missions()

@@ -51,6 +51,7 @@ const R = [
   ['POST', /^\/api\/notifications$/, 'notification.mark_read'],
   ['GET', /^\/api\/satisfaction-survey$/, 'survey.get', (m, q) => ({ donation: q.donationId })],
   ['POST', /^\/api\/satisfaction-survey$/, 'survey.submit'],
+  ['GET', /^\/api\/baik\/missions$/, 'baik.missions'],
   ['POST', /^\/api\/baik\/start$/, 'baik.start'],
   ['POST', /^\/api\/baik\/claim$/, 'baik.claim'],
   ['POST', /^\/api\/baik\/release$/, 'baik.release'],

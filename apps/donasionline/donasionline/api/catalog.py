@@ -46,6 +46,7 @@ ENDPOINTS = [
 	("GET", "/api/satisfaction-survey", "survey.get", True, "test_survei", ""),
 	("POST", "/api/satisfaction-survey", "survey.submit", True, "test_survei", ""),
 	("GET", "/api/captcha/config", "captcha.config", True, "test_captcha_config", "hanya site key Turnstile; guard di donation.create, auth.request_otp, survey.submit (tamu)"),
+	("GET", "/api/baik/missions", "baik.missions", True, "test_baik_missions_publik", "daftar misi + sisa voucher; UI memuatnya saat start"),
 	("POST", "/api/baik/start", "baik.start", False, "test_baik_start_claim_release", "klaim TIDAK membuat Donation/jurnal (E18 diblokir F22)"),
 	("POST", "/api/baik/claim", "baik.claim", False, "test_baik_start_claim_release", ""),
 	("POST", "/api/baik/release", "baik.release", False, "test_baik_start_claim_release", ""),

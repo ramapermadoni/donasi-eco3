@@ -84,5 +84,8 @@ def missions():
 		left = None
 		if m.sponsor_pool and m.voucher_amount:
 			left = int(frappe.db.get_value("Pool Sponsor Kebaikan", m.sponsor_pool, "pool_available") // m.voucher_amount)
-		out.append({"slug": m.slug, "type": m.mission_type, "title": m.title, "icon": m.icon, "instruction": m.instruction, "meaning": m.meaning, "dzikirName": m.dzikir_name, "arabicText": m.arabic_text, "latinText": m.latin_text, "targetCount": m.target_count, "targetDurationSec": m.target_duration_sec, "voucherAmount": m.voucher_amount, "voucherLeft": left})
+		out.append({"slug": m.slug, "type": m.mission_type, "title": m.title, "icon": m.icon, "instruction": m.instruction, "meaning": m.meaning, "dzikirName": m.dzikir_name, "arabicText": m.arabic_text, "latinText": m.latin_text, "targetCount": m.target_count, "targetDurationSec": m.target_duration_sec, "voucherAmount": m.voucher_amount, "voucherLeft": left,
+			"minDurationSec": m.min_duration_sec, "maxDurationSec": m.max_duration_sec, "shareText": m.share_text, "shareUrl": m.share_url,
+			"campaignTitle": (frappe.db.get_value("Kampanye Donasi", m.kampanye, "title") or frappe.db.get_value("Kampanye Donasi", m.kampanye, "nama_kampanye")) if m.kampanye else None,
+			"sponsorName": "Hamba Allah"})
 	return out

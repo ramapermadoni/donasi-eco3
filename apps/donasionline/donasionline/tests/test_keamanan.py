@@ -48,3 +48,28 @@ class TestKeamananKeluaran(IntegrationTestCase):
 		self.assertTrue(n)
 		frappe.db.set_value("Halaman Legal", n, "body_html", PAYLOAD)
 		self.bersih(content.legal(frappe.db.get_value("Halaman Legal", n, "slug"), "id")["html"])
+
+
+class TestBundleBahasaInggris(IntegrationTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
+
+	def test_bundle_memuat_terjemahan_inggris_yang_dibersihkan(self):
+		frappe.db.set_value("Pengaturan Donasi", None, "konten_contoh_dibersihkan", 1)
+		k = frappe.db.get_value("Kampanye Donasi", {"is_active": 1, "is_system": 0, "status": ["!=", "draft"]})
+		if not k:
+			c = frappe.get_doc({"doctype": "Kampanye Donasi", "kode_kampanye": "EN-UJI", "nama_kampanye": "Uji EN", "slug": "uji-en", "fund_type": "infak_bebas",
+				"program": frappe.db.get_value("Kampanye Donasi", {}, "program"), "is_active": 1, "status": "aktif"}).insert(ignore_permissions=True)
+			k = c.name
+		frappe.db.set_value("Kampanye Donasi", k, {"title_en": "English Title", "description_en": PAYLOAD})
+		slug = frappe.db.get_value("Kampanye Donasi", k, "slug")
+		b = content.bundle()
+		self.assertTrue(b["replace"])
+		self.assertEqual(b["en"][slug]["title"], "English Title")
+		self.bersih_en(b["en"][slug]["body"])
+
+	def bersih_en(self, teks):
+		low = teks.lower()
+		for k in BAHAYA:
+			self.assertNotIn(k, low)

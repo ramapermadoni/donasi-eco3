@@ -142,20 +142,22 @@ def _bundle():
 	from donasionline.api._util import raised
 
 	flt = {"is_active": 1, "is_system": 0, "status": ["!=", "draft"]}
-	rows = frappe.get_all("Kampanye Donasi", flt, ["name", "slug", "title", "nama_kampanye", "image_url", "target_amount", "description", "organizer_name", "organizer_avatar", "is_featured", "featured_excerpt", "home_rank"], order_by="creation desc", limit=1000)
+	rows = frappe.get_all("Kampanye Donasi", flt, ["name", "slug", "title", "nama_kampanye", "image_url", "target_amount", "description", "organizer_name", "organizer_avatar", "is_featured", "featured_excerpt", "home_rank", "title_en", "description_en"], order_by="creation desc", limit=1000)
 	rows.sort(key=lambda r: (r.home_rank is None, r.home_rank or 0))
-	campaigns, details, featured = [], {}, {}
+	campaigns, details, featured, en = [], {}, {}, {}
 	for r in rows:
 		got, target = raised(r.name), float(r.target_amount or 0)
 		campaigns.append({"slug": r.slug, "image": r.image_url, "title": r.title or r.nama_kampanye, "raised": _kompak(got), "percent": int(got * 100 // target) if target else 0})
 		details[r.slug] = {"target": int(target), "organizer": {"name": r.organizer_name, "avatar": r.organizer_avatar}, "description": clean(r.description) or ""}
+		if r.title_en or r.description_en:  # terjemahan Inggris hanya untuk kampanye yang memilikinya (selebihnya tetap Indonesia)
+			en[r.slug] = {k: v for k, v in (("title", r.title_en), ("body", clean(r.description_en))) if v}
 		if r.is_featured and not featured:
 			featured = {"slug": r.slug, "excerpt": r.featured_excerpt or "", "goal": _kompak(target)}
 	banners = [{"href": b.href, "src": b.src, "alt": b.alt} for b in frappe.get_all("Banner", {"enabled": 1}, ["href", "src", "alt"], order_by="sort_order asc")]
 	mitra = []
 	for m in frappe.get_all("Mitra", ["slug", "mitra_name", "mitra_type", "avatar_url", "instagram", "campaign_count", "total_raised"], order_by="mitra_name asc"):
 		mitra.append({"slug": m.slug, "name": m.mitra_name, "type": m.mitra_type, "img": m.avatar_url, "count": m.campaign_count or 0, "total": "Rp {:,.0f}".format(m.total_raised or 0).replace(",", "."), "ig": m.instagram, "campaigns": []})
-	return {"banners": banners, "campaigns": campaigns, "details": details, "featured": featured, "totalCampaigns": len(campaigns), "mitra": mitra, "videos": video_list()}
+	return {"banners": banners, "campaigns": campaigns, "details": details, "featured": featured, "totalCampaigns": len(campaigns), "en": en, "mitra": mitra, "videos": video_list()}
 
 
 @frappe.whitelist(allow_guest=True)

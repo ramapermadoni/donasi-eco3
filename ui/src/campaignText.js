@@ -3,6 +3,11 @@
 import en from './data/campaigns-en.json'
 import { isEn } from './i18n'
 
+// Terjemahan dari server menggantikan berkas statis (yang berasal dari situs lain) setelah konten contoh dibersihkan
+export function setCampaignEn(next) {
+  for (const k of Object.keys(en)) delete en[k]
+  Object.assign(en, next || {})
+}
 export const ctitle = (c) => (isEn.value && en[c.slug]?.title) || c.title
 export const cexcerpt = (slug, d) => (isEn.value && en[slug]?.description) || d
 export const cbody = (slug, d) => (isEn.value && en[slug]?.body) || d
