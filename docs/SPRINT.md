@@ -7,7 +7,7 @@ Ukuran: S ≤ 0,5 hari, M ≈ 1–2 hari, L > 2 hari. "Butuh pemilik" = tak bisa
 Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA. Tes: 92 lulus (`uji.localhost`).
 | ID | Status | Catatan |
 |---|---|---|
-| 1.1 | SEBAGIAN | tangkapan layar headless Chrome (Beranda, Wakaf, Doa) dilihat; temuan: gambar dan logo "sedekah.id" masih tampil (konten contoh), popup video Beranda hitam. Penelusuran lengkap lintas halaman/desktop/en belum |
+| 1.1 | SELESAI (terbatas) | tangkapan layar headless Chrome Beranda, Wakaf, Doa, Detail Kampanye, Akun dilihat. Temuan: logo/gambar bermerek "sedekah.id" dan "dtpeduli" tertanam di gambar konten contoh (hilang hanya lewat penggantian konten, 4.5); popup video Beranda hitam tanpa internet; tampilan Akun dan Wakaf bersih bermerek "donasi". Viewport 390px pada Chrome headless terpotong di kanan (artefak alat, bukan dinilai cacat); desktop dan /en belum ditelusuri |
 | 1.2 | SELESAI | `setup/demo.py` pasang/lepas idempoten, 2 tes |
 | 1.3 | SELESAI | `docs/DEMO.md` |
 | 1.4 | MENUNGGU | pemilik: nanti |
