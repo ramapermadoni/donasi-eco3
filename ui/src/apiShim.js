@@ -6,7 +6,7 @@ const BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
 const M = BASE + '/api/method/donasionline.api.'
 const CRED = BASE ? 'include' : 'same-origin'
 // Tulis oleh tamu yang dijaga anti-bot (Turnstile); pengguna login tidak ditantang (server mengabaikan token mereka).
-const GUARDED = new Set(['donation.create', 'auth.request_otp', 'survey.submit'])
+const GUARDED = new Set(['donation.create', 'auth.request_otp', 'auth.register_donor', 'survey.submit'])
 let loggedIn = false
 let captchaCfg = null
 // [HTTP, regex path, method, pemeta argumen (match, query, body) -> params]

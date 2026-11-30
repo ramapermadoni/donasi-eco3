@@ -70,6 +70,9 @@ class TestCaptcha(IntegrationTestCase):
 			auth.request_otp("081234567890")
 		with self.assertRaises(frappe.ValidationError):
 			donation.create(campaign_id="sedekah", amount=10000)
+		with self.assertRaises(frappe.ValidationError):
+			auth.register_donor(name="Bot", phone="081234567899")
+		self.assertFalse(frappe.db.exists("Donor", {"phone": "6281234567899"}))
 		s = survey.get(lang="id")
 		if s.get("enabled"):
 			with self.assertRaises(frappe.ValidationError):

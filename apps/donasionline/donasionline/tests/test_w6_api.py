@@ -328,7 +328,7 @@ class TestApi(IntegrationTestCase):
 		import json
 
 		self.new_donor()
-		pid = self.make_donation(message="Doa saya, hubungi 0812xxxx", amount=7000)
+		pid = self.make_donation(message="Doa saya, semoga sehat selalu", amount=7000)
 		self.pay(pid)
 		dname = frappe.db.get_value("Donation", {"gateway_order_id": pid}, "name")
 		owner = frappe.session.user

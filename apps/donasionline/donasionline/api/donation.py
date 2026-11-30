@@ -50,13 +50,18 @@ def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_
 	mitra = None
 	if ref and REF_RE.match(ref):
 		mitra = frappe.db.get_value("Mitra", {"slug": ref})  # abaikan bila tak dikenal (aturan handover 04 bag. 2)
+	from donasionline import doa_filter
+
+	pesan = (message or "").strip()[:500] or None
+	curiga = doa_filter.alasan_curiga(pesan)  # doa mencurigakan disembunyikan otomatis; donasi tetap tercatat
 	lim = lambda v: (v or None) and str(v)[:100]
 	donor = frappe.db.get_value("Donor", {"user": frappe.session.user}) if frappe.session.user != "Guest" else None
 	doc = frappe.get_doc(
 		{
 			"doctype": "Donation", "gateway_order_id": new_public_id(), "status": "Pending", "donor": donor,
 			"donor_name": (donor_name or "").strip()[:140] or "Hamba Allah", "donor_phone": norm_phone(donor_phone) if donor_phone else None,
-			"is_anonymous": 1 if str(is_anonymous).lower() in ("1", "true") else 0, "message": (message or "").strip()[:500] or None,
+			"is_anonymous": 1 if str(is_anonymous).lower() in ("1", "true") else 0, "message": pesan,
+			"doa_disembunyikan": 1 if curiga else 0, "doa_disembunyikan_alasan": f"Otomatis: {curiga}" if curiga else None, "doa_disembunyikan_pada": now_datetime() if curiga else None,
 			"fund_type": c.fund_type, "program": c.program, "kampanye": c.name, "campaign_title": c.title or c.nama_kampanye,
 			"amount": amount, "currency": "IDR", "idr_equivalent": amount, "donation_type": "one_time" if type != "recurring" else "recurring",
 			"mitra": mitra, "ref": ref if mitra else None, "utm_source": lim(utm_source), "utm_medium": lim(utm_medium), "utm_campaign": lim(utm_campaign),

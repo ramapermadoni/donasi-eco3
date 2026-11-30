@@ -89,7 +89,10 @@ def verify_otp(phone, code):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=5, seconds=600)
-def register_donor(name, phone, email=None, birthdate=None, city=None, job=None, goal=None, source=None):
+def register_donor(name, phone, email=None, birthdate=None, city=None, job=None, goal=None, source=None, cf_token=None):
+	from donasionline import captcha
+
+	captcha.require(cf_token)
 	p = norm_phone(phone)
 	name = (name or "").strip()
 	if len(name) < 2:

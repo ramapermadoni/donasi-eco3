@@ -23,7 +23,7 @@ Kolom Status: **TERUJI** (ada tes yang lulus), **KODE** (ada di kode, belum diuj
 | Pemisahan tugas Penerusan Wakaf | Petugas membuat draft; hanya Akuntan Donasi/System Manager submit/cancel; submit wajib referensi transfer; saldo titipan dihitung dari donasi Paid dikurangi penerusan ter-submit | TERUJI |
 | Konten contoh | pembersihan `konten_contoh.bersihkan` default dry-run; kampanye inti (`sedekah`, `zakat-*`, `wakaf-umum`, `fidyah`) tak pernah dihapus; kampanye berdonasi/berjadwal dinonaktifkan, tidak dihapus | TERUJI |
 | Penulisan API | method tamu menulis dengan `ignore_permissions=True`; validasi dan pemeriksaan kepemilikan di dalam method adalah satu-satunya penjaga | KODE; tinjau tiap method baru |
-| Anti-bot | belum ada CAPTCHA pada endpoint tulis tamu (donasi, OTP, amin, survei) | BELUM |
+| Anti-bot | Cloudflare Turnstile untuk tamu pada donation.create, auth.request_otp, auth.register_donor, survey.submit; aktif bila `turnstile_secret_key` ada di site_config; amin tidak ditantang (dibatasi laju dan maks 10). Verifikasi tertutup bila Cloudflare tak terjangkau | TERUJI (mock Cloudflare). Widget di UI belum teruji di browser dengan domain yang didaftarkan |
 | Pengiriman OTP/pengingat | kanal WA/email diatur lewat Pengaturan; OTP dev-echo harus dimatikan di produksi (`donasionline_otp_dev_echo`) | BELUM terbukti dengan kanal nyata |
 
 ## Idempotensi
@@ -48,3 +48,25 @@ Kolom Status: **TERUJI** (ada tes yang lulus), **KODE** (ada di kode, belum diuj
 | Doa Amin | mengikuti Donation; nama pelaku dikosongkan saat akun dihapus | — |
 | Penerusan Wakaf | permanen (catatan keuangan) | — |
 | Alasan moderasi doa | mengikuti Donation | — |
+
+## Audit penulisan oleh tamu dan `ignore_permissions` (Sprint 5.4, 2026-11-30)
+Dasar: kode `api/*.py` yang dibaca pada sesi ini dan tes di `tests/`. Method yang menulis lewat `ignore_permissions=True` hanya aman karena validasi di dalam method; tabel ini mencatat penjaganya.
+
+| Method (tamu) | Menulis | Penjaga | Tes |
+|---|---|---|---|
+| donation.create | Donation | batas laju 20/mnt, Turnstile (tamu), nominal/mata uang/kampanye/gerbang wakaf, panjang UTM, filter doa otomatis | test_donasi_validasi_dan_atribusi, test_captcha, test_doa_filter |
+| payment.create | Permintaan Pembayaran | batas laju 20/mnt; butuh id donasi acak (tak tertebak); donasi harus Pending; metode aktif dan dalam batas; idempoten | test_donasi_pembayaran_webhook_paid |
+| payment.webhook | Permintaan Pembayaran, Donation | tanda tangan SHA-512 wajib, jumlah cocok, status hanya maju | test_pembayaran_status |
+| auth.request_otp | Permintaan OTP | batas laju 5/10 mnt, Turnstile | test_captcha, test_notify |
+| auth.verify_otp | Permintaan OTP, Donor (login) | batas laju 10/10 mnt, 5 percobaan, kode hash | test_otp_salah_dan_percobaan_dibatasi |
+| auth.register_donor | Donor, User, lalu mengirim OTP | batas laju 5/10 mnt, Turnstile (tamu). Catatan: pendaftaran tidak membuktikan kepemilikan nomor (siapa pun bisa mendaftarkan nomor orang lain); masuk tetap mensyaratkan OTP ke nomor itu | test_auth_alur_register_otp_login_me_logout, test_captcha |
+| doa.amin | Doa Amin | batas laju 60/mnt, maks 10 per pelaku, doa harus Paid dan tidak tersembunyi. TANPA Turnstile (per ketukan, akan mengganggu) | test_doa_amin_notifikasi |
+| survey.submit | Jawaban Survei | batas laju 10/mnt, Turnstile, rating dalam skala | test_survei, test_captcha |
+
+Method pengguna login memakai `current_donor()` atau pemeriksa kepemilikan (`_mine`, `_own`) sehingga hanya menyentuh data milik sendiri: recurring.*, baik.*, gamification.claim_reward, donor.update_profile, auth.set_avatar/delete_account, notification.mark_read. Method petugas (`doa.sembunyikan/tampilkan`, `payment.simulate_paid`) memakai `frappe.only_for`.
+
+**Keluaran XSS:** deskripsi kampanye (id/en), artikel, penyaluran, dan halaman legal melewati `clean_html`; diuji dengan payload `<script>`, `onerror`, `javascript:`, `<iframe>`, `onload` (tests/test_keamanan.py, 4 tes). Teks doa dan nama donor ditampilkan sebagai teks (bukan `v-html`).
+
+**IP klien dan batas laju (5.5):** nginx dalam stack menimpa `X-Forwarded-For` dengan alamat peer langsung, sehingga klien tidak bisa menyamar IP untuk menghindari batas (diuji: 12 permintaan dengan XFF berbeda tetap terkena 429 di permintaan ke-11). Konsekuensi untuk produksi: bila ada proxy/CDN di depan nginx, **semua klien tampak satu IP** dan saling membatasi. Atur `set_real_ip_from <alamat proxy tepercaya>` dan `real_ip_header X-Forwarded-For` (variabel `UPSTREAM_REAL_IP_ADDRESS` / `UPSTREAM_REAL_IP_HEADER` di image Frappe) pada nginx; jangan percaya header itu dari sumber lain. Di dev, semua permintaan dari host terlihat sebagai IP gerbang Docker.
+
+**Pemindai rahasia (5.6):** `tools/pindai_rahasia.sh` memindai baris yang ditambahkan; hook `.githooks/pre-push` menjalankannya. Aktifkan per salinan repo: `git config core.hooksPath .githooks`. Pola: token GitHub, kunci server Midtrans, kunci WA, Site/Secret Key Turnstile, kunci privat PEM.
