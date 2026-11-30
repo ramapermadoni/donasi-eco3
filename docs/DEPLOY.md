@@ -1,0 +1,56 @@
+# Penerapan ke bench Frappe produksi
+
+Status: jalur **Docker** (Dockerfile + compose di repo ini) sudah dipakai dan diuji. Jalur **bench tanpa Docker** di bawah disusun dari struktur app dan Dockerfile, **belum diuji pada bench bersih**; jalankan dulu di server staging.
+
+## Prasyarat
+- Frappe 16 + ERPNext 16 (diuji: frappe 16.56.0, erpnext 16.55.0, Python 3.14; image di-pin digest di `Dockerfile`).
+- MariaDB 11.8, Redis, nginx (bawaan bench/Docker Frappe), HTTPS dengan domain sendiri.
+- App `donasionline` ada di `apps/donasionline` pada repo ini (bukan di akar repo, jadi `bench get-app <url-repo>` langsung TIDAK cocok).
+
+## Opsi A: Docker (diuji)
+1. `docker build -t donasi-eco3:local .` lalu isi `.env` (`COMPOSE_PROJECT_NAME`, `SITE_NAME`, `HTTP_PORT`, kata sandi DB; `.env` tidak masuk git).
+2. `docker compose up -d`, lalu `docker compose restart frontend`.
+3. Untuk produksi: pasang reverse proxy HTTPS di depan nginx stack, dan atur penerusan IP asli (lihat 06 bagian "IP klien").
+
+## Opsi B: bench biasa (belum diuji)
+```
+# di server bench, dari folder bench
+git clone --depth 1 https://github.com/ramapermadoni/donasi-eco3.git /tmp/donasi
+cp -r /tmp/donasi/apps/donasionline apps/donasionline
+./env/bin/pip install -e apps/donasionline        # atau: uv pip install --python env/bin/python -e apps/donasionline
+echo donasionline >> sites/apps.txt
+bench --site SITE install-app donasionline
+bench --site SITE migrate
+bench restart
+```
+UI Vue hasil build sudah ada di `apps/donasionline/donasionline/public/ui` (ikut repo). Rebuild hanya bila UI diubah: `cd ui && npm ci && npm run build:gabung`, lalu commit hasilnya.
+
+## Konfigurasi site (site_config.json, rahasia, tidak masuk git)
+| Kunci | Fungsi |
+|---|---|
+| `midtrans_enabled`, `midtrans_production`, `midtrans_server_key`, `midtrans_client_key` | gateway Midtrans; atur lewat `tools/terapkan_midtrans.sh` (menguji kunci dulu). Produksi: `midtrans_production` = 1 dan kunci `Mid-server-...` |
+| `turnstile_site_key`, `turnstile_secret_key` | anti-bot Cloudflare Turnstile (kosong = nonaktif). Daftarkan domain produksi di dashboard Turnstile |
+| `donasionline_otp_dev_echo` | **harus 0 atau tidak ada di produksi** (bila 1, kode OTP dikembalikan ke browser) |
+| `allow_cors` | hanya bila UI dilayani dari domain lain |
+
+Setelah mengubah site_config: mulai ulang backend (dan frontend bila memakai Docker).
+
+## Pengaturan lewat Desk (Pengaturan Donasi)
+- Identitas lembaga (`org_*`), `legal_approved` setelah halaman Legal ditinjau penasihat hukum.
+- Kanal OTP/pengingat: `otp_channel`, `wa_url` (HTTPS), `wa_token` (password terenkripsi), `wa_auth_header`, `wa_body` (templat JSON berisi `{phone}` dan `{message}`).
+- Nazhir: `nazhir_terdaftar` + `nazhir_no_bwi` (mode Dikelola) atau nomor BWI per Mitra (mode Titipan).
+- Akuntansi: `posting_enabled` tetap 0 sampai aturan akuntansi disahkan akuntan (lihat docs/KEPUTUSAN.md).
+- Peran: Petugas Donasi, Akuntan Donasi (dibuat saat install); beri ke pengguna yang tepat.
+
+## Daftar periksa sebelum live
+1. `donasionline_otp_dev_echo` mati; OTP nyata diterima di ponsel uji.
+2. Kunci Midtrans produksi dipasang; Notification URL di dashboard Midtrans = `https://DOMAIN/api/method/donasionline.api.payment.webhook`; satu transaksi nyata nominal kecil dibuktikan lunas.
+3. Turnstile aktif dan domain terdaftar; donasi dan OTP dari UI lolos.
+4. Konten contoh dibersihkan (docs/KONTEN-CONTOH.md) setelah cadangan DB; konten sendiri terisi; gambar tidak lagi hotlink ke situs lain.
+5. Halaman Legal disetujui (`legal_approved`); izin lembaga (LAZ/BAZNAS/PUB) dan nazhir BWI terdokumentasi.
+6. Penerusan IP asli dari proxy diatur (batas laju per IP benar).
+7. Cadangan database terjadwal dan uji pemulihan.
+8. `bench --site SITE run-tests --app donasionline` lulus di staging (jangan di produksi).
+
+## Pembaruan
+Ambil perubahan app, `bench --site SITE migrate`, `bench restart` (Docker: rebuild image, `docker compose up -d`, `docker compose restart frontend`). Patch di `patches.txt` berjalan otomatis saat migrate. Cadangkan DB sebelum migrate.

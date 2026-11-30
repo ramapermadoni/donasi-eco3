@@ -1,6 +1,6 @@
 # 08. Celah, Asumsi, dan Risiko (jujur)
 
-Disegarkan 2026-11-30 terhadap kode HEAD. Katalog API: 09. Tanda: **TERBUKTI** (dijalankan), **KODE** (ada, belum dibuktikan nyata), **BELUM**.
+Disegarkan 2026-11-30 (diperbarui setelah Sprint 1–5, 7 sebagian) terhadap kode HEAD. Katalog API: 09. Tanda: **TERBUKTI** (dijalankan), **KODE** (ada, belum dibuktikan nyata), **BELUM**.
 
 ## Yang berubah sejak versi 2026-11-22
 - UI **sudah tersambung** ke backend (`apiShim.js`, mode gabung dan pisah); tidak lagi mode demo.
@@ -8,23 +8,23 @@ Disegarkan 2026-11-30 terhadap kode HEAD. Katalog API: 09. Tanda: **TERBUKTI** (
 - Penghapusan akun, avatar, wakaf dua mode, penerusan wakaf, konten contoh, moderasi doa sudah dibangun.
 
 ## Belum dibangun / belum terbukti
-1. **Pembayaran nyata**: VA sandbox lunas lewat simulator Midtrans (TERBUKTI, via polling). QRIS sandbox BELUM terbukti; popup Snap BELUM diuji di browser; webhook dari Midtrans belum pernah sampai (URL terowongan gagal) sehingga jalur webhook baru teruji secara lokal.
-2. **Pengiriman OTP dan pengingat** (WA/email): kanal belum terbukti. Di dev, kode OTP ditampilkan lewat banner (`donasionline_otp_dev_echo`); **harus dimatikan di produksi**.
+1. **Pembayaran nyata**: VA sandbox lunas lewat simulator Midtrans (TERBUKTI sebelumnya, via polling). Pembuatan tagihan QRIS dan GoPay (Snap) di sandbox TERBUKTI menghasilkan QR dan tautan (2026-11-30); pelunasan QRIS lewat simulator dan popup Snap di browser BELUM; webhook dari Midtrans belum pernah sampai (URL terowongan gagal) sehingga jalur webhook teruji lokal saja (8 tes status: failed, expired, tak cocok, tak dikenal, tidak mundur). Pembayaran terlambat setelah Expired ditolak (butuh penanganan manual).
+2. **OTP dan pengingat**: kanal WhatsApp (waspace) terpasang; pesan uji dan OTP TERBUKTI sampai ke ponsel pemilik; `donasionline_otp_dev_echo` = 0 di `donasi.localhost`; 6 tes pengiriman (header, badan, galat generik, kode/kunci tak bocor). Belum: verifikasi kode lewat UI oleh pemilik, pengingat Rutin ke nomor nyata, kanal email.
 3. **UI belum diperiksa saya di browser**: warna, kartu status wakaf, halaman Doa, tombol di Desk belum dilihat langsung.
 4. **Login lintas situs (mode pisah)**: cookie lintas situs belum diuji.
 5. **Aturan akuntansi F1–F29**: sebagian besar belum dijawab pemilik. Dipilih: F1 platform = amil berizin, F7 kas/bank, F25 ditahan, F4 wakaf dua mode. `posting_enabled=0`; semua aturan jurnal PROVISIONAL.
 6. **Wakaf, fidyah, qurban**: donasi tercatat penuh, tetapi jurnal diblokir (`BLOCKED_FUND_TYPES`); terlihat di laporan Donasi Belum Dijurnal. Aturan jurnalnya (F13, F23, dan akuntansi wakaf titipan) belum diputuskan.
 7. **Penerusan Wakaf**: nilai bruto, tanpa biaya (F25) dan tanpa jurnal.
 8. **Konten contoh**: kabar, penyaluran, artikel, video, mitra, cerita DT Peduli masih tampil sampai `konten_contoh.bersihkan` dijalankan (butuh persetujuan dan cadangan DB). Halaman yang masih statis: gamifikasi, daftar misi Jalan Kebaikan, Qurban, teks kampanye berbahasa Inggris.
-9. **Moderasi doa**: tanpa penyaringan otomatis (nomor telepon, tautan, kata kasar); donor tidak diberi tahu bila doanya disembunyikan (kebijakan belum diputuskan).
+9. **Moderasi doa**: penyaringan otomatis ada (nomor telepon, tautan, email, kata terlarang; doa tersembunyi sejak dibuat, muncul di laporan Moderasi Doa), tetapi daftar kata sederhana dan dapat melewatkan variasi. Donor tidak diberi tahu bila doanya disembunyikan (keputusan pemilik: diam-diam).
 10. **Qurban**: ditunda; jenis dana `qurban` diblokir di jurnal.
 11. **Refund, nonhalal**: ditunda (lihat 07).
-12. **Anti-bot**: tidak ada CAPTCHA pada endpoint tulis tamu.
-13. **Rate limit**: berbasis IP; di belakang proxy perlu penerusan IP asli di nginx.
-14. **Sanitasi HTML**: belum ada tes payload `<script>`.
+12. **Anti-bot**: Cloudflare Turnstile terpasang untuk tamu di donation.create, auth.request_otp, auth.register_donor, survey.submit (7 tes dengan Cloudflare di-mock). BELUM teruji: widget di browser dengan domain yang didaftarkan. Amin tidak ditantang (dibatasi laju dan maks 10).
+13. **Rate limit**: berbasis IP; nginx stack tidak memercayai XFF dari klien (diuji). Di belakang proxy produksi semua klien tampak satu IP sampai penerusan IP asli diatur (06, DEPLOY).
+14. **Sanitasi HTML**: diuji (5 tes: kampanye id/en, artikel, penyaluran, legal, bundle en).
 15. **Kalkulator zakat sisi server**: tidak ada (hanya harga emas; konstanta zakat di UI).
-16. **Method tanpa rute UI**: `content.video_list`, `banners`, `quran_jar`, `mitra_list`, `mitra_detail`, `baik.missions`, `payment.instructions` (lihat 09 bag. 1.3).
-17. **Dokumen 01–04 dan 07** belum disegarkan terhadap perubahan terbaru (wakaf dua mode, penerusan, moderasi).
+16. **Method tanpa rute UI** (sengaja): `content.video_list`, `banners`, `quran_jar`, `mitra_list`, `mitra_detail`, `payment.instructions` (09 bag. 1.3).
+17. **Dokumen**: 01–04, 06–09 disegarkan; 04 punya bagian tambahan tulisan tangan (generator belum memuat Penerusan Wakaf). 09 diperiksa `tools/cek_katalog_api.py` (manual, belum di CI).
 
 ## ASUMSI (harus dikonfirmasi pemilik)
 - Rumus poin gamifikasi = total donasi Paid / `idr_per_point` (default 1); klaim hadiah mati bawaan.

@@ -1,6 +1,7 @@
 # 09. Katalog API untuk UI (backend = app Frappe `donasionline`)
 
 Sumber: `ui/src/apiShim.js` (route yang dipanggil UI) dicocokkan dengan `@frappe.whitelist` di `apps/donasionline/donasionline/api/*.py`.
+Pemeriksa otomatis: `python3 tools/cek_katalog_api.py` (setiap method whitelisted harus tercatat di sini; setiap rute shim harus menunjuk method yang ada).
 Dokumen 05 dibuat dari katalog `sedekah.id` lama dan tidak lagi mencerminkan kode; dokumen ini yang berlaku.
 Catatan: kolom DocType dibaca dari kode (FAKTA); ringkasan perilaku yang bukan dari baris kode ditandai ASUMSI.
 
@@ -15,6 +16,7 @@ Midtrans --POST /api/method/donasionline.api.payment.webhook--> Frappe
 - App `donasionline` = backend tunggal. Docker hanya lingkungan dev/uji; produksi cukup bench Frappe + ERPNext + app ini.
 - Respons Frappe `{message: X}` dibuka shim menjadi `X`; galat menjadi `{error: "..."}`.
 - Mode gabung: UI dilayani Frappe (`UiRenderer`, build `npm run build:gabung`), satu domain. Mode pisah: `VITE_API_BASE` + cookie lintas situs.
+- Tamu yang menulis (donation.create, auth.request_otp, auth.register_donor, survey.submit) wajib menyertakan `cf_token` (Cloudflare Turnstile) bila `turnstile_secret_key` diatur di site_config; pengguna login tidak ditantang. Shim mengurus ini otomatis.
 - Tulis (POST) memakai header `X-Frappe-CSRF-Token` dari `auth.me` / `verify_otp`.
 - Tamu = `allow_guest=True`. "Login" = sesi Frappe milik User yang tertaut ke Donor. "Petugas" = peran Petugas Donasi / System Manager.
 
@@ -26,9 +28,9 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 | Route UI | Method | Akses | Parameter | DocType | Catatan |
 |---|---|---|---|---|---|
 | GET /api/auth/me | auth.me | tamu | - | Donor | `{user, csrf_token}`; user null bila belum masuk |
-| POST /api/auth/otp/request | auth.request_otp | tamu | phone | Permintaan OTP (tulis) | kirim via notify (WA/email); `dev_code` hanya bila `donasionline_otp_dev_echo` |
+| POST /api/auth/otp/request | auth.request_otp | tamu | phone, cf_token | Permintaan OTP (tulis) | kirim via notify (WA/email); `dev_code` hanya bila `donasionline_otp_dev_echo` |
 | POST /api/auth/otp/verify | auth.verify_otp | tamu | phone, code | Permintaan OTP, Donor | benar + donor ada → login; donor belum ada → `needs_register` |
-| POST /api/auth/register | auth.register_donor | tamu | name, phone, email, birthdate, city, job, goal, source | Donor, User (tulis) | membuat User Website + Donor |
+| POST /api/auth/register | auth.register_donor | tamu | name, phone, email, birthdate, city, job, goal, source, cf_token | Donor, User (tulis) | membuat User Website + Donor |
 | POST /api/auth/logout | auth.logout | login | - | - | |
 | POST /api/auth/delete-account | auth.delete_account | login | confirm="HAPUS" | Donor, Donation, Doa Amin, Jadwal Rutin, User | anonimkan, kosongkan pesan doa, batalkan jadwal, hapus avatar |
 | POST /api/donor/avatar | auth.set_avatar | login | preset atau berkas (FormData) | File, Donor | preset `/avatars/a01..a17.webp`; unggahan maks 2 MB, dicek magic byte |
@@ -63,12 +65,18 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 | GET /api/legal | content.legal | Halaman Legal, Pengaturan Donasi | |
 | GET /api/content/bundle | content.bundle | Pengaturan Donasi + konten | hanya berisi bila `konten_contoh_dibersihkan`; UI lalu menimpa konten statis |
 | GET /api/gold-price | zakat.gold_price | Harga Emas | cadangan 2.300.000 |
-Tersedia di backend tetapi belum dirutekan shim: `content.video_list`, `content.banners`, `content.quran_jar`, `content.mitra_list`, `content.mitra_detail`, `baik.missions`, `payment.instructions`.
+Tersedia di backend tetapi belum dirutekan shim (sengaja dibiarkan; bundle konten dan berkas statis sudah memenuhi kebutuhan UI): `content.video_list`, `content.banners`, `content.quran_jar`, `content.mitra_list`, `content.mitra_detail`, `payment.instructions`.
+
+### 1.3b Anti-bot dan misi
+| Route UI | Method | Akses | Catatan |
+|---|---|---|---|
+| GET (langsung, bukan lewat route lama) | captcha.config | tamu | `{enabled, siteKey}`; hanya site key, secret tidak pernah keluar |
+| GET /api/baik/missions | baik.missions | tamu | misi + sisa voucher; UI memuatnya saat start dan menimpa data statis |
 
 ### 1.4 Donasi dan pembayaran (`donation.py`, `payment.py`)
 | Route UI | Method | Akses | DocType | Catatan |
 |---|---|---|---|---|
-| POST /api/donations | donation.create | tamu | Donation (tulis), Kampanye Donasi, Mitra, Donor | min Rp3.000, IDR saja; id publik acak (`gateway_order_id`); wakaf ditolak bila gerbang F4 tertutup; kedaluwarsa 24 jam |
+| POST /api/donations | donation.create | tamu (+cf_token) | Donation (tulis), Kampanye Donasi, Mitra, Donor | doa mencurigakan (nomor telepon, tautan, email, kata terlarang) tersembunyi otomatis via `doa_filter`, donasi tetap tercatat; min Rp3.000, IDR saja; id publik acak (`gateway_order_id`); wakaf ditolak bila gerbang F4 tertutup; kedaluwarsa 24 jam |
 | GET /api/payment/methods | payment.methods | tamu | Metode Pembayaran | |
 | GET /api/payment/snap-config | payment.snap_config | tamu | - | hanya client key |
 | POST /api/payment/create | payment.create | tamu | Permintaan Pembayaran (tulis), Donation.payment_method | idempoten per (donasi, metode); memanggil gateway (simulator atau Midtrans) |
@@ -80,7 +88,7 @@ Tersedia di backend tetapi belum dirutekan shim: `content.video_list`, `content.
 ### 1.5 Doa
 | Route UI | Method | Akses | DocType | Catatan |
 |---|---|---|---|---|
-| GET /api/doa | doa.list_doa | tamu | Donation | Paid, ada pesan, tidak disembunyikan, nama disamarkan |
+| GET /api/doa | doa.list_doa | tamu | Donation | Paid, ada pesan, tidak disembunyikan (manual atau otomatis), nama disamarkan |
 | GET /api/doa/untuk-diaminkan | doa.for_amin | tamu | Donation | |
 | POST /api/doa/:id/amin | doa.amin | tamu | Doa Amin (tulis) | maks 10 per pelaku per doa |
 | (bukan UI) doa.sembunyikan, doa.tampilkan | - | Petugas | Donation (doa_disembunyikan + alasan/oleh/pada) | dipakai lewat laporan Moderasi Doa di Desk |
@@ -151,10 +159,10 @@ content.bundle replace=true -> contentLoader menimpa data statis; halaman detail
 Tamu (tanpa login) dapat menulis: Donation, Permintaan Pembayaran, Permintaan OTP, Doa Amin, Jawaban Survei, Donor+User (register). Pengguna login: Donor, File, Jadwal Rutin, Sesi Kebaikan, Klaim Hadiah. Petugas: Donation (moderasi doa), Penerusan Wakaf (di Desk). Semua tulisan dari API memakai `ignore_permissions=True` setelah validasi di kode, jadi validasi di method adalah satu-satunya penjaga; jangan buka method baru tanpa pemeriksaan kepemilikan.
 
 ## 4. Celah yang diketahui
-1. Pembayaran QRIS Midtrans sandbox belum terbukti; Snap belum diuji di browser.
+1. Midtrans sandbox: pembuatan tagihan QRIS dan GoPay (Snap) terbukti menghasilkan QR dan tautan; pelunasan QRIS lewat simulator belum dibuktikan, popup Snap belum diuji di browser.
 2. Pengiriman OTP dan pengingat lewat WA/email belum dibuktikan dengan kanal nyata.
 3. Penerusan Wakaf bruto; fee (F25) dan jurnalnya belum ada.
 4. Halaman gamifikasi, misi Jalan Kebaikan (daftar), Qurban, dan teks kampanye berbahasa Inggris masih statis.
-5. Tidak ada penyaringan otomatis isi doa (nomor telepon, tautan) dan donor tidak diberi tahu bila doanya disembunyikan.
-6. Method tanpa rute shim di bagian 1.3 belum dipakai UI.
+5. Penyaringan doa otomatis hanya pola jelas (nomor, tautan, email, kata terlarang); donor tidak diberi tahu bila doanya disembunyikan (keputusan pemilik: diam-diam).
+6. Method tanpa rute shim di bagian 1.3 sengaja belum dipakai UI.
 7. Dokumen 01–04 dan 06–08 belum disegarkan terhadap perubahan sejak 2026-11-22.

@@ -3,16 +3,42 @@
 Dibuat 2026-11-30 dari dokumen 08 (celah) dan 09 (katalog API). Konteks penting: **DocType (±37) dan API (±70 method) sudah dibangun dan teruji (60 tes)**. Sprint di bawah menutup celah yang tersisa, bukan membangun dari nol.
 Ukuran: S ≤ 0,5 hari, M ≈ 1–2 hari, L > 2 hari. "Butuh pemilik" = tak bisa jalan tanpa keputusan/akses dari pemilik.
 
-## Kemajuan (diperbarui 2026-11-30)
-| ID | Status |
-|---|---|
-| 3.1 | SELESAI: kanal WhatsApp (waspace) dipilih, kunci tersimpan di Pengaturan Donasi (tidak di git) |
-| 3.2 | SEBAGIAN: pesan uji dan permintaan OTP terkirim ke WA pemilik (TERBUKTI diterima). Verifikasi kode lewat UI belum diuji; tes otomatis kegagalan kirim belum ada |
-| 3.3 | SEBAGIAN: `donasionline_otp_dev_echo` = 0 di `donasi.localhost`. Tes otomatis bahwa kode tak bocor belum ditulis |
-| 7.5 | SELESAI: 4 volume `sedekah-erp_*` dihapus atas izin pemilik |
-| 1.4, 4.2, 3.4, 5.2 | KEPUTUSAN: 1.4 nanti; 4.2 qurban nanti; 3.4 diam-diam (donor tidak diberi tahu); 5.2 menunggu kunci Turnstile (menjelang produksi) |
-| 2.3 | DITUNDA sampai ada URL publik; pelunasan lewat polling |
-| lainnya | BELUM dimulai |
+## Kemajuan (diperbarui 2026-11-30, akhir sesi 1)
+Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA. Tes: 92 lulus (`uji.localhost`).
+| ID | Status | Catatan |
+|---|---|---|
+| 1.1 | SEBAGIAN | tangkapan layar headless Chrome (Beranda, Wakaf, Doa) dilihat; temuan: gambar dan logo "sedekah.id" masih tampil (konten contoh), popup video Beranda hitam. Penelusuran lengkap lintas halaman/desktop/en belum |
+| 1.2 | SELESAI | `setup/demo.py` pasang/lepas idempoten, 2 tes |
+| 1.3 | SELESAI | `docs/DEMO.md` |
+| 1.4 | MENUNGGU | pemilik: nanti |
+| 2.1 | SEBAGIAN | tagihan QRIS sandbox terbukti dibuat (QR + gambar); pelunasan via simulator menunggu pemilik. Donasi uji `F2KqNVukt1fx7RSBsJdh` pending di `donasi.localhost` |
+| 2.2 | SEBAGIAN | tagihan GoPay/Snap menghasilkan redirect URL; popup di browser belum |
+| 2.3 | DITUNDA | sampai ada URL publik; polling berfungsi |
+| 2.4 | MENUNGGU | pemilik memilih tidak mengganti kunci sekarang |
+| 2.5 | SELESAI | 8 tes status pembayaran |
+| 3.1 | SELESAI | kanal WhatsApp |
+| 3.2 | SEBAGIAN | OTP terkirim dan 6 tes; verifikasi lewat UI menunggu pemilik |
+| 3.3 | SELESAI | dev-echo mati di `donasi.localhost`, tes kode tak bocor |
+| 3.4 | SELESAI (keputusan) | diam-diam |
+| 4.1 | SELESAI | misi dari server; gamifikasi sudah dari server; tes |
+| 4.2 | DITUNDA | pemilik: qurban nanti |
+| 4.3 | SELESAI | terjemahan kampanye dari server lewat bundle (aktif setelah pembersihan konten contoh); tes |
+| 4.4 | SELESAI (keputusan) | method tanpa rute dibiarkan, tercatat di 09 |
+| 4.5 | MENUNGGU | konten asli + tinjauan hukum |
+| 5.1 | SELESAI | `doa_filter`, 3 tes |
+| 5.2 | SELESAI (server+UI) | Turnstile; widget belum teruji di browser |
+| 5.3 | SELESAI | 5 tes XSS |
+| 5.4 | SELESAI | audit di 06; temuan: register_donor tanpa bukti kepemilikan nomor (dicatat), Turnstile ditambahkan |
+| 5.5 | SELESAI | diuji (XFF tak dipercaya); catatan produksi di 06/DEPLOY |
+| 5.6 | SELESAI | `tools/pindai_rahasia.sh` + `.githooks/pre-push` |
+| 5.7 | MENUNGGU | uji mode UI terpisah (domain berbeda) belum ada lingkungannya |
+| 6.1–6.7 | MENUNGGU | seluruh Sprint 6 menunggu akuntan (F2–F29) |
+| 7.1 | DIGANTI | bagian tambahan 04 ditulis tangan; generator tidak dijalankan agar arsip 05 tidak tertimpa |
+| 7.2 | SELESAI | tabel modul 00 |
+| 7.3 | SEBAGIAN | `tools/cek_katalog_api.py` (manual); belum di CI/hook |
+| 7.4 | SELESAI (tertulis) | `docs/DEPLOY.md`; jalur bench belum diuji di bench bersih |
+| 7.5 | SELESAI | volume lama dihapus |
+| 7.6 | SELESAI | digest sudah di-pin di Dockerfile dan README (2026-11-22) |
 
 ## Sprint 1 — Verifikasi nyata UI dan siap tampil
 Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
