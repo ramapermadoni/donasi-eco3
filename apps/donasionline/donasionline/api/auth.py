@@ -46,7 +46,10 @@ def me():
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=5, seconds=600)
-def request_otp(phone):
+def request_otp(phone, cf_token=None):
+	from donasionline import captcha
+
+	captcha.require(cf_token)
 	p = norm_phone(phone)
 	code = _send_otp(p)
 	out = {"ok": True, "phone": p}

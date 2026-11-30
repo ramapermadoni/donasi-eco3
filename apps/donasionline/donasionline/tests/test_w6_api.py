@@ -543,6 +543,13 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(auth.google_status(), {"enabled": False})
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
+	def test_captcha_config(self):
+		"""Rincian ada di tests/test_captcha.py; di sini hanya memastikan config tak membocorkan secret dan nonaktif tanpa kunci."""
+		from donasionline.api import captcha as api_captcha
+
+		frappe.local.conf.pop("turnstile_secret_key", None)
+		self.assertEqual(api_captcha.config(), {"enabled": False, "siteKey": ""})
+
 	def test_survei(self):
 		frappe.set_user("Guest")
 		s = survey.get(donation="apa-saja", lang="id")

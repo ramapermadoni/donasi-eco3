@@ -30,7 +30,10 @@ def _wakaf_dibuka(c):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=60)
 def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_anonymous=0, message=None, ref=None, currency="IDR",
-	type="one_time", utm_source=None, utm_medium=None, utm_campaign=None, utm_content=None, utm_term=None, event_slug=None, **_ignored):
+	type="one_time", utm_source=None, utm_medium=None, utm_campaign=None, utm_content=None, utm_term=None, event_slug=None, cf_token=None, **_ignored):
+	from donasionline import captcha
+
+	captcha.require(cf_token)
 	if currency != "IDR":
 		frappe.throw(_("Hanya IDR"), frappe.ValidationError)
 	amount = int(float(amount or 0))

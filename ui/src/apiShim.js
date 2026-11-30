@@ -5,6 +5,10 @@
 const BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
 const M = BASE + '/api/method/donasionline.api.'
 const CRED = BASE ? 'include' : 'same-origin'
+// Tulis oleh tamu yang dijaga anti-bot (Turnstile); pengguna login tidak ditantang (server mengabaikan token mereka).
+const GUARDED = new Set(['donation.create', 'auth.request_otp', 'survey.submit'])
+let loggedIn = false
+let captchaCfg = null
 // [HTTP, regex path, method, pemeta argumen (match, query, body) -> params]
 const R = [
   ['GET', /^\/api\/auth\/me$/, 'auth.me'],
@@ -89,6 +93,20 @@ async function shimmed(input, init = {}) {
   const base = method === 'GET' ? query : body
   const params = { ...base, ...extra }
   for (const k of Object.keys(params)) if (params[k] === undefined || params[k] === null) delete params[k]
+  if (method !== 'GET' && GUARDED.has(hit.fn) && !loggedIn) {
+    try {
+      if (!captchaCfg) {
+        const rc = await realFetch(M + 'captcha.config', { credentials: CRED })
+        captchaCfg = ((await rc.json()).message) || { enabled: false }
+      }
+      if (captchaCfg.enabled && captchaCfg.siteKey) {
+        const { solveCaptcha } = await import('./captcha.js')
+        params.cf_token = await solveCaptcha(captchaCfg.siteKey)
+      }
+    } catch (e) {
+      return new Response(JSON.stringify({ error: e.message || 'Verifikasi keamanan gagal.' }), { status: 400, headers: { 'Content-Type': 'application/json' } })
+    }
+  }
   const headers = { ...(init.headers || {}) }
   let target = M + hit.fn, opts
   if (method === 'GET') {
@@ -119,6 +137,8 @@ async function shimmed(input, init = {}) {
   // berkas unggahan disimpan relatif (/files/...); pada UI terpisah awali dengan alamat server
   if (BASE && data) { for (const o of [data, data.user]) if (o && typeof o.avatarUrl === 'string' && o.avatarUrl.startsWith('/files/')) o.avatarUrl = BASE + o.avatarUrl }
   if (data && data.csrf_token) csrf = data.csrf_token
+  if (hit.fn === 'auth.me' || hit.fn === 'auth.verify_otp') loggedIn = !!(data && data.user)
+  if (hit.fn === 'auth.logout' || hit.fn === 'auth.delete_account') loggedIn = false
   if (data && data.dev_code) devBanner(data.dev_code)
   return new Response(JSON.stringify(data === null ? {} : data), { status: 200, headers: { 'Content-Type': 'application/json' } })
 }

@@ -20,7 +20,10 @@ def get(donation=None, lang="id"):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=10, seconds=60)
-def submit(surveyId, rating, comment=None, donationId=None, questionId=None):
+def submit(surveyId, rating, comment=None, donationId=None, questionId=None, cf_token=None):
+	from donasionline import captcha
+
+	captcha.require(cf_token)
 	if not frappe.db.exists("Survei Kepuasan", surveyId):
 		frappe.throw(_("Survei tidak ditemukan"), frappe.DoesNotExistError)
 	n = len(frappe.get_doc("Survei Kepuasan", surveyId).scale)
