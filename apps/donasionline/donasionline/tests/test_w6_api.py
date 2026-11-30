@@ -82,6 +82,7 @@ class TestApi(IntegrationTestCase):
 		q = phone()
 		rq = auth.request_otp(q)
 		self.assertTrue(auth.verify_otp(q, rq["dev_code"])["needs_register"])
+		self.assertTrue(auth.verify_otp(q, rq["dev_code"])["needs_register"])  # kode tidak dihabiskan: klik ulang tetap pesan yang sama, bukan "kode salah"
 
 	def test_otp_salah_dan_percobaan_dibatasi(self):
 		frappe.set_user("Guest")

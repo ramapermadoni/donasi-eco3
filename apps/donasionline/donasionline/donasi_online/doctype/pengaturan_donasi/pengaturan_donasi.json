@@ -99,7 +99,7 @@
    "fieldname": "otp_message",
    "fieldtype": "Small Text",
    "label": "Teks OTP",
-   "default": "Kode donasi Anda: {code}. Berlaku 5 menit. Jangan bagikan kode ini kepada siapa pun."
+   "default": "Kode verifikasi donasi Anda: {code}. Berlaku 5 menit. Jangan bagikan kode ini kepada siapa pun."
   },
   {
    "fieldname": "col_wa",

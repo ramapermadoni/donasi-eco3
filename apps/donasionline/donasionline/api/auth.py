@@ -78,10 +78,10 @@ def verify_otp(phone, code):
 		frappe.db.set_value("Permintaan OTP", r.name, "attempts", r.attempts + 1)
 		frappe.db.commit()
 		frappe.throw(_("Kode salah atau kedaluwarsa"), frappe.ValidationError)
-	frappe.db.set_value("Permintaan OTP", r.name, "used", 1)
 	donor = frappe.db.get_value("Donor", {"phone": p})
-	if not donor:
+	if not donor:  # kode benar tetapi nomor belum terdaftar: jangan dihabiskan, UI menampilkan pesan "belum terdaftar"
 		return {"ok": True, "needs_register": True, "phone": p}
+	frappe.db.set_value("Permintaan OTP", r.name, "used", 1)
 	d = frappe.get_doc("Donor", donor)
 	login_as(d.user)
 	return {"ok": True, "user": _user_json(d), "csrf_token": _csrf()}

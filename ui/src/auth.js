@@ -143,7 +143,8 @@ export async function sendOtp(phone, opts) {
 }
 export async function verifyOtp(phone, code) {
   if (!REAL) return demo_verifyOtp(phone, code)
-  await api('/api/auth/otp/verify', { method: 'POST', body: { phone: digits(phone), code } })
+  const r = await api('/api/auth/otp/verify', { method: 'POST', body: { phone: digits(phone), code } })
+  if (r && r.needs_register) throw new Error(t('apiErrors.phoneNotRegistered')) // kode benar, nomor belum punya akun
   await loadMe()
   return auth.user
 }

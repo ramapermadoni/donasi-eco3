@@ -51,7 +51,7 @@ def send_otp(phone, code):
 	if channel == "Log saja":
 		frappe.logger("donasionline").warning("OTP dibuat untuk ...%s tetapi kanal 'Log saja': tidak terkirim", phone[-4:])
 		return False
-	msg = (s.otp_message or "Kode donasi Anda: {code}").replace("{code}", code)
+	msg = (s.otp_message or "Kode verifikasi donasi Anda: {code}. Berlaku 5 menit. Jangan bagikan kode ini kepada siapa pun.").replace("{code}", code)
 	order = {"WhatsApp": ["wa"], "Email": ["email"], "WhatsApp lalu Email": ["wa", "email"]}[channel]
 	for ch in order:
 		try:
