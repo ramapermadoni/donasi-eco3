@@ -25,6 +25,9 @@ bench restart
 ```
 UI Vue hasil build sudah ada di `apps/donasionline/donasionline/public/ui` (ikut repo). Rebuild hanya bila UI diubah: `cd ui && npm ci && npm run build:gabung`, lalu commit hasilnya.
 
+## UI di domain terpisah
+Cookie sesi Frappe `SameSite=Lax`. UI terpisah hanya mempertahankan login bila satu situs dengan API (subdomain dari domain yang sama) atau API diproksikan di bawah domain UI (`/api` -> Frappe, `VITE_API_BASE` kosong). Isi `allow_cors` dengan origin UI. Tambahkan domain UI ke widget Turnstile.
+
 ## Konfigurasi site (site_config.json, rahasia, tidak masuk git)
 | Kunci | Fungsi |
 |---|---|

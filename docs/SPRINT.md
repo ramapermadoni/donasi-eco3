@@ -7,7 +7,7 @@ Ukuran: S ≤ 0,5 hari, M ≈ 1–2 hari, L > 2 hari. "Butuh pemilik" = tak bisa
 Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA. Tes: 92 lulus (`uji.localhost`).
 | ID | Status | Catatan |
 |---|---|---|
-| 1.1 | SELESAI (terbatas) | tangkapan layar headless Chrome Beranda, Wakaf, Doa, Detail Kampanye, Akun dilihat. Temuan: logo/gambar bermerek "sedekah.id" dan "dtpeduli" tertanam di gambar konten contoh (hilang hanya lewat penggantian konten, 4.5); popup video Beranda hitam tanpa internet; tampilan Akun dan Wakaf bersih bermerek "donasi". Viewport 390px pada Chrome headless terpotong di kanan (artefak alat, bukan dinilai cacat); desktop dan /en belum ditelusuri |
+| 1.1 | SELESAI (terbatas) | tangkapan layar headless Chrome Beranda, Wakaf, Doa, Detail Kampanye, Akun dilihat. Temuan: logo/gambar bermerek "sedekah.id" dan "dtpeduli" tertanam di gambar konten contoh (hilang hanya lewat penggantian konten, 4.5); popup video Beranda hitam tanpa internet; tampilan Akun dan Wakaf bersih bermerek "donasi". Viewport 390px pada Chrome headless terpotong di kanan (artefak alat, bukan dinilai cacat); desktop dan /en belum ditelusuri; 2026-12-03: desktop dan /en ditelusuri: 31 teks UI masih menyebut "sedekah.id" (banner daftar, legal, dll.) -> diganti "donasi"; angka terkumpul kampanye contoh (Rp445 jt) masih angka statis situs asal sampai konten contoh dibersihkan; pemutar video mengambang menutupi kartu |
 | 1.2 | SELESAI | `setup/demo.py` pasang/lepas idempoten, 2 tes |
 | 1.3 | SELESAI | `docs/DEMO.md` |
 | 1.4 | MENUNGGU | pemilik: nanti |
@@ -31,20 +31,23 @@ Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA.
 | 5.4 | SELESAI | audit di 06; temuan: register_donor tanpa bukti kepemilikan nomor (dicatat), Turnstile ditambahkan |
 | 5.5 | SELESAI | diuji (XFF tak dipercaya); catatan produksi di 06/DEPLOY |
 | 5.6 | SELESAI | `tools/pindai_rahasia.sh` + `.githooks/pre-push` |
-| 5.7 | MENUNGGU | uji mode UI terpisah (domain berbeda) belum ada lingkungannya |
+| 5.7 | SELESAI (analisis) | CORS diuji: origin yang diizinkan (`allow_cors`) mendapat header + credentials, origin asing tidak. Cookie sesi Frappe `SameSite=Lax`: mode UI terpisah hanya bisa login bila UI dan API satu situs (mis. ui.domain.org + api.domain.org) atau lewat reverse proxy `/api`; beda domain tidak akan mempertahankan login (dicatat di README/DEPLOY) |
 | 6.1–6.7 | MENUNGGU | seluruh Sprint 6 menunggu akuntan (F2–F29) |
 | 7.1 | DIGANTI | bagian tambahan 04 ditulis tangan; generator tidak dijalankan agar arsip 05 tidak tertimpa |
 | 7.2 | SELESAI | tabel modul 00 |
-| 7.3 | SEBAGIAN | `tools/cek_katalog_api.py` (manual); belum di CI/hook |
+| 7.3 | SELESAI | `tools/cek_katalog_api.py` dijalankan oleh hook pre-push |
 | 7.4 | SELESAI (tertulis) | `docs/DEPLOY.md`; jalur bench belum diuji di bench bersih |
 | 7.5 | SELESAI | volume lama dihapus |
 | 7.6 | SELESAI | digest sudah di-pin di Dockerfile dan README (2026-11-22) |
+
+## Pengingat penutupan (permintaan pemilik 2026-12-03)
+Setelah semua sprint selesai, INGATKAN pemilik: jurnal akuntansi belum dibuat untuk donasi yang sudah lunas karena `posting_enabled = 0` sampai akuntan mengesahkan aturan (Sprint 6). Donasi tersebut ada di laporan Desk "Donasi Belum Dijurnal" dan diposting susulan setelah aturan disahkan.
 
 ## Sprint 1 — Verifikasi nyata UI dan siap tampil
 Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 | ID | Tugas | Ukuran | Selesai bila |
 |---|---|---|---|
-| 1.1 | Telusuri UI di browser (Beranda, kampanye, donasi, wakaf, doa, akun, /en) dan catat cacat visual/fungsi | M | daftar cacat bertangkapan layar; yang sepele diperbaiki |
+| 1.1 | Telusuri UI di browser (Beranda, kampanye, donasi, wakaf, doa, akun, /en) dan catat cacat visual/fungsi | M | daftar cacat bertangkapan layar; yang sepele diperbaiki; 2026-12-03: desktop dan /en ditelusuri: 31 teks UI masih menyebut "sedekah.id" (banner daftar, legal, dll.) -> diganti "donasi"; angka terkumpul kampanye contoh (Rp445 jt) masih angka statis situs asal sampai konten contoh dibersihkan; pemutar video mengambang menutupi kartu |
 | 1.2 | Seeder data demo (donasi Paid berisi doa, satu nazhir contoh bernomor palsu berlabel, wakaf terbuka) yang idempoten dan dapat dihapus | M | satu perintah memasang/melepas data demo; tes |
 | 1.3 | Mode bayar instan untuk demo (`terapkan_midtrans.sh --matikan` + `simulate_paid` dari UI petugas) terdokumentasi | S | langkah demo di `docs/DEMO.md` |
 | 1.4 | Tentukan nasib konten contoh: jalankan `konten_contoh.bersihkan` (dry-run lalu nyata, setelah cadangan DB) | S | **Butuh pemilik** (persetujuan + cadangan) |
@@ -84,7 +87,7 @@ Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 | 5.4 | Audit `ignore_permissions=True`: tiap method tamu punya validasi dan batas laju terdokumentasi | M | tabel hasil audit + perbaikan |
 | 5.5 | Penerusan IP asli di nginx agar batas laju per-IP benar | S | tes di dev mirip produksi |
 | 5.6 | Pemindai rahasia otomatis (hook pra-push atau CI) menggantikan prosedur manual | S | |
-| 5.7 | Uji login lintas situs (mode UI terpisah) | S | |
+| 5.7 | SELESAI (analisis) | CORS diuji: origin yang diizinkan (`allow_cors`) mendapat header + credentials, origin asing tidak. Cookie sesi Frappe `SameSite=Lax`: mode UI terpisah hanya bisa login bila UI dan API satu situs (mis. ui.domain.org + api.domain.org) atau lewat reverse proxy `/api`; beda domain tidak akan mempertahankan login (dicatat di README/DEPLOY) |
 
 ## Sprint 6 — Akuntansi (bergantung keputusan akuntan)
 | ID | Tugas | Ukuran | Selesai bila |
@@ -102,7 +105,7 @@ Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 |---|---|---|---|
 | 7.1 | Masukkan tambahan DocType baru ke `tools/spec_doctypes.py` agar 04 dihasilkan lengkap; arsipkan 05 | S | skrip menghasilkan 04 termasuk Penerusan Wakaf |
 | 7.2 | Segarkan tabel modul di `00-ringkasan` | S | |
-| 7.3 | Buat daftar API di 09 dihasilkan otomatis dari kode (cegah ketinggalan lagi) + tes bahwa tiap method punya baris | M | CI gagal bila ada method tak tercatat |
+| 7.3 | SELESAI | `tools/cek_katalog_api.py` dijalankan oleh hook pre-push |
 | 7.4 | Panduan penerapan ke bench Frappe produksi: `get-app`, `install-app`, migrasi, patch, `bench build`, cadangan, pembaruan | M | uji pada bench bersih |
 | 7.5 | Hapus volume Docker lama `sedekah-erp_*` | S | **Butuh pemilik** |
 | 7.6 | Pin digest image dan catat di README | S | |

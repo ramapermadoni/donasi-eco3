@@ -6,4 +6,6 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then range="$local_sha"; else range="$remote_sha..$local_sha"; fi
   "$root/tools/pindai_rahasia.sh" "$range" || exit 1
 done
+# katalog API (docs/sistem/09) harus mencakup semua method whitelisted
+python3 "$root/tools/cek_katalog_api.py" >/dev/null || { python3 "$root/tools/cek_katalog_api.py"; echo "DITOLAK: perbarui docs/sistem/09-katalog-api-ui.md" >&2; exit 1; }
 exit 0
