@@ -77,7 +77,7 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
               </router-link>
               <div class="flex items-center gap-2">
                 <img src="https://sedekah.id/icons/video-avatar.png" alt="" class="w-9 h-9 rounded-full flex-shrink-0" style="border:2px solid white;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)" />
-                <p class="font-bold drop-shadow" style="font-size:15px">sedekah.id</p>
+                <p class="font-bold drop-shadow" style="font-size:15px">donasi</p>
                 <Icon name="badgeCheck" class="flex-shrink-0" style="width:18px;height:18px;fill:#3897f0;stroke:white" />
               </div>
               <p v-if="v.caption" class="drop-shadow mt-2 text-white/85" :class="{ 'line-clamp-2': !v.open }" style="font-size:12px;line-height:1.5;white-space:pre-line" @click="v.open = !v.open">{{ v.caption }}</p>

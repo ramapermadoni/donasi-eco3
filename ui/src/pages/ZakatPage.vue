@@ -15,7 +15,7 @@ const type = ref(TIPE[0].slug)
 const amount = ref(0)
 const camp = computed(() => TIPE.find((x) => x.slug === type.value))
 onMounted(() => {
-  document.title = 'Tunaikan Zakat Online — Penghasilan, Maal, Emas, Perniagaan | sedekah.id | donasi'
+  document.title = 'Tunaikan Zakat Online — Penghasilan, Maal, Emas, Perniagaan | donasi'
   let m = document.querySelector('meta[name="description"]')
   if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m) }
   m.content = 'Bayar zakat penghasilan, maal, emas & perak, investasi, dan perniagaan secara online.'

@@ -1,4 +1,4 @@
-// SAMPLE DATA — sedekah.id's /qurban is closed outside Idul Adha season, so real packages/prices were not visible.
+// SAMPLE DATA — donasi's /qurban is closed outside Idul Adha season, so real packages/prices were not visible.
 // Replace with your Frappe "Qurban Package" DocType.
 export const eidDate = new Date('2027-05-16T00:00:00+07:00') // approx. 10 Dzulhijjah 1448 H — confirm with official calendar
 export const regions = ['Jawa Barat', 'Jawa Tengah', 'NTT', 'Sulawesi Selatan', 'Palestina']

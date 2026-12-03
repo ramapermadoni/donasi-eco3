@@ -1,4 +1,4 @@
-// Real mission data from sedekah.id (logged-in page payload). Replace with your Frappe "Mission" DocType.
+// Real mission data from donasi (logged-in page payload). Replace with your Frappe "Mission" DocType.
 import raw from './missions.json'
 
 const EMOJI = { istighfar500x: '📿' }

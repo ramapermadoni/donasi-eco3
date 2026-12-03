@@ -3,6 +3,7 @@
 // `quran_jar_popup_date` untuk Quran Jar; nilainya tanggal lokal tanpa nol di depan, mis. 2026-11-20).
 // Bila jatah doa/video belum terpakai, urutan ["doa","video","quranjar"] diacak (Fisher-Yates) dan sumber pertama yang tersedia menang;
 // bila hanya jatah Quran Jar yang tersisa, hanya Quran Jar. Popup dibuka 400 ms setelah pemenang ditentukan.
+import { milikSendiri } from '../utils/milikSendiri'
 import { lsGet, lsSet } from '../utils/storage'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import QuranJarPopup from './QuranJarPopup.vue'
@@ -42,7 +43,7 @@ const sources = {
     const r = await fetch('/api/video/latest').catch(() => null)
     if (!r?.ok) return false
     const { video: v } = await r.json()
-    if (!v || cancelled) return false
+    if (!v || cancelled || !milikSendiri(v.videoUrl)) return false // video contoh situs asal tidak ditampilkan
     video.value = v
     return true
   },

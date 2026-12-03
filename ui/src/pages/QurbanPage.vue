@@ -35,7 +35,7 @@ const reset = () => { region.value = ''; animal.value = ''; sort.value = 'defaul
   <div class="frame">
     <AppHeader />
     <main class="qb">
-      <div class="qb-note">Data paket di halaman ini adalah <b>contoh</b>; paket asli sedekah.id baru dibuka menjelang Idul Adha.</div>
+      <div class="qb-note">Data paket di halaman ini adalah <b>contoh</b>; paket qurban baru dibuka menjelang Idul Adha.</div>
 
       <div class="qb-tabs">
         <button :class="{ on: tab === 'qurban' }" @click="tab = 'qurban'">Qurban</button>

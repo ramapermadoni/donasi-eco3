@@ -1,5 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { lsGet, lsSet } from '../utils/storage'
+import { milikSendiri } from '../utils/milikSendiri'
 import { useRoute } from 'vue-router'
 import Icon from './Icon.vue'
 import { t, lp, stripLocale } from '../i18n'
@@ -9,9 +11,22 @@ const route = useRoute()
 const path = computed(() => stripLocale(route.path))
 // Di beranda, tombol Sedekah membuka menu program (HomePopupMenu) alih-alih navigasi; di halaman lain tetap ke "/".
 const onHome = (e) => { if (path.value === '/') { e.preventDefault(); window.dispatchEvent(new CustomEvent('dtp:home-popup')) } }
-const showFab = computed(() => !props.hideFab && (path.value === '/' || path.value.startsWith('/campaigns/')))
-// video mini yang diputar otomatis (sama seperti sedekah.id; di Frappe ambil dari video terbaru)
-const FAB_VIDEO = 'https://sedekah.id/api/media/videos/2026/10/56f478f1-132a-4662-a736-95d2ff3ed323.mp4'
+const showFab = computed(() => !props.hideFab && !tutup.value && !!fabVideo.value && (path.value === '/' || path.value.startsWith('/campaigns/')))
+// Video mini: video terbaru milik lembaga dari server. Tidak tampil bila belum ada, bila masih video contoh situs asal,
+// bila gagal dimuat, atau bila sudah ditutup pengguna hari ini.
+const TUTUP = 'donasi_video_mini_tutup'
+const hariIni = () => new Date().toISOString().slice(0, 10)
+const fabVideo = ref('')
+const tutup = ref(lsGet(TUTUP) === hariIni())
+function tutupVideo() { tutup.value = true; lsSet(TUTUP, hariIni()) }
+onMounted(async () => {
+  if (tutup.value) return
+  try {
+    const r = await fetch('/api/video/latest')
+    const v = r.ok ? (await r.json()).video : null
+    if (v && milikSendiri(v.videoUrl)) fabVideo.value = v.videoUrl
+  } catch { /* tanpa video */ }
+})
 const internal = ['/', '/akun', '/penyaluran', '/laporan', '/teman']
 const props_ = (h) => (internal.includes(h) ? { to: lp(h) } : { href: lp(h) })
 const on = (h) => (h === '/' ? path.value === '/' : path.value.startsWith(h))
@@ -23,10 +38,13 @@ const right = [{ k: 'teman', i: 'users', h: '/teman' }, { k: 'akun', i: 'circleU
   <div>
     <div v-if="showFab" class="fixed left-1/2 -translate-x-1/2 w-full max-w-[448px] z-40 px-3 pointer-events-none bottom-[calc(11rem+env(safe-area-inset-bottom))]">
       <div class="flex justify-end">
+        <div class="relative pointer-events-auto">
+        <button type="button" aria-label="Tutup video" class="absolute -top-2 -left-2 z-10 w-6 h-6 rounded-full bg-white text-gray-700 flex items-center justify-center" style="box-shadow: 0 2px 6px rgba(0,0,0,0.3)" @click="tutupVideo"><Icon name="x" class="w-3.5 h-3.5" /></button>
         <router-link :to="lp('/video')" aria-label="Video donasi" class="pointer-events-auto block relative overflow-hidden rounded-xl transition-transform active:scale-95 hover:scale-105"
           style="width: 92px; height: 156px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); border: 2px solid white; background: #000">
-          <video :src="FAB_VIDEO" class="w-full h-full object-cover" autoplay muted loop playsinline preload="metadata"></video>
+          <video :src="fabVideo" class="w-full h-full object-cover" autoplay muted loop playsinline preload="metadata" @error="fabVideo = ''"></video>
         </router-link>
+        </div>
       </div>
     </div>
     <nav v-if="!hideTabs" class="fixed bottom-0 left-0 right-0 z-50 px-2 pb-3 pt-2">

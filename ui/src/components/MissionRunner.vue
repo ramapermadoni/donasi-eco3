@@ -97,7 +97,7 @@ async function claim() {
 }
 async function share() {
   const url = m.value.shareUrl || location.origin
-  const text = m.value.shareText || 'Yuk berbuat baik bareng di sedekah.id'
+  const text = m.value.shareText || 'Yuk berbuat baik bareng di donasi'
   try { navigator.share ? await navigator.share({ text, url }) : window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank'); shared.value = true } catch { /* cancelled */ }
 }
 </script>

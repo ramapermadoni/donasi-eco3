@@ -8,7 +8,7 @@ import WakafStatus from '../components/WakafStatus.vue'
 const amount = ref(0)
 const status = ref(null) // diisi WakafStatus; null = belum dimuat / mode demo (formulir tetap tampil)
 onMounted(() => {
-  document.title = 'Wakaf Online — Wakaf Umum Produktif | sedekah.id | donasi'
+  document.title = 'Wakaf Online — Wakaf Umum Produktif | donasi'
   let m = document.querySelector('meta[name="description"]')
   if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m) }
   m.content = 'Tunaikan wakaf umum secara online. Tunaikan wakaf umum secara online, dengan status penerusan dana ke nazhir yang dapat dilihat publik.'
