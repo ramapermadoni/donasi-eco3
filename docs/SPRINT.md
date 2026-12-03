@@ -17,7 +17,7 @@ Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA.
 | 2.4 | MENUNGGU | pemilik memilih tidak mengganti kunci sekarang |
 | 2.5 | SELESAI | 8 tes status pembayaran |
 | 3.1 | SELESAI | kanal WhatsApp |
-| 3.2 | SEBAGIAN | OTP terkirim dan 6 tes; verifikasi lewat UI menunggu pemilik |
+| 3.2 | SELESAI | OTP terkirim via WA, daftar + masuk lewat UI berhasil oleh pemilik (2026-12-03); 6 tes pengiriman |
 | 3.3 | SELESAI | dev-echo mati di `donasi.localhost`, tes kode tak bocor |
 | 3.4 | SELESAI (keputusan) | diam-diam |
 | 4.1 | SELESAI | misi dari server; gamifikasi sudah dari server; tes |
@@ -26,7 +26,7 @@ Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA.
 | 4.4 | SELESAI (keputusan) | method tanpa rute dibiarkan, tercatat di 09 |
 | 4.5 | MENUNGGU | konten asli + tinjauan hukum |
 | 5.1 | SELESAI | `doa_filter`, 3 tes |
-| 5.2 | SELESAI (server+UI) | Turnstile; widget belum teruji di browser |
+| 5.2 | SELESAI | Turnstile; pendaftaran lewat UI di localhost lolos (widget bekerja di browser pemilik) |
 | 5.3 | SELESAI | 5 tes XSS |
 | 5.4 | SELESAI | audit di 06; temuan: register_donor tanpa bukti kepemilikan nomor (dicatat), Turnstile ditambahkan |
 | 5.5 | SELESAI | diuji (XFF tak dipercaya); catatan produksi di 06/DEPLOY |
@@ -62,7 +62,7 @@ Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 | ID | Tugas | Ukuran | Selesai bila |
 |---|---|---|---|
 | 3.1 | Pilih kanal OTP/pengingat (WA gateway atau email) | S | **Butuh pemilik** (kanal + kunci) |
-| 3.2 | Implementasi `notify.send_otp/send_reminder` ke kanal itu, penanganan gagal kirim, tanpa membocorkan rahasia di log | M | OTP nyata diterima di ponsel uji |
+| 3.2 | SELESAI | OTP terkirim via WA, daftar + masuk lewat UI berhasil oleh pemilik (2026-12-03); 6 tes pengiriman |
 | 3.3 | Matikan `donasionline_otp_dev_echo` di konfigurasi produksi, tes bahwa kode tak bocor | S | tes |
 | 3.4 | Pemberitahuan ke donor bila doanya disembunyikan (kebijakan dulu) | S | **Butuh pemilik** (kebijakan) |
 
@@ -79,7 +79,7 @@ Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 | ID | Tugas | Ukuran | Selesai bila |
 |---|---|---|---|
 | 5.1 | Penyaringan otomatis doa (nomor telepon, tautan, kata terlarang) yang menyembunyikan/menandai untuk moderasi | M | tes dengan sampel |
-| 5.2 | Anti-bot (CAPTCHA/turnstile atau tantangan serupa) untuk donasi, OTP, amin, survei | M | tes; tidak merusak mode uji |
+| 5.2 | SELESAI | Turnstile; pendaftaran lewat UI di localhost lolos (widget bekerja di browser pemilik) |
 | 5.3 | Tes XSS: payload `<script>` di deskripsi, artikel, legal, doa | S | tes lulus |
 | 5.4 | Audit `ignore_permissions=True`: tiap method tamu punya validasi dan batas laju terdokumentasi | M | tabel hasil audit + perbaikan |
 | 5.5 | Penerusan IP asli di nginx agar batas laju per-IP benar | S | tes di dev mirip produksi |

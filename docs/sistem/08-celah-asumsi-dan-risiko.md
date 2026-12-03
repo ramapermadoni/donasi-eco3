@@ -9,7 +9,7 @@ Disegarkan 2026-11-30 (diperbarui setelah Sprint 1–5, 7 sebagian) terhadap kod
 
 ## Belum dibangun / belum terbukti
 1. **Pembayaran nyata**: VA sandbox lunas lewat simulator Midtrans (TERBUKTI sebelumnya, via polling). Pembuatan tagihan QRIS dan GoPay (Snap) di sandbox TERBUKTI menghasilkan QR dan tautan (2026-11-30); pelunasan QRIS lewat simulator dan popup Snap di browser BELUM; webhook dari Midtrans belum pernah sampai (URL terowongan gagal) sehingga jalur webhook teruji lokal saja (8 tes status: failed, expired, tak cocok, tak dikenal, tidak mundur). Pembayaran terlambat setelah Expired ditolak (butuh penanganan manual).
-2. **OTP dan pengingat**: kanal WhatsApp (waspace) terpasang; pesan uji dan OTP TERBUKTI sampai ke ponsel pemilik; `donasionline_otp_dev_echo` = 0 di `donasi.localhost`; 6 tes pengiriman (header, badan, galat generik, kode/kunci tak bocor). Belum: verifikasi kode lewat UI oleh pemilik, pengingat Rutin ke nomor nyata, kanal email.
+2. **OTP dan pengingat**: kanal WhatsApp (waspace) terpasang; pesan uji dan OTP TERBUKTI sampai ke ponsel pemilik; `donasionline_otp_dev_echo` = 0 di `donasi.localhost`; 6 tes pengiriman (header, badan, galat generik, kode/kunci tak bocor). Daftar dan masuk lewat UI dengan OTP WA TERBUKTI oleh pemilik (2026-12-03). Belum: pengingat Rutin ke nomor nyata, kanal email.
 3. **UI belum diperiksa saya di browser**: warna, kartu status wakaf, halaman Doa, tombol di Desk belum dilihat langsung.
 4. **Login lintas situs (mode pisah)**: cookie lintas situs belum diuji.
 5. **Aturan akuntansi F1–F29**: sebagian besar belum dijawab pemilik. Dipilih: F1 platform = amil berizin, F7 kas/bank, F25 ditahan, F4 wakaf dua mode. `posting_enabled=0`; semua aturan jurnal PROVISIONAL.
@@ -19,7 +19,7 @@ Disegarkan 2026-11-30 (diperbarui setelah Sprint 1–5, 7 sebagian) terhadap kod
 9. **Moderasi doa**: penyaringan otomatis ada (nomor telepon, tautan, email, kata terlarang; doa tersembunyi sejak dibuat, muncul di laporan Moderasi Doa), tetapi daftar kata sederhana dan dapat melewatkan variasi. Donor tidak diberi tahu bila doanya disembunyikan (keputusan pemilik: diam-diam).
 10. **Qurban**: ditunda; jenis dana `qurban` diblokir di jurnal.
 11. **Refund, nonhalal**: ditunda (lihat 07).
-12. **Anti-bot**: Cloudflare Turnstile terpasang untuk tamu di donation.create, auth.request_otp, auth.register_donor, survey.submit (7 tes dengan Cloudflare di-mock). BELUM teruji: widget di browser dengan domain yang didaftarkan. Amin tidak ditantang (dibatasi laju dan maks 10).
+12. **Anti-bot**: Cloudflare Turnstile terpasang untuk tamu di donation.create, auth.request_otp, auth.register_donor, survey.submit (7 tes dengan Cloudflare di-mock). Widget lolos di browser pemilik pada localhost saat pendaftaran (2026-12-03); domain produksi belum. Amin tidak ditantang (dibatasi laju dan maks 10).
 13. **Rate limit**: berbasis IP; nginx stack tidak memercayai XFF dari klien (diuji). Di belakang proxy produksi semua klien tampak satu IP sampai penerusan IP asli diatur (06, DEPLOY).
 14. **Sanitasi HTML**: diuji (5 tes: kampanye id/en, artikel, penyaluran, legal, bundle en).
 15. **Kalkulator zakat sisi server**: tidak ada (hanya harga emas; konstanta zakat di UI).
