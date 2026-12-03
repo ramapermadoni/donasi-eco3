@@ -37,7 +37,7 @@ watch(open, (v) => {
   else window.removeEventListener('keydown', onKey)
 })
 
-// Normalisasi tautan: internal yang ada di router -> router-link; selain itu ke sedekah.id.
+// Normalisasi tautan: internal yang ada di router -> router-link; path lain tetap di situs ini (bukan ke situs asal).
 function resolveLink(link) {
   let l = String(link || '')
   if (l.startsWith('https://sedekah.id')) l = l.slice('https://sedekah.id'.length) || '/'
@@ -46,7 +46,7 @@ function resolveLink(link) {
       const path = l.split(/[?#]/)[0]
       if (router.resolve(path).matched.length) return { internal: true, to: lp(l) }
     } catch (e) {}
-    return { internal: false, href: 'https://sedekah.id' + l }
+    return { internal: false, href: lp(l) }
   }
   return { internal: false, href: l }
 }

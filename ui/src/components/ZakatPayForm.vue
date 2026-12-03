@@ -136,7 +136,7 @@ async function submit() {
                 <div class="flex-1 min-w-0 text-left">
                   <span :style="'font-size:13px;font-weight:600;display:block;color:' + (off(m) ? '#9ca3af' : method === m.code ? 'var(--lime-text)' : '#374151')">{{ m.name }}</span>
                   <span v-if="off(m)" style="font-size: 10px; color: #9ca3af">{{ t('paymentModal.min', { amount: rpT(minFor(m)) }) }}</span>
-                  <span v-else-if="isQris(m)" class="flex items-center flex-wrap gap-x-1 gap-y-0.5" style="margin-top: 3px"><span style="font-size: 10px; font-weight: 500; color: #9ca3af">Can be used in</span><img v-for="f in FLAGS" :key="f[0]" :src="'https://sedekah.id/icons/flags/' + f[0] + '.svg'" :alt="f[1]" :title="f[1]" width="18" height="12" loading="lazy" style="border-radius: 2px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.15); display: inline-block" /></span>
+                  <span v-else-if="isQris(m)" class="flex items-center flex-wrap gap-x-1 gap-y-0.5" style="margin-top: 3px"><span style="font-size: 10px; font-weight: 500; color: #9ca3af">Can be used in</span><img v-for="f in FLAGS" :key="f[0]" :src="'/icons/flags/' + f[0] + '.svg'" :alt="f[1]" :title="f[1]" width="18" height="12" loading="lazy" style="border-radius: 2px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.15); display: inline-block" /></span>
                 </div>
                 <span v-if="method === m.code && !off(m)" class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--lime-dark)"><Icon name="check" class="w-3 h-3 text-white" /></span>
               </button>

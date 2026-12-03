@@ -562,6 +562,20 @@ class TestApi(IntegrationTestCase):
 			survey.submit("SRV-NGAWUR", 1)
 		self.assertFalse(survey.get(lang="en")["enabled"])  # belum ada survei EN
 
+	def test_teman_publik_tersamarkan(self):
+		self.new_donor()
+		pid = self.make_donation(amount=12000, message="doa rahasia")
+		self.pay(pid)
+		frappe.db.set_value("Donation", {"gateway_order_id": pid}, "donor_name", "Budi Santoso")
+		frappe.set_user("Guest")
+		r = campaign.teman(limit=50)
+		self.assertGreaterEqual(r["total"], 1)
+		teks = str(r)
+		self.assertNotIn("Budi Santoso", teks)  # nama disamarkan
+		self.assertNotIn("doa rahasia", teks)  # pesan tidak ikut
+		self.assertIn("B***", teks)
+		self.assertTrue(any(x["amount"] == "Rp12.000" for x in r["rows"]))
+
 	def test_baik_missions_publik(self):
 		frappe.set_user("Guest")
 		ms = baik.missions()

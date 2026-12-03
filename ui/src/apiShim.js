@@ -27,6 +27,7 @@ const R = [
   ['GET', /^\/api\/donor\/gamification$/, 'gamification.get'],
   ['POST', /^\/api\/donor\/gamification\/claim$/, 'gamification.claim_reward'],
   ['GET', /^\/api\/campaigns\/feed$/, 'campaign.list_campaigns'],
+  ['GET', /^\/api\/teman$/, 'campaign.teman'],
   ['GET', /^\/api\/campaigns\/([^/]+)\/donors$/, 'campaign.donors', (m) => ({ slug: m[1] })],
   ['GET', /^\/api\/campaigns\/([^/]+)\/wakaf$/, 'campaign.wakaf_status', (m) => ({ slug: m[1] })],
   ['GET', /^\/api\/campaigns\/([^/]+)\/updates$/, 'campaign.updates', (m) => ({ slug: m[1] })],

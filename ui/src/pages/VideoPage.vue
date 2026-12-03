@@ -76,7 +76,7 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
                 <Icon name="shoppingBasket" class="w-4 h-4" style="color:#005399;stroke-width:2.5" /><span class="truncate max-w-[200px]">{{ v.campaignTitle || t('video.donate') }}</span>
               </router-link>
               <div class="flex items-center gap-2">
-                <img src="https://sedekah.id/icons/video-avatar.png" alt="" class="w-9 h-9 rounded-full flex-shrink-0" style="border:2px solid white;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)" />
+                <img src="/logo-donasi.svg" alt="" class="w-9 h-9 rounded-full flex-shrink-0" style="border:2px solid white;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)" />
                 <p class="font-bold drop-shadow" style="font-size:15px">donasi</p>
                 <Icon name="badgeCheck" class="flex-shrink-0" style="width:18px;height:18px;fill:#3897f0;stroke:white" />
               </div>

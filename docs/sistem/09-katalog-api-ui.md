@@ -53,7 +53,8 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 |---|---|---|---|
 | GET /api/campaigns/feed | campaign.list_campaigns | Kampanye Donasi | limit, offset, category |
 | GET /api/campaigns/:slug | campaign.detail | Kampanye Donasi, Mitra | terkumpul dan persen dihitung dari donasi Paid |
-| GET /api/campaigns/:slug/donors | campaign.donors | Donation | hanya Paid; nama anonim/disamarkan |
+| GET /api/campaigns/:slug/donors | campaign.donors | Donation | hanya Paid; anonim jadi Hamba Allah; pesan yang disembunyikan moderasi tidak ikut |
+| GET /api/teman | campaign.teman | Donation | halaman Teman: donasi Paid terbaru semua kampanye, nama disamarkan, tanpa pesan |
 | GET /api/campaigns/:slug/updates | campaign.updates | Penyaluran | kabar kampanye |
 | GET /api/campaigns/:slug/wakaf | campaign.wakaf_status | Kampanye Donasi, Mitra, Penerusan Wakaf, Pengaturan Donasi | status dibuka/belum + penerusan ke nazhir (publik) |
 | GET /api/penyaluran, /meta, /:slug | content.penyaluran_list / penyaluran_meta / penyaluran_detail | Penyaluran | |

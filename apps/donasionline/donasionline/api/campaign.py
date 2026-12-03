@@ -45,10 +45,10 @@ def donors(slug, offset=0, limit=20):
 		frappe.throw("Kampanye tidak ditemukan", frappe.DoesNotExistError)
 	flt = {"kampanye": name, "status": "Paid"}
 	total = frappe.db.count("Donation", flt)
-	rows = frappe.get_all("Donation", flt, ["donor_name", "amount", "message", "is_anonymous", "paid_at"], order_by="paid_at desc", start=int(offset), limit=min(int(limit), 50))
+	rows = frappe.get_all("Donation", flt, ["donor_name", "amount", "message", "is_anonymous", "paid_at", "doa_disembunyikan"], order_by="paid_at desc", start=int(offset), limit=min(int(limit), 50))
 	return {
 		"donors": [
-			{"donor_name": "Hamba Allah" if r.is_anonymous else r.donor_name, "amount": r.amount, "message": r.message, "is_anonymous": bool(r.is_anonymous), "paid_at": r.paid_at}
+			{"donor_name": "Hamba Allah" if r.is_anonymous else r.donor_name, "amount": r.amount, "message": None if r.doa_disembunyikan else r.message, "is_anonymous": bool(r.is_anonymous), "paid_at": r.paid_at}
 			for r in rows
 		],
 		"total": total, "hasMore": int(offset) + len(rows) < total,
@@ -88,4 +88,33 @@ def wakaf_status(slug):
 		"wakaf": True, "open": bool(_wakaf_dibuka(c)), "mode": "titipan" if titipan else "dikelola", "nazhir": nazhir,
 		"received": diterima, "forwarded": diteruskan, "remaining": diterima - diteruskan,
 		"forwards": [{"date": r.tanggal, "amount": float(r.jumlah)} for r in rows],
+	}
+
+
+def _lalu(t):
+	"""Label waktu relatif singkat: '6 mnt lalu', '3 jam lalu', '2 hari lalu'."""
+	from frappe.utils import now_datetime
+
+	if not t:
+		return ""
+	d = (now_datetime() - t).total_seconds()
+	if d < 3600:
+		return f"{max(1, int(d // 60))} mnt lalu"
+	if d < 86400:
+		return f"{int(d // 3600)} jam lalu"
+	return f"{int(d // 86400)} hari lalu"
+
+
+@frappe.whitelist(allow_guest=True)
+def teman(offset=0, limit=10):
+	"""Halaman Teman: donasi Paid terbaru semua kampanye. Nama disamarkan, tanpa pesan/nomor (privasi)."""
+	flt = {"status": "Paid"}
+	total = frappe.db.count("Donation", flt)
+	rows = frappe.get_all("Donation", flt, ["donor_name", "is_anonymous", "amount", "payment_method", "paid_at", "campaign_title"], order_by="paid_at desc", start=max(0, int(offset)), limit=min(int(limit), 50))
+	return {
+		"total": total,
+		"rows": [
+			{"name": None if r.is_anonymous else mask_name(r.donor_name), "amount": "Rp" + f"{int(r.amount or 0):,}".replace(",", "."), "method": r.payment_method or "", "when": _lalu(r.paid_at), "campaign": r.campaign_title or ""}
+			for r in rows
+		],
 	}

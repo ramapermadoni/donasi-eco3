@@ -5,7 +5,22 @@ import { t, tr, lp, isEn } from '../i18n'
 import AppHeader from '../components/AppHeader.vue'
 import BottomNav from '../components/BottomNav.vue'
 import Icon from '../components/Icon.vue'
-import data from '../data/teman.json'
+import { reactive, onMounted } from 'vue'
+import contoh from '../data/teman.json'
+import { logo } from '../utils/payment'
+// Mode nyata: donasi Paid dari server (nama disamarkan). Data contoh berisi donatur situs lain, jadi hanya untuk mode demo.
+const REAL = import.meta.env.VITE_REAL_API !== '0'
+const data = reactive(REAL ? { total: '0', rows: [] } : contoh)
+onMounted(async () => {
+  if (!REAL) return
+  try {
+    const r = await fetch('/api/teman?limit=10')
+    if (!r.ok) return
+    const j = await r.json()
+    data.total = String(j.total ?? 0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    data.rows = (j.rows || []).map((x) => ({ ...x, logo: x.method ? logo({ code: x.method }) : null }))
+  } catch { /* biarkan kosong */ }
+})
 // Replace with Frappe: paginated list of public donations (masked name, method, amount, time, campaign)
 
 const PER = 10
@@ -87,7 +102,7 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
             <a class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 transition-all" href="#" @click.prevent><Icon name="chevronRight" class="w-4 h-4" /></a>
           </div>
 
-          <a class="mt-6 rounded-2xl bg-white border border-gray-100 p-4 flex items-center gap-3 hover:shadow-md transition-shadow" :href="lp('https://sedekah.id/mitra')">
+          <a class="mt-6 rounded-2xl bg-white border border-gray-100 p-4 flex items-center gap-3 hover:shadow-md transition-shadow" :href="lp('/mitra')">
             <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg, var(--lime), var(--lime-dark))"><Icon name="users" class="w-5 h-5" style="color:#fff" /></div>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-bold text-gray-900">Mitra Sedekah</p>
@@ -100,7 +115,7 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
             <div class="px-5 pt-5 pb-4 flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg, var(--lime), var(--lime-dark))"><Icon name="heart" class="w-5 h-5" style="fill:#fff;stroke:#fff" /></div>
               <div>
-                <div style="font-size:16px;font-weight:800;color:white;line-height:1.1">sedekah<span style="color:var(--lime)">.id</span></div>
+                <div style="font-size:16px;font-weight:800;color:white;line-height:1.1">donasi</div>
                 <div style="font-size:10px;color:rgba(255,255,255,0.6);font-weight:500">{{ t('teman.platformTagline') }}</div>
               </div>
             </div>

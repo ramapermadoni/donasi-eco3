@@ -261,7 +261,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearTimeout(tCopy) })
         <template v-if="status === 'pending'">
           <button v-if="m.snap_token || m.redirect_url" class="w-full py-4 rounded-2xl text-white flex items-center justify-center gap-2 transition-all active:scale-[0.98]" style="background: linear-gradient(135deg, var(--lime) 0%, var(--lime-dark) 100%); font-size: 15px; font-weight: 700; box-shadow: 0 6px 24px color-mix(in srgb, var(--lime) 40%, transparent)" @click="pay">
             <template v-if="isGopay">
-              <span class="relative inline-block flex-shrink-0" style="width: 44px; height: 22px; background: #fff; border-radius: 6px"><img src="https://sedekah.id/icons/bank/gopay.png" alt="GoPay" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 3px" /></span>
+              <span class="relative inline-block flex-shrink-0" style="width: 44px; height: 22px; background: #fff; border-radius: 6px"><img src="/icons/bank/gopay.png" alt="GoPay" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 3px" /></span>
               {{ t('instruksiBayar.openGopay') }}
             </template>
             <template v-else><Icon name="externalLink" class="w-4 h-4" />{{ t('instruksiBayar.continuePayment') }}</template>

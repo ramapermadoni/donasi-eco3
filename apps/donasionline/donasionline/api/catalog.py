@@ -22,6 +22,7 @@ ENDPOINTS = [
 	("POST", "/api/doa/:id/sembunyikan", "doa.sembunyikan", False, "test_moderasi_doa", "hanya Petugas Donasi/System Manager; alasan wajib"),
 	("POST", "/api/doa/:id/tampilkan", "doa.tampilkan", False, "test_moderasi_doa", "membatalkan penyembunyian"),
 	("GET", "/api/content/bundle", "content.bundle", True, "test_konten_contoh_tandai_bersihkan_dan_bundle", "konten halaman depan dari server bila contoh sudah dibersihkan"),
+	("GET", "/api/teman", "campaign.teman", True, "test_teman_publik_tersamarkan", "donasi Paid terbaru semua kampanye; nama disamarkan, tanpa pesan"),
 	("GET", "/api/campaigns/:slug/wakaf", "campaign.wakaf_status", True, "test_wakaf_status_publik", "status publik wakaf & penerusan ke nazhir"),
 	("GET", "/api/campaigns/feed", "campaign.list_campaigns", True, "test_kampanye", ""),
 	("GET", "/api/campaigns/:slug", "campaign.detail", True, "test_kampanye", ""),
