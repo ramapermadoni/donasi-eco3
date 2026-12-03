@@ -2,7 +2,8 @@
 // Kalkulator zakat (sedekah.id /kalkulatorzakat). Rumus di ../zakatCalc.js; spec: docs/reference/kalkulator-zakat-spec.md.
 // Frappe hook: /api/gold-price -> harga emas; POST /api/donations + /api/payment/create -> bayar (lihat submit()).
 import { lsGet, lsSet } from '../utils/storage'
-import { reactive, ref, computed, onMounted } from 'vue'
+import { reactive, ref, computed, onMounted, watch } from 'vue'
+import { auth } from '../auth'
 import Icon from '../components/Icon.vue'
 import payment from '../data/payment.json'
 import { t, lp, apiHeaders } from '../i18n'
@@ -40,6 +41,8 @@ const seg = (on) => 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-c
 const f = reactive({ name: '', wa: '', anon: false, method: null })
 const err = ref(''), busy = ref(false), open = ref(false), methods = ref(payment), expanded = ref({})
 try { const d = JSON.parse(lsGet('sedekah_donor_v1') || 'null'); if (d) { f.name = d.name || ''; f.wa = d.whatsapp || ''; f.anon = !!d.isAnonymous; f.method = d.paymentMethod || null } } catch {}
+// Donatur yang sudah masuk: isi nama/nomor bila kosong
+watch(() => auth.user, (u) => { if (!u) return; if (!f.name && u.name) f.name = u.name; if (!f.wa && u.phone) f.wa = localPhone(String(u.phone)) }, { immediate: true })
 const digits = localPhone
 const mObj = computed(() => methods.value.find((m) => m.code === f.method))
 const min = computed(() => (mObj.value ? minFor(mObj.value) : 0))

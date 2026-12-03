@@ -10,6 +10,7 @@ import { rpSp, rpTight, localPhone } from '../utils/format'
 import { postJson } from '../utils/net'
 import { minFor, groupMethods } from '../utils/payment'
 import { penandaDonasi } from '../donate'
+import { auth } from '../auth'
 
 const props = defineProps({ campaignId: String, campaignTitle: String, amount: Number, ctaLabel: { type: String, default: 'Tunaikan' }, footerNote: { type: String, default: 'Rincian pengelolaan dana ada di Syarat & Ketentuan.' } })
 const router = useRouter()
@@ -24,6 +25,8 @@ const name = ref(''), phone = ref(''), anon = ref(false), method = ref('')
 const methods = ref([]), showModal = ref(false), busy = ref(false), err = ref('')
 const input = 'w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[var(--lime)]'
 const lab = 'block text-sm font-medium text-gray-700 mb-1.5'
+// Donatur yang sudah masuk: isi nama/nomor bila kosong
+watch(() => auth.user, (u) => { if (!u) return; if (!name.value && u.name) name.value = u.name; if (!phone.value && u.phone) phone.value = norm(String(u.phone)) }, { immediate: true })
 
 onMounted(() => {
   try {

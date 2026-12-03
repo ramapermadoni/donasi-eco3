@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { auth } from '../auth'
 import Icon from './Icon.vue'
 import payment from '../data/payment.json'
 import { t, isEn } from '../i18n'
@@ -32,6 +33,13 @@ const hide = ref(false)
 const cc = ref('+62')
 const phone = ref('')
 const doa = ref('')
+// Donatur yang sudah masuk: isi nama dan nomor otomatis (hanya bila kolom masih kosong; tetap bisa diubah)
+watch(() => auth.user, (u) => {
+  if (!u) return
+  if (!name.value && u.name) name.value = u.name
+  const p = String(u.phone || '').replace(/\D/g, '')
+  if (!phone.value && p) { if (p.startsWith('62')) { cc.value = '+62'; phone.value = p.slice(2) } else phone.value = p.replace(/^0/, '') }
+}, { immediate: true })
 const chosen = computed(() => props.methods.find((m) => m.code === methodCode.value))
 
 const amountText = computed({
