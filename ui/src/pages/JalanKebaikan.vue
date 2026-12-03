@@ -83,7 +83,7 @@ const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
     <div class="min-h-screen pb-28">
       <div class="max-w-[480px] mx-auto sm:px-4">
         <div class="overflow-hidden border border-gray-100">
-          <img src="/jalankebaikan-hero.jpg" alt="Jalan Kebaikan — Wadah berbuat baik dan melakukan kebaikan atau menjadi jalan agar orang lain bisa berbuat baik" class="w-full h-auto block" width="2048" height="682" />
+          <img src="/jalankebaikan-hero-biru.jpg" alt="Jalan Kebaikan — Wadah berbuat baik dan melakukan kebaikan atau menjadi jalan agar orang lain bisa berbuat baik" class="w-full h-auto block" width="2048" height="682" />
         </div>
       </div>
 

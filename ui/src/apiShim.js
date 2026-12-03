@@ -137,12 +137,22 @@ async function shimmed(input, init = {}) {
   }
   const data = j.message === undefined ? j : j.message
   // berkas unggahan disimpan relatif (/files/...); pada UI terpisah awali dengan alamat server
-  if (BASE && data) { for (const o of [data, data.user]) if (o && typeof o.avatarUrl === 'string' && o.avatarUrl.startsWith('/files/')) o.avatarUrl = BASE + o.avatarUrl }
+  if (BASE && data) prefixFiles(data)
   if (data && data.csrf_token) csrf = data.csrf_token
   if (hit.fn === 'auth.me' || hit.fn === 'auth.verify_otp') loggedIn = !!(data && data.user)
   if (hit.fn === 'auth.logout' || hit.fn === 'auth.delete_account') loggedIn = false
   if (data && data.dev_code) devBanner(data.dev_code)
   return new Response(JSON.stringify(data === null ? {} : data), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+
+// Berkas unggahan Desk (gambar kampanye, banner, avatar, video) disimpan relatif /files/...; pada UI terpisah awali dengan alamat server
+function prefixFiles(o, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 6) return
+  for (const k of Object.keys(o)) {
+    const v = o[k]
+    if (typeof v === 'string' && v.startsWith('/files/')) o[k] = BASE + v
+    else if (v && typeof v === 'object') prefixFiles(v, depth + 1)
+  }
 }
 
 // Mode dev: server mengembalikan kode OTP (donasionline_otp_dev_echo) karena kanal WA/email belum ada.

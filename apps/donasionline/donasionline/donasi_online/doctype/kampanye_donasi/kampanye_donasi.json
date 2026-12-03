@@ -83,8 +83,9 @@
   },
   {
    "fieldname": "image_url",
-   "label": "Gambar (URL)",
-   "fieldtype": "Data"
+   "label": "Gambar",
+   "fieldtype": "Attach Image",
+   "description": "Unggah berkas (tersimpan publik di /files/...) atau tempel alamat gambar."
   },
   {
    "fieldname": "target_amount",
@@ -103,8 +104,9 @@
   },
   {
    "fieldname": "organizer_avatar",
-   "label": "Organizer Avatar",
-   "fieldtype": "Data"
+   "label": "Avatar Penyelenggara",
+   "fieldtype": "Attach Image",
+   "description": "Unggah berkas (tersimpan publik di /files/...) atau tempel alamat gambar."
   },
   {
    "fieldname": "category",
@@ -222,6 +224,7 @@
  "autoname": "field:kode_kampanye",
  "title_field": "nama_kampanye",
  "search_fields": "nama_kampanye",
- "modified": "2026-11-22 10:00:00.000000",
- "creation": "2026-11-22 10:00:00.000000"
+ "modified": "2026-12-03 22:02:19.127270",
+ "creation": "2026-11-22 10:00:00.000000",
+ "make_attachments_public": 1
 }

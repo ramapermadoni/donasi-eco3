@@ -40,8 +40,9 @@
   },
   {
    "fieldname": "avatar_url",
-   "label": "Avatar (URL)",
-   "fieldtype": "Data"
+   "label": "Avatar / Logo",
+   "fieldtype": "Attach Image",
+   "description": "Unggah berkas (tersimpan publik di /files/...) atau tempel alamat gambar."
   },
   {
    "fieldname": "instagram",
@@ -83,7 +84,7 @@
  "sort_order": "DESC",
  "states": [],
  "links": [],
- "modified": "2026-11-22 12:00:00.000000",
+ "modified": "2026-12-03 22:02:19.127270",
  "creation": "2026-11-22 12:00:00.000000",
  "permissions": [
   {
@@ -114,5 +115,6 @@
   }
  ],
  "autoname": "field:slug",
- "title_field": "mitra_name"
+ "title_field": "mitra_name",
+ "make_attachments_public": 1
 }

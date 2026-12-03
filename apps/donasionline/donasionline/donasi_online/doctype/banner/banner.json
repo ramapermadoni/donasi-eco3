@@ -15,9 +15,10 @@
  "fields": [
   {
    "fieldname": "src",
-   "label": "Gambar (URL)",
-   "fieldtype": "Data",
-   "reqd": 1
+   "label": "Gambar",
+   "fieldtype": "Attach Image",
+   "reqd": 1,
+   "description": "Unggah berkas (tersimpan publik di /files/...) atau tempel alamat gambar."
   },
   {
    "fieldname": "href",
@@ -51,7 +52,7 @@
  "sort_order": "DESC",
  "states": [],
  "links": [],
- "modified": "2026-11-22 12:00:00.000000",
+ "modified": "2026-12-03 22:02:19.127270",
  "creation": "2026-11-22 12:00:00.000000",
  "permissions": [
   {
@@ -82,5 +83,6 @@
   }
  ],
  "autoname": "format:BNR-{#####}",
- "title_field": "alt"
+ "title_field": "alt",
+ "make_attachments_public": 1
 }

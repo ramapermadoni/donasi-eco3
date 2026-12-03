@@ -22,7 +22,7 @@ body { font-family: "Rubik", system-ui, sans-serif; color: #111827; background: 
 /* ---------- frame (desktop shows 480px column) ---------- */
 .desktop-bg { display: none; }
 @media (min-width: 1024px) {
-  .desktop-bg { display: block; position: fixed; inset: 0; background: #f0f6fc url("/desktop-bg.jpg") center / cover no-repeat; z-index: 0; }
+  .desktop-bg { display: block; position: fixed; inset: 0; background: #f0f6fc url("/desktop-bg-biru.jpg") center / cover no-repeat; z-index: 0; }
 }
 .frame {
   position: relative; z-index: 1; min-height: 100vh;

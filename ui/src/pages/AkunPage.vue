@@ -98,7 +98,7 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
     <!-- ============ PROFILE ============ -->
     <div v-else-if="auth.user" style="background: #f5f6f8; min-height: 100vh">
       <div class="max-w-[480px] mx-auto pb-28">
-        <div class="px-5 pt-8 pb-16 relative" style="background: url(/akun-hero.webp) center/cover no-repeat, linear-gradient(180deg, var(--lime) 0%, var(--lime-dark) 100%)">
+        <div class="px-5 pt-8 pb-16 relative" style="background: url(/akun-hero-cat-air.webp) center/cover no-repeat, linear-gradient(180deg, var(--lime) 0%, var(--lime-dark) 100%)">
           <div class="flex items-center justify-between mb-4">
             <img class="h-9 w-auto" style="filter: brightness(0) invert(0); mix-blend-mode: multiply" alt="donasi" src="/logo-donasi.svg" />
             <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg backdrop-blur-sm" style="background: rgba(0, 0, 0, 0.08); font-size: 12px; font-weight: 600; color: #1a1a1a" @click="doLogout"><Icon name="logout" class="w-[13px] h-[13px]" /> {{ t('akun.signOut') }}</button>
@@ -181,7 +181,7 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
         </div>
 
         <router-link :to="lp('/jejak-kebaikan')" class="block px-4 mt-5 active:scale-[0.99] transition-transform">
-          <div class="relative w-full h-[112px] rounded-2xl overflow-hidden"><img src="/promo/jejak-kebaikan-banner.png" :alt="t('akun.jejakKebaikanTitle')" class="absolute inset-0 w-full h-full object-cover" /></div>
+          <div class="relative w-full h-[112px] rounded-2xl overflow-hidden"><img src="/promo/jejak-kebaikan-banner-biru.png" :alt="t('akun.jejakKebaikanTitle')" class="absolute inset-0 w-full h-full object-cover" /></div>
         </router-link>
 
         <div class="px-4 mt-5">
