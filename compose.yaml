@@ -94,7 +94,7 @@ services:
       UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
       UPSTREAM_REAL_IP_RECURSIVE: "off"
       PROXY_READ_TIMEOUT: "120"
-      CLIENT_MAX_BODY_SIZE: 50m
+      CLIENT_MAX_BODY_SIZE: 55m  # berkas 50 MB + overhead multipart
     ports:
       - "127.0.0.1:${HTTP_PORT}:8080"
   websocket:

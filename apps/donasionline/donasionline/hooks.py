@@ -12,6 +12,9 @@ doc_events = {
 	"Journal Entry": {
 		"before_submit": "donasionline.guards.validate_dana_balance",
 	},
+	"File": {
+		"before_insert": "donasionline.media.webp_otomatis",
+	},
 }
 
 scheduler_events = {
