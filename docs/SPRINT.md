@@ -10,7 +10,7 @@ Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA.
 | 1.1 | SELESAI (terbatas) | tangkapan layar headless Chrome Beranda, Wakaf, Doa, Detail Kampanye, Akun dilihat. Temuan: logo/gambar bermerek "sedekah.id" dan "dtpeduli" tertanam di gambar konten contoh (hilang hanya lewat penggantian konten, 4.5); popup video Beranda hitam tanpa internet; tampilan Akun dan Wakaf bersih bermerek "donasi". Viewport 390px pada Chrome headless terpotong di kanan (artefak alat, bukan dinilai cacat); desktop dan /en belum ditelusuri; 2026-12-03: desktop dan /en ditelusuri: 31 teks UI masih menyebut "sedekah.id" (banner daftar, legal, dll.) -> diganti "donasi"; angka terkumpul kampanye contoh (Rp445 jt) masih angka statis situs asal sampai konten contoh dibersihkan; pemutar video mengambang menutupi kartu |
 | 1.2 | SELESAI | `setup/demo.py` pasang/lepas idempoten, 2 tes |
 | 1.3 | SELESAI | `docs/DEMO.md` |
-| 1.4 | MENUNGGU | pemilik: nanti |
+| 1.4 | SELESAI | 2026-12-03 atas izin pemilik, setelah cadangan (`donasi-eco3-backup/20261203_211112`, di luar repo): 24 penyaluran, 30 artikel, 12 video, 5 banner, 55 kampanye, 22 mitra contoh dihapus; gambar kampanye inti dan ikon/gambar misi/hadiah yang menunjuk sedekah.id dikosongkan/diganti; halaman Teman dari server; pemindaian 22 halaman UI tanpa sebutan sedekah.id/dtpeduli |
 | 2.1 | SELESAI (VA) / DITUNDA (QRIS) | 2026-12-03: donasi pemilik via BSI VA (Core API) dibayar di simulator, Paid lewat polling, agregat donor dan terkumpul kampanye ikut naik. QRIS/GoPay tidak aktif di akun sandbox ini (simulator menolak); uji QRIS di produksi dengan nominal kecil |
 | 2.2 | SEBAGIAN | BSI dan Mandiri dipindah ke Core API (tanpa Snap); Snap tinggal untuk GoPay/ShopeePay yang tak aktif di sandbox |
 | 2.3 | DITUNDA | sampai ada URL publik; polling berfungsi |
@@ -50,7 +50,7 @@ Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 | 1.1 | Telusuri UI di browser (Beranda, kampanye, donasi, wakaf, doa, akun, /en) dan catat cacat visual/fungsi | M | daftar cacat bertangkapan layar; yang sepele diperbaiki; 2026-12-03: desktop dan /en ditelusuri: 31 teks UI masih menyebut "sedekah.id" (banner daftar, legal, dll.) -> diganti "donasi"; angka terkumpul kampanye contoh (Rp445 jt) masih angka statis situs asal sampai konten contoh dibersihkan; pemutar video mengambang menutupi kartu |
 | 1.2 | Seeder data demo (donasi Paid berisi doa, satu nazhir contoh bernomor palsu berlabel, wakaf terbuka) yang idempoten dan dapat dihapus | M | satu perintah memasang/melepas data demo; tes |
 | 1.3 | Mode bayar instan untuk demo (`terapkan_midtrans.sh --matikan` + `simulate_paid` dari UI petugas) terdokumentasi | S | langkah demo di `docs/DEMO.md` |
-| 1.4 | Tentukan nasib konten contoh: jalankan `konten_contoh.bersihkan` (dry-run lalu nyata, setelah cadangan DB) | S | **Butuh pemilik** (persetujuan + cadangan) |
+| 1.4 | SELESAI | 2026-12-03 atas izin pemilik, setelah cadangan (`donasi-eco3-backup/20261203_211112`, di luar repo): 24 penyaluran, 30 artikel, 12 video, 5 banner, 55 kampanye, 22 mitra contoh dihapus; gambar kampanye inti dan ikon/gambar misi/hadiah yang menunjuk sedekah.id dikosongkan/diganti; halaman Teman dari server; pemindaian 22 halaman UI tanpa sebutan sedekah.id/dtpeduli |
 
 ## Sprint 2 — Pembayaran nyata (sandbox)
 | ID | Tugas | Ukuran | Selesai bila |

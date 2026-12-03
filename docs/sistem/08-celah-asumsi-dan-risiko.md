@@ -15,7 +15,7 @@ Disegarkan 2026-11-30 (diperbarui setelah Sprint 1–5, 7 sebagian) terhadap kod
 5. **Aturan akuntansi F1–F29**: sebagian besar belum dijawab pemilik. Dipilih: F1 platform = amil berizin, F7 kas/bank, F25 ditahan, F4 wakaf dua mode. `posting_enabled=0`; semua aturan jurnal PROVISIONAL.
 6. **Wakaf, fidyah, qurban**: donasi tercatat penuh, tetapi jurnal diblokir (`BLOCKED_FUND_TYPES`); terlihat di laporan Donasi Belum Dijurnal. Aturan jurnalnya (F13, F23, dan akuntansi wakaf titipan) belum diputuskan.
 7. **Penerusan Wakaf**: nilai bruto, tanpa biaya (F25) dan tanpa jurnal.
-8. **Konten contoh**: kabar, penyaluran, artikel, video, mitra, cerita DT Peduli masih tampil sampai `konten_contoh.bersihkan` dijalankan (butuh persetujuan dan cadangan DB). Halaman yang masih statis: gamifikasi, daftar misi Jalan Kebaikan, Qurban, teks kampanye berbahasa Inggris.
+8. **Konten contoh**: sudah dibersihkan di `donasi.localhost` (2026-12-03, ada cadangan). UI kini membaca konten dari server; Beranda sepi sampai konten sendiri diisi. Berkas contoh di `ui/src/data` masih ikut build (hanya dipakai mode demo `VITE_REAL_API=0`). Halaman yang masih statis: gamifikasi, daftar misi Jalan Kebaikan, Qurban, teks kampanye berbahasa Inggris.
 9. **Moderasi doa**: penyaringan otomatis ada (nomor telepon, tautan, email, kata terlarang; doa tersembunyi sejak dibuat, muncul di laporan Moderasi Doa), tetapi daftar kata sederhana dan dapat melewatkan variasi. Donor tidak diberi tahu bila doanya disembunyikan (keputusan pemilik: diam-diam).
 10. **Qurban**: ditunda; jenis dana `qurban` diblokir di jurnal.
 11. **Refund, nonhalal**: ditunda (lihat 07).
