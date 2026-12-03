@@ -96,10 +96,10 @@ Simulator resmi (semua alamat berawalan https://simulator.sandbox.midtrans.com):
 | VA BNI | `/bni/va/index` | isi nomor VA, **Inquire**, **Pay** (berhasil dicoba) |
 | VA lain (BSI, Mandiri, dst.) | `/openapi/va/index?bank=...` | sama |
 | VA BCA | `/bca/va/index` | sama |
-| QRIS / GoPay / ShopeePay (Core) | `/qris/index` (atau `/v2/qris/index` untuk akun lama) | tempel URL gambar QR |
+| QRIS / GoPay / ShopeePay (Core) | `https://simulator.sandbox.midtrans.com/qris/index` (akun ini: versi `/v2/qris/index` menjawab `error=116 merchant not found`) | tempel URL gambar QR |
 | Snap (GoPay, ShopeePay, BSI) | tidak perlu simulator terpisah | buka tautan Snap, gunakan tombol simulasi di halamannya **[belum diuji lewat browser]** |
 
-Hasil uji kami: QRIS berhasil DIBUAT di sandbox tetapi simulator QRIS menjawab `merchant not found` / `Transaction is unsuccessful` untuk merchant ini (kemungkinan sisi simulator/akun sandbox). Pelunasan QRIS **[belum terbukti]**; jalurnya sama dengan VA sehingga risikonya rendah, tetapi uji ulang di produksi/akun lain sebelum rilis.
+Hasil uji 2026-12-03 (akun sandbox ini): simulator `/qris/index` berhasil MEMBACA QR (acquirer GoPay, merchant sesuai), tetapi tombol Pay selalu menjawab `Transaction is unsuccessful` dan status Midtrans tetap `pending`. Sudah dicoba: tanpa expiry, expiry 15 menit dan 24 jam, issuer GoPay/ShopeePay/Dana/OVO, `payment_type` gopay; acquirer ShopeePay membuat simulator galat 500. Jadi bukan masalah kode atau masa berlaku; dugaan terkuat: QRIS/GoPay belum aktif untuk akun sandbox ini (periksa Dashboard Sandbox > Settings > Payment, atau tanya support Midtrans dengan Merchant ID dan galat). Catatan lama: QRIS berhasil DIBUAT di sandbox tetapi simulator QRIS menjawab `merchant not found` / `Transaction is unsuccessful` untuk merchant ini (kemungkinan sisi simulator/akun sandbox). Pelunasan QRIS **[belum terbukti]**; jalurnya sama dengan VA sehingga risikonya rendah, tetapi uji ulang di produksi/akun lain sebelum rilis.
 
 Cara membuktikan webhook (bukan polling):
 1. Notification URL tersimpan (bagian 4.2).
