@@ -243,8 +243,9 @@ class TestApi(IntegrationTestCase):
 		frappe.clear_cache(doctype="Pengaturan Donasi")
 		b = content.bundle()
 		self.assertTrue(b["replace"])
-		self.assertEqual(sorted(c["slug"] for c in b["campaigns"]), ["milik-sendiri", "sedekah"])  # milik sendiri + kampanye umum yang dilindungi
-		self.assertEqual(b["totalCampaigns"], 2)
+		self.assertEqual(sorted(c["slug"] for c in b["campaigns"]), ["milik-sendiri"])  # sedekah = dana umum (is_system): tak dipajang, tetap menerima donasi
+		self.assertTrue(frappe.db.exists("Kampanye Donasi", {"slug": "sedekah", "is_active": 1}))
+		self.assertEqual(b["totalCampaigns"], 1)
 		self.assertEqual(set(b["campaigns"][0]), {"slug", "image", "title", "raised", "percent"})
 		self.assertEqual(set(b["details"]["milik-sendiri"]), {"target", "organizer", "description"})
 		self.assertEqual((b["banners"], b["videos"]), ([], []))

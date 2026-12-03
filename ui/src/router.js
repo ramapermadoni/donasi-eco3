@@ -48,6 +48,7 @@ const base = [
     { path: '/shadaqa-rutin/bayar', component: ShadaqaRutinBayar },
     { path: '/jejak-kebaikan', component: JejakKebaikan },
     { path: '/public/campaigns', component: CampaignsPage },
+    { path: '/campaigns', component: CampaignsPage }, // alamat pendek yang wajar diketik pengguna
     { path: '/syarat-ketentuan', component: LegalPage, props: { page: 'syarat-ketentuan' } },
     { path: '/kebijakan-privasi', component: LegalPage, props: { page: 'kebijakan-privasi' } },
     { path: '/hapus-akun', component: LegalPage, props: { page: 'hapus-akun' } },
