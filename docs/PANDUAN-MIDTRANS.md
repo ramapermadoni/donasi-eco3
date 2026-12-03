@@ -128,3 +128,6 @@ Cara membuktikan webhook (bukan polling):
 | Kunci baru tidak terbaca | `site_config` di-cache proses lama | mulai ulang backend |
 | Donasi lunas di Midtrans tetapi tetap Pending | webhook tidak sampai dan halaman donasi belum dibuka | periksa Notification URL dan history; membuka halaman donasi memicu polling |
 | Status "kedaluwarsa" kembali ke Pending | (sudah diperbaiki) GET tidak commit | pastikan versi terbaru |
+
+## Perubahan 2026-12-03: BSI dan Mandiri tanpa halaman Midtrans
+BSI VA (`bank_transfer` bank `bsi`) dan Mandiri (`echannel`/Mandiri Bill: kode perusahaan `biller_code` + kode bayar `bill_key`) kini lewat Core API, sehingga nomor tampil di halaman donasi kita, bukan popup Snap. Snap hanya tersisa untuk GoPay/ShopeePay. Simulator: BSI `https://simulator.sandbox.midtrans.com/openapi/va/index?bank=bsi`, Mandiri `https://simulator.sandbox.midtrans.com/openapi/va/index?bank=mandiri` (masukkan kode perusahaan dan kode bayar). Instruksi bayar lama yang menyebut Winpay (kanal situs asal) dihapus.

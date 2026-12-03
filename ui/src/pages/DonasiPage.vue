@@ -25,10 +25,7 @@ const now = ref(Date.now())
 let t1, t2, tCopy
 
 const BANK = { bca: 'BCA', bni: 'BNI', bri: 'BRI', mandiri: 'Mandiri', permata: 'Permata', bsi: 'BSI', cimb: 'CIMB', danamon: 'Danamon', maybank: 'Maybank' }
-const NOTE = {
-  bsi_va: 'Di <b>BSI Mobile / BYOND</b>: pilih menu <b>Bayar &rarr; Institusi</b>, cari <b>Winpay</b> (kode <b>9042</b>), lalu masukkan nomor VA di atas. Lewat <b>ATM</b> atau <b>transfer dari bank lain</b>, nomornya diawali <b>9042</b> &mdash; ikuti langkah di bawah.',
-  mandiri_va: 'Di <b>Livin\' / ATM Mandiri</b>: pilih menu <b>Multi Payment</b>, cari penyedia jasa <b>Winpay</b> (kode <b>8898</b>), lalu masukkan nomor VA di atas.',
-}
+const NOTE = {} // catatan khusus kanal lama (Winpay) dihapus: VA sekarang langsung dari Midtrans
 const rp = (n) => 'Rp' + nf(n)
 const m = computed(() => d.value?.metadata || {})
 const status = computed(() => d.value?.status)
@@ -37,6 +34,7 @@ const bank = computed(() => { const b = m.value.va_numbers?.[0]?.bank ?? (m.valu
 // Kunci instruksi (G di asli): payment_method bila dikenal; *_va lain -> other_va; bila tidak, dari payment_type (+ bank untuk bank_transfer).
 const key = computed(() => {
   const pm = m.value.payment_method, pt = m.value.payment_type, b = bank.value ?? undefined
+  if (m.value.billerCode) return 'mandiri_bill'
   if (pm && pm in instruksi) return pm
   if (pm?.endsWith('_va')) return 'other_va'
   if (!pt) return ''
@@ -59,7 +57,7 @@ const until = computed(() => Number.isFinite(expMs.value) ? new Date(expMs.value
 const who = computed(() => (d.value?.is_anonymous ? 'Hamba Allah' : d.value?.donor_name))
 // Nominal: "Rp" + angka, tiga digit terakhir berwarna lime-text (P di asli).
 const amt = computed(() => { const n = nf(d.value?.amount || 0); return n.length <= 3 ? { head: 'Rp', tail: n } : { head: 'Rp' + n.slice(0, -3), tail: n.slice(-3) } })
-const fill = (h) => h.replace(/\{va_number\}/g, va.value ?? '-').replace(/\{amount\}/g, rp(d.value?.amount || 0))
+const fill = (h) => h.replace(/\{biller_code\}/g, m.value.billerCode ?? '-').replace(/\{va_number\}/g, va.value ?? '-').replace(/\{amount\}/g, rp(d.value?.amount || 0))
 
 async function load(first) {
   try {
@@ -233,6 +231,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearTimeout(tCopy) })
               <div class="flex-1 min-w-0">
                 <p style="font-size: 11px; color: rgba(255,255,255,0.6); font-weight: 500">{{ t(isVA ? 'instruksiBayar.vaNumber' : 'instruksiBayar.paymentCode') }}</p>
                 <p v-if="bank" style="font-size: 11px; color: #93c5fd; font-weight: 700; margin-top: 2px">{{ BANK[bank] ?? bank.toUpperCase() }}</p>
+                <p v-if="m.billerCode" style="font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 4px">Kode perusahaan (biller): <b>{{ m.billerCode }}</b> · kode bayar:</p>
                 <p style="font-size: 22px; font-weight: 800; color: white; margin-top: 4px; letter-spacing: 0.5px">{{ va }}</p>
               </div>
               <button class="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all active:scale-95 flex-shrink-0 ml-3" :style="{ background: copied === 'va' ? 'rgba(134,239,172,0.2)' : 'rgba(255,255,255,0.15)', border: '1px solid', borderColor: copied === 'va' ? '#86efac' : 'rgba(255,255,255,0.2)' }" @click="copy(va, 'va')">

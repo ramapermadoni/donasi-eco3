@@ -22,8 +22,8 @@ SANDBOX = {"core": "https://api.sandbox.midtrans.com", "snap": "https://app.sand
 PRODUCTION = {"core": "https://api.midtrans.com", "snap": "https://app.midtrans.com"}
 TIMEOUT = 15
 EXPIRY_MIN = 24 * 60  # = Donation.expired_at (24 jam)
-CORE_BANK = {"bni_va": "bni", "bri_va": "bri", "permata_va": "permata"}  # bank_transfer Core API
-SNAP_ONLY = {"gopay": ["gopay"], "shopeepay": ["shopeepay"], "bsi_va": None, "other_va": None}  # None = semua metode Snap
+CORE_BANK = {"bni_va": "bni", "bri_va": "bri", "permata_va": "permata", "bsi_va": "bsi", "cimb_va": "cimb"}  # bank_transfer Core API
+SNAP_ONLY = {"gopay": ["gopay"], "shopeepay": ["shopeepay"]}  # None = semua metode Snap
 STATUS_MAP = {"settlement": "paid", "capture": "paid", "expire": "expired", "cancel": "failed", "deny": "failed", "failure": "failed"}
 
 
@@ -86,6 +86,9 @@ def _charge_midtrans(order_id, method, amount, donor):
 			j = _call("POST", u["core"] + "/v2/charge", {**base, **core_exp, "payment_type": "qris", "qris": {"acquirer": "gopay"}})
 			url = next((a.get("url") for a in j.get("actions", []) if a.get("name") == "generate-qr-code"), None)
 			out.update(qr_string=j.get("qr_string"), qr_code_url=url)
+		elif method.code in ("other_va", "mandiri_va", "mandiri_bill"):  # Mandiri Bill (echannel): kode perusahaan + kode bayar, tanpa halaman Midtrans
+			j = _call("POST", u["core"] + "/v2/charge", {**base, **core_exp, "payment_type": "echannel", "echannel": {"bill_info1": "Donasi", "bill_info2": order_id[:18]}})
+			out.update(va_bank="mandiri", va_number=j.get("bill_key"))
 		elif method.code in CORE_BANK:
 			bank = CORE_BANK[method.code]
 			j = _call("POST", u["core"] + "/v2/charge", {**base, **core_exp, "payment_type": "bank_transfer", "bank_transfer": {"bank": bank}})

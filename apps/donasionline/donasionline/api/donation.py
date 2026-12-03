@@ -109,6 +109,13 @@ def status(id):
 			"va_numbers": [{"bank": p.va_bank, "va_number": p.va_number}] if p.va_number else [], "vaNumber": p.va_number,
 			"redirect_url": p.redirect_url, "snap_token": p.snap_token,
 		}
+		if p.va_bank == "mandiri" and p.raw_response:  # Mandiri Bill: nomor = kode bayar, perlu kode perusahaan
+			try:
+				import json as _j
+
+				meta["billerCode"] = _j.loads(p.raw_response).get("biller_code")
+			except ValueError:
+				pass
 	return {
 		"id": d.gateway_order_id, "status": (d.status or "").lower(), "amount": d.amount, "expired_at": d.expired_at,
 		"donor_name": d.donor_name, "is_anonymous": bool(d.is_anonymous), "campaign": {"title": d.campaign_title, "slug": frappe.db.get_value("Kampanye Donasi", d.kampanye, "slug")},
