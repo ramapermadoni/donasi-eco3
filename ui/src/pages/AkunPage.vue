@@ -100,18 +100,18 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
       <div class="max-w-[480px] mx-auto pb-28">
         <div class="px-5 pt-8 pb-16 relative" style="background: url(/akun-hero-honeycomb.webp) center/cover no-repeat, linear-gradient(180deg, var(--lime) 0%, var(--lime-dark) 100%)">
           <div class="flex items-center justify-between mb-4">
-            <img class="h-9 w-auto" style="filter: brightness(0) invert(0); mix-blend-mode: multiply" alt="donasi" src="/logo-donasi.svg" />
-            <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg backdrop-blur-sm" style="background: rgba(0, 0, 0, 0.08); font-size: 12px; font-weight: 600; color: #1a1a1a" @click="doLogout"><Icon name="logout" class="w-[13px] h-[13px]" /> {{ t('akun.signOut') }}</button>
+            <img class="h-9 w-auto" style="filter: brightness(0) invert(1)" alt="donasi" src="/logo-donasi.svg" />
+            <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg backdrop-blur-sm" style="background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35); font-size: 12px; font-weight: 600; color: #fff" @click="doLogout"><Icon name="logout" class="w-[13px] h-[13px]" /> {{ t('akun.signOut') }}</button>
           </div>
           <div class="flex flex-col items-center text-center mt-2">
             <div class="relative mb-3">
               <img :src="avatar" alt="" class="w-20 h-20 rounded-full object-cover" style="box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); border: 4px solid white; background: #fff" />
-              <button :aria-label="t('akun.avatarTitle')" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#1a1a1a] flex items-center justify-center" style="border: 2px solid white" @click="avatarOpen = true"><Icon name="pencil" class="w-3 h-3 text-white" /></button>
+              <button :aria-label="t('akun.avatarTitle')" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[color:var(--lime)] flex items-center justify-center" style="border: 2px solid white" @click="avatarOpen = true"><Icon name="pencil" class="w-3 h-3 text-white" /></button>
             </div>
-            <p style="font-size: 20px; font-weight: 800; color: #1a1a1a">{{ auth.user.name || t('akun.donorFallback') }}</p>
+            <p style="font-size: 20px; font-weight: 800; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35)">{{ auth.user.name || t('akun.donorFallback') }}</p>
             <div class="flex flex-col items-center gap-0.5 mt-1">
-              <p v-if="auth.user.phone" style="font-size: 12px; color: rgba(26, 26, 26, 0.7)">+{{ auth.user.phone }}</p>
-              <p v-if="auth.user.email" style="font-size: 12px; color: rgba(26, 26, 26, 0.7)">{{ auth.user.email }}</p>
+              <p v-if="auth.user.phone" style="font-size: 12px; color: rgba(255, 255, 255, 0.85)">+{{ auth.user.phone }}</p>
+              <p v-if="auth.user.email" style="font-size: 12px; color: rgba(255, 255, 255, 0.85)">{{ auth.user.email }}</p>
             </div>
           </div>
         </div>

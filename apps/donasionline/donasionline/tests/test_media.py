@@ -59,3 +59,45 @@ class TestMediaWebp(IntegrationTestCase):
 			p = frappe.get_site_path(*(["private"] if f.is_private else ["public"]), "files", f.file_name)
 			if os.path.exists(p):
 				os.remove(p)
+
+
+class TestMediaDokumenDanVideo(IntegrationTestCase):
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_gambar_dokumen_baru_dikonversi_saat_disimpan(self):
+		"""Unggah ke dokumen yang belum tersimpan: berkas belum terlampir, dikonversi saat dokumen disimpan."""
+		with open(frappe.get_site_path("public", "files", "uji-banner.png"), "wb") as f:
+			f.write(_png(1200, 400))
+		b = frappe.get_doc({"doctype": "Banner", "src": "/files/uji-banner.png", "alt": "uji", "enabled": 0}).insert(ignore_permissions=True)
+		self.assertTrue(b.src.endswith(".webp"), b.src)
+		self.assertEqual(frappe.db.get_value("Banner", b.name, "src"), b.src)
+		self.assertFalse(os.path.exists(frappe.get_site_path("public", "files", "uji-banner.png")))
+		os.remove(frappe.get_site_path("public", b.src.lstrip("/")))
+
+	def test_video_menjadi_webm(self):
+		import shutil
+		import subprocess
+
+		from donasionline import media
+
+		if not shutil.which("ffmpeg"):
+			self.skipTest("ffmpeg tidak terpasang")
+		src = frappe.get_site_path("public", "files", "uji-video.mp4")
+		subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=1920x1080:rate=25", "-f", "lavfi",
+			"-i", "sine=frequency=440", "-t", "3", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", "-c:a", "aac", src], check=True)
+		v = frappe.get_doc({"doctype": "Video Donasi", "src": "/files/uji-video.mp4"})
+		v.flags.ignore_mandatory = True
+		v.db_insert()
+		r = media.ubah_video("/files/uji-video.mp4")
+		self.assertTrue(r["ok"], r)
+		self.assertTrue(r["url"].endswith(".webm"))
+		self.assertEqual(frappe.db.get_value("Video Donasi", v.name, "src"), r["url"])
+		self.assertFalse(os.path.exists(src))
+		out = frappe.get_site_path("public", r["url"].lstrip("/"))
+		probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,width", "-of", "csv=p=0", out], capture_output=True, text=True).stdout
+		self.assertIn("vp9", probe)
+		self.assertIn("1280", probe)
+		os.remove(out)
+		frappe.db.delete("Video Donasi", v.name)
+		frappe.db.commit()

@@ -14,6 +14,12 @@ doc_events = {
 	},
 	"File": {
 		"before_insert": "donasionline.media.webp_otomatis",
+		"after_insert": "donasionline.media.video_setelah_simpan",
+	},
+	**{
+		dt: {"on_update": "donasionline.media.optimasi_dokumen"}
+		for dt in ("Kampanye Donasi", "Banner", "Mitra", "Penyaluran", "Artikel", "Video Donasi", "Metode Pembayaran",
+			"Misi Kebaikan", "Pool Sponsor Kebaikan", "Hadiah Gamifikasi", "Survei Kepuasan")
 	},
 }
 

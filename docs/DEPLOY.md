@@ -14,6 +14,7 @@ Status: jalur **Docker** (Dockerfile + compose di repo ini) sudah dipakai dan di
 
 ## Opsi B: bench biasa (belum diuji)
 ```
+sudo apt-get install -y ffmpeg   # konversi video unggahan ke WebM (antrean long)
 # di server bench, dari folder bench
 git clone --depth 1 https://github.com/ramapermadoni/donasi-eco3.git /tmp/donasi
 cp -r /tmp/donasi/apps/donasionline apps/donasionline
@@ -35,8 +36,12 @@ Cookie sesi Frappe `SameSite=Lax`. UI terpisah hanya mempertahankan login bila s
 | `turnstile_site_key`, `turnstile_secret_key` | anti-bot Cloudflare Turnstile (kosong = nonaktif). Daftarkan domain produksi di dashboard Turnstile |
 | `donasionline_otp_dev_echo` | **harus 0 atau tidak ada di produksi** (bila 1, kode OTP dikembalikan ke browser) |
 | `allow_cors` | hanya bila UI dilayani dari domain lain |
+| `max_file_size` | batas unggah Desk dalam byte; dipakai 52428800 (50 MB). nginx `client_max_body_size` harus sedikit lebih besar (compose: `CLIENT_MAX_BODY_SIZE: 55m`) |
 
 Setelah mengubah site_config: mulai ulang backend (dan frontend bila memakai Docker).
+
+## Media unggahan
+Gambar PNG/JPG/BMP/TIFF yang diunggah ke DocType konten otomatis menjadi WebP (maks 2000 px); video MP4/MOV/M4V/AVI/MKV dikonversi ke WebM (VP9 + Opus, lebar maks 1280 px) di antrean `long` dengan ffmpeg, lalu alamat di dokumen diganti otomatis. Worker antrean `long` harus berjalan. Tanpa ffmpeg, video dibiarkan apa adanya (tercatat di log).
 
 ## Pengaturan lewat Desk (Pengaturan Donasi)
 - Identitas lembaga (`org_*`), `legal_approved` setelah halaman Legal ditinjau penasihat hukum.
