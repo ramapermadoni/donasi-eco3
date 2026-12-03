@@ -11,8 +11,8 @@ Status: SELESAI / SEBAGIAN / MENUNGGU (butuh pemilik atau pihak luar) / DITUNDA.
 | 1.2 | SELESAI | `setup/demo.py` pasang/lepas idempoten, 2 tes |
 | 1.3 | SELESAI | `docs/DEMO.md` |
 | 1.4 | MENUNGGU | pemilik: nanti |
-| 2.1 | SEBAGIAN | tagihan QRIS sandbox terbukti dibuat (QR + gambar); pelunasan via simulator menunggu pemilik. Donasi uji `F2KqNVukt1fx7RSBsJdh` pending di `donasi.localhost` |
-| 2.2 | SEBAGIAN | tagihan GoPay/Snap menghasilkan redirect URL; popup di browser belum |
+| 2.1 | SELESAI (VA) / DITUNDA (QRIS) | 2026-12-03: donasi pemilik via BSI VA (Core API) dibayar di simulator, Paid lewat polling, agregat donor dan terkumpul kampanye ikut naik. QRIS/GoPay tidak aktif di akun sandbox ini (simulator menolak); uji QRIS di produksi dengan nominal kecil |
+| 2.2 | SEBAGIAN | BSI dan Mandiri dipindah ke Core API (tanpa Snap); Snap tinggal untuk GoPay/ShopeePay yang tak aktif di sandbox |
 | 2.3 | DITUNDA | sampai ada URL publik; polling berfungsi |
 | 2.4 | MENUNGGU | pemilik memilih tidak mengganti kunci sekarang |
 | 2.5 | SELESAI | 8 tes status pembayaran |
@@ -52,8 +52,8 @@ Tujuan: apa yang ditampilkan ke orang lain sudah dilihat dan bersih.
 ## Sprint 2 — Pembayaran nyata (sandbox)
 | ID | Tugas | Ukuran | Selesai bila |
 |---|---|---|---|
-| 2.1 | Bukti QRIS sandbox: charge, tampil QR, lunas | M | bukti perintah/respons; atau dicatat gagal + penyebab |
-| 2.2 | Uji popup Snap di browser | S | pembayaran Snap sandbox sampai Paid |
+| 2.1 | SELESAI (VA) / DITUNDA (QRIS) | 2026-12-03: donasi pemilik via BSI VA (Core API) dibayar di simulator, Paid lewat polling, agregat donor dan terkumpul kampanye ikut naik. QRIS/GoPay tidak aktif di akun sandbox ini (simulator menolak); uji QRIS di produksi dengan nominal kecil |
+| 2.2 | SEBAGIAN | BSI dan Mandiri dipindah ke Core API (tanpa Snap); Snap tinggal untuk GoPay/ShopeePay yang tak aktif di sandbox |
 | 2.3 | Webhook Midtrans benar-benar sampai (terowongan publik stabil / domain) | M | donasi lunas tanpa polling; log notifikasi Midtrans sukses |
 | 2.4 | Ganti kredensial: Server Key sandbox baru, kosongkan URL notifikasi lama, token GitHub dicabut | S | **Butuh pemilik** |
 | 2.5 | Tes penanganan status gagal/kedaluwarsa/jumlah tak cocok dari Midtrans | S | tes otomatis |
