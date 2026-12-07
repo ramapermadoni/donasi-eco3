@@ -46,7 +46,7 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
         <section v-for="(v, i) in items" :id="'video-' + v.id" :key="v.id" :data-i="i" class="relative h-[100dvh] snap-start flex items-center justify-center max-w-[480px] mx-auto">
           <div class="h-full w-full flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none;overscroll-behavior-x:contain">
             <div class="min-w-full h-full snap-center flex justify-center">
-              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="h-full w-full object-contain" style="object-position:center top" muted loop playsinline preload="metadata" @click="tap(i)" @timeupdate="onTime(i, $event)"></video>
+              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="h-full w-full object-contain" muted loop playsinline preload="metadata" @click="tap(i)" @timeupdate="onTime(i, $event)"></video>
             </div>
           </div>
 
