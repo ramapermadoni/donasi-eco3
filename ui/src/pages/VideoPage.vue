@@ -59,8 +59,11 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
       <div ref="root" class="h-[100dvh] overflow-y-scroll snap-y snap-mandatory" style="scrollbar-width:none">
         <section v-for="(v, i) in items" :id="'video-' + v.id" :key="v.id" :data-i="i" class="relative h-[100dvh] snap-start flex items-center justify-center max-w-[480px] mx-auto">
           <div class="h-full w-full flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none;overscroll-behavior-x:contain">
-            <div class="min-w-full h-full snap-center flex justify-center bg-black" :style="v.tegak ? '' : 'padding-bottom:calc(5.25rem + env(safe-area-inset-bottom))'">
-              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="h-full w-full" :class="v.tegak ? 'object-cover' : 'object-contain'" muted loop playsinline preload="metadata" @click="tap(i)" @loadedmetadata="ukur(v, $event)" @timeupdate="onTime(i, $event)"></video>
+            <div class="min-w-full h-full snap-center flex justify-center bg-black" :class="v.mendatar ? 'flex-col items-center' : ''" :style="v.tegak ? '' : 'padding-bottom:calc(5.25rem + env(safe-area-inset-bottom))'">
+              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="w-full" :class="v.tegak ? 'h-full object-cover' : v.mendatar ? 'h-auto max-h-full object-contain' : 'h-full object-contain'" muted loop playsinline preload="metadata" @click="tap(i)" @loadedmetadata="ukur(v, $event)" @timeupdate="onTime(i, $event)"></video>
+              <button v-if="v.mendatar" :aria-label="t('video.fullscreen')" class="self-start ml-3 mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/15 text-white font-semibold active:scale-95 transition-transform" style="font-size:11px;border-radius:9999px" @click="layarPenuh(i)">
+                <Icon name="maximize" style="width:13px;height:13px;stroke-width:2.5" /><span>{{ t('video.fullscreen') }}</span>
+              </button>
             </div>
           </div>
 
@@ -78,10 +81,6 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
               <Icon name="share" class="w-8 h-8 drop-shadow" style="fill:rgba(0,0,0,0.3);stroke:white" /><span class="text-xs font-semibold drop-shadow">{{ t('video.share') }}</span>
             </button>
           </div>
-
-          <button v-if="v.mendatar" :aria-label="t('video.fullscreen')" class="absolute top-4 left-4 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/55 text-white font-semibold active:scale-95 transition-transform" style="font-size:11px;border-radius:9999px" @click="layarPenuh(i)">
-            <Icon name="maximize" style="width:13px;height:13px;stroke-width:2.5" /><span>{{ t('video.fullscreen') }}</span>
-          </button>
 
           <button :aria-label="t('video.tapToUnmute')" class="absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-2 py-1 bg-white active:scale-95 transition-transform" :class="{ 'animate-pulse': muted }" style="box-shadow:0 2px 10px rgba(0,0,0,0.3)" @click="toggleMute">
             <Icon :name="muted ? 'micOff' : 'mic'" style="width:13px;height:13px;stroke-width:2.5" :style="{ color: muted ? '#dc2626' : '#16a34a' }" />
