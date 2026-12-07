@@ -10,7 +10,7 @@ import videos from '../data/videos.json'
 // Replace with Frappe: list of videos {src, poster, caption, likes, comments, campaign}
 const router = useRouter()
 const route = useRoute()
-const items = ref(videos.map((v) => ({ ...v, likes: +v.likes || 0, liked: false, saved: false, open: false, tegak: true })))
+const items = ref(videos.map((v) => ({ ...v, likes: +v.likes || 0, liked: false, saved: false, open: false, tegak: true, mendatar: false })))
 const muted = ref(true)
 const progress = ref(0)
 function onTime(i, e) { const el = e.currentTarget; if (!el.paused && el.duration) progress.value = el.currentTime / el.duration }
@@ -26,7 +26,19 @@ async function share(v) {
   await shareLink('donasi', url)
 }
 // Seperti Reels/TikTok: video tegak memenuhi layar (dipotong sedikit di tepi); video mendatar/persegi utuh di tengah area terlihat.
-function ukur(v, e) { const el = e.currentTarget; if (el.videoWidth) v.tegak = el.videoHeight / el.videoWidth >= 1.3 }
+function ukur(v, e) { const el = e.currentTarget; if (el.videoWidth) { v.tegak = el.videoHeight / el.videoWidth >= 1.3; v.mendatar = el.videoWidth / el.videoHeight >= 1.15 } }
+// Layar penuh untuk video mendatar/persegi (seperti TikTok/Reels): putar ke lanskap bila peramban mengizinkan.
+async function layarPenuh(i) {
+  const el = els.value[i]
+  if (!el) return
+  try {
+    if (el.requestFullscreen) await el.requestFullscreen()
+    else if (el.webkitEnterFullscreen) el.webkitEnterFullscreen() // iPhone Safari
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen()
+    if (el.videoWidth > el.videoHeight && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {})
+    el.play().catch(() => {})
+  } catch (e) { /* peramban menolak: abaikan */ }
+}
 function tap(i) { const el = els.value[i]; el && (el.paused ? el.play().catch(() => {}) : el.pause()) }
 
 onMounted(async () => {
@@ -66,6 +78,10 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
               <Icon name="share" class="w-8 h-8 drop-shadow" style="fill:rgba(0,0,0,0.3);stroke:white" /><span class="text-xs font-semibold drop-shadow">{{ t('video.share') }}</span>
             </button>
           </div>
+
+          <button v-if="v.mendatar" :aria-label="t('video.fullscreen')" class="absolute top-4 left-4 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/55 text-white font-semibold active:scale-95 transition-transform" style="font-size:11px;border-radius:9999px" @click="layarPenuh(i)">
+            <Icon name="maximize" style="width:13px;height:13px;stroke-width:2.5" /><span>{{ t('video.fullscreen') }}</span>
+          </button>
 
           <button :aria-label="t('video.tapToUnmute')" class="absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-2 py-1 bg-white active:scale-95 transition-transform" :class="{ 'animate-pulse': muted }" style="box-shadow:0 2px 10px rgba(0,0,0,0.3)" @click="toggleMute">
             <Icon :name="muted ? 'micOff' : 'mic'" style="width:13px;height:13px;stroke-width:2.5" :style="{ color: muted ? '#dc2626' : '#16a34a' }" />
