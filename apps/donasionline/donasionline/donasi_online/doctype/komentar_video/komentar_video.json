@@ -1,0 +1,101 @@
+{
+ "doctype": "DocType",
+ "name": "Komentar Video",
+ "module": "Donasi Online",
+ "custom": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "video",
+  "donor",
+  "nama_tampil",
+  "isi",
+  "disembunyikan",
+  "alasan",
+  "jumlah_laporan"
+ ],
+ "fields": [
+  {
+   "fieldname": "video",
+   "label": "Video",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "ID Video Donasi"
+  },
+  {
+   "fieldname": "donor",
+   "label": "Donor",
+   "fieldtype": "Link",
+   "options": "Donor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "nama_tampil",
+   "label": "Nama (disamarkan)",
+   "fieldtype": "Data",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "isi",
+   "label": "Isi komentar",
+   "fieldtype": "Small Text",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "disembunyikan",
+   "label": "Disembunyikan",
+   "fieldtype": "Check",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "Disaring otomatis (nomor, tautan, kata terlarang) atau dilaporkan 3 pengguna. Penulisnya tetap melihat komentarnya sendiri; hapus bila memang tak pantas."
+  },
+  {
+   "fieldname": "alasan",
+   "label": "Alasan",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "jumlah_laporan",
+   "label": "Jumlah laporan",
+   "fieldtype": "Int",
+   "default": "0"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "modified": "2026-12-07 14:00:00.000000",
+ "creation": "2026-12-07 14:00:00.000000",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Petugas Donasi",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Akuntan Donasi",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "autoname": "format:KMV-{#####}",
+ "title_field": "isi"
+}

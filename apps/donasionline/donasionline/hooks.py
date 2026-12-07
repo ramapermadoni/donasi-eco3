@@ -22,6 +22,7 @@ doc_events = {
 			"Misi Kebaikan", "Pool Sponsor Kebaikan", "Hadiah Gamifikasi", "Survei Kepuasan")
 	},
 }
+doc_events["Video Donasi"]["on_trash"] = "donasionline.api.video.hapus_terkait_video"
 
 scheduler_events = {
 	"hourly": [

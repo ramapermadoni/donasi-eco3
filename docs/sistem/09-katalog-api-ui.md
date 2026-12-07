@@ -61,6 +61,11 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 | GET /api/laporan | content.laporan_list | Laporan Donasi | |
 | GET /api/artikel, /:slug | content.artikel_list / artikel_detail | Artikel | |
 | GET /api/video/latest | content.video_latest | Video Donasi | |
+| GET /api/video/state | video.state | Video Donasi, Reaksi Video, Komentar Video | hitungan (angka dasar + aksi nyata) dan status suka/simpan pengguna |
+| POST /api/video/toggle | video.toggle | Reaksi Video | `jenis` suka/simpan; wajib masuk; 60/menit |
+| GET /api/video/:id/comments | video.comments | Komentar Video | komentar yang disembunyikan hanya terlihat penulisnya |
+| POST /api/video/:id/comments | video.comment_add | Komentar Video | wajib masuk; maks 300 karakter; 10/menit; disaring `doa_filter` (diam-diam) |
+| POST /api/video/comments/:id/report | video.comment_report | Reaksi Video, Komentar Video | sekali per donor; 3 laporan menyembunyikan komentar |
 | GET /api/home/popup-menu | content.popup_menu | Pengaturan Beranda | |
 | GET /api/wilayah | content.wilayah | Wilayah | pencarian `q` |
 | GET /api/legal | content.legal | Halaman Legal, Pengaturan Donasi | |

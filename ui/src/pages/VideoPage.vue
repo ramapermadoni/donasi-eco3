@@ -6,6 +6,7 @@ import { t, lp } from '../i18n'
 import Icon from '../components/Icon.vue'
 import BottomNav from '../components/BottomNav.vue'
 import videos from '../data/videos.json'
+import { auth } from '../auth'
 
 // Replace with Frappe: list of videos {src, poster, caption, likes, comments, campaign}
 const router = useRouter()
@@ -20,10 +21,87 @@ let io = null
 
 function playOnly(i) { els.value.forEach((v, n) => { if (!v) return; if (n === i) { v.muted = muted.value; v.play().catch(() => {}) } else v.pause() }) }
 function toggleMute() { muted.value = !muted.value; els.value.forEach((v) => v && (v.muted = muted.value)) }
-function like(v) { v.liked = !v.liked; v.likes += v.liked ? 1 : -1 }
+const REAL = import.meta.env.VITE_REAL_API !== '0'
+const toast = ref('')
+function say(m) { toast.value = m; setTimeout(() => (toast.value = ''), 1800) }
+const butuhMasuk = ref(false) // lembar ajakan masuk
+const komen = ref(null) // lembar komentar: { v, rows, total, text, memuat, kirim }
+
+async function kirim(url, body, method = 'POST') {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+  let d = null
+  try { d = await r.json() } catch { /* kosong */ }
+  if (!r.ok) throw new Error((d && d.error) || t('akun.errGeneric'))
+  return d
+}
+async function muatState() {
+  if (!REAL) return
+  try {
+    const r = await fetch('/api/video/state')
+    if (!r.ok) return
+    const d = await r.json()
+    items.value.forEach((v) => { const s = d[v.id]; if (s) Object.assign(v, { likes: s.likes, comments: s.comments, liked: s.liked, saved: s.saved }) })
+  } catch { /* hitungan bawaan tetap tampil */ }
+}
+// Suka & simpan: wajib masuk (peramban tamu diajak masuk). Optimis: tampilan berubah dulu, dikembalikan bila server menolak.
+async function reaksi(v, jenis) {
+  if (REAL && !auth.user) { butuhMasuk.value = true; return }
+  const kunci = jenis === 'suka' ? 'liked' : 'saved'
+  const lama = { l: v.likes, a: v[kunci] }
+  v[kunci] = !v[kunci]
+  if (jenis === 'suka') v.likes += v[kunci] ? 1 : -1
+  else say(v[kunci] ? t('video.savedToast') : t('video.unsavedToast'))
+  if (!REAL) return
+  try {
+    const r = await kirim('/api/video/toggle', { video: v.id, jenis })
+    v[kunci] = r.active
+    if (jenis === 'suka') v.likes = r.likes
+  } catch (e) { v[kunci] = lama.a; v.likes = lama.l; say(e.message) }
+}
+const like = (v) => reaksi(v, 'suka')
+const simpan = (v) => reaksi(v, 'simpan')
+async function bukaKomen(v) {
+  komen.value = { v, rows: [], total: v.comments, text: '', memuat: REAL, kirim: false }
+  if (!REAL) return
+  try {
+    const r = await fetch(`/api/video/${encodeURIComponent(v.id)}/comments`)
+    const d = await r.json()
+    komen.value.rows = d.rows || []
+    komen.value.total = d.total ?? v.comments
+  } catch { /* daftar kosong */ }
+  komen.value.memuat = false
+}
+async function kirimKomen() {
+  const k = komen.value
+  const teks = k.text.trim()
+  if (!teks || k.kirim) return
+  if (REAL && !auth.user) { butuhMasuk.value = true; return }
+  k.kirim = true
+  try {
+    if (REAL) {
+      const r = await kirim(`/api/video/${encodeURIComponent(k.v.id)}/comments`, { text: teks })
+      k.rows.unshift(r.comment)
+      k.v.comments = r.comments
+    } else {
+      k.rows.unshift({ id: 'l' + Date.now(), name: 'Anda', text: teks, when: t('video.justNow'), mine: true })
+      k.v.comments = (+k.v.comments || 0) + 1
+    }
+    k.text = ''
+  } catch (e) { say(e.message) }
+  k.kirim = false
+}
+async function laporKomen(c) {
+  if (REAL && !auth.user) { butuhMasuk.value = true; return }
+  try {
+    if (REAL) await kirim(`/api/video/comments/${encodeURIComponent(c.id)}/report`)
+    c.dilapor = true
+    say(t('video.reported'))
+  } catch (e) { say(e.message) }
+}
+function keAkun() { butuhMasuk.value = false; komen.value = null; router.push(lp('/akun')) }
 async function share(v) {
-  const url = location.origin + '/video#' + v.id
-  await shareLink('donasi', url)
+  const url = location.origin + lp('/video') + '?v=' + encodeURIComponent(v.id)
+  await shareLink('donasi', url, () => say(t('video.linkCopied')))
 }
 // Seperti Reels/TikTok: video tegak memenuhi layar (dipotong sedikit di tepi); video mendatar/persegi utuh di tengah area terlihat.
 function ukur(v, e) { const el = e.currentTarget; if (el.videoWidth) { v.tegak = el.videoHeight / el.videoWidth >= 1.3; v.mendatar = el.videoWidth / el.videoHeight >= 1.15 } }
@@ -42,6 +120,7 @@ async function layarPenuh(i) {
 function tap(i) { const el = els.value[i]; el && (el.paused ? el.play().catch(() => {}) : el.pause()) }
 
 onMounted(async () => {
+  muatState()
   await nextTick()
   io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.6) playOnly(+e.target.dataset.i) }), { root: root.value, threshold: [0.6] })
   root.value.querySelectorAll('section').forEach((s) => io.observe(s))
@@ -71,10 +150,10 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
             <button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform" @click="like(v)">
               <Icon name="heart" class="w-8 h-8 drop-shadow" :style="{ fill: v.liked ? '#ef4444' : 'rgba(0,0,0,0.3)', stroke: v.liked ? '#ef4444' : 'white' }" /><span class="text-xs font-semibold drop-shadow">{{ v.likes }}</span>
             </button>
-            <button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform">
+            <button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform" :aria-label="t('video.comments')" @click="bukaKomen(v)">
               <Icon name="message" class="w-8 h-8 drop-shadow" style="fill:rgba(0,0,0,0.3);stroke:white" /><span class="text-xs font-semibold drop-shadow">{{ v.comments }}</span>
             </button>
-            <button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform" @click="v.saved = !v.saved">
+            <button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform" @click="simpan(v)">
               <Icon name="bookmark" class="w-8 h-8 drop-shadow" :style="{ fill: v.saved ? 'var(--lime)' : 'rgba(0,0,0,0.3)', stroke: v.saved ? 'var(--lime)' : 'white' }" /><span class="text-xs font-semibold drop-shadow">{{ t('video.save') }}</span>
             </button>
             <button class="flex flex-col items-center gap-1 text-white active:scale-90 transition-transform" @click="share(v)">
@@ -106,6 +185,44 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
       <div class="fixed left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 px-4 pointer-events-none" style="bottom:calc(5.5rem + env(safe-area-inset-bottom))">
         <div class="h-[3px] rounded-full overflow-hidden" style="background:rgba(255,255,255,0.25)"><div class="h-full" :style="{ width: Math.min(progress * 100, 100) + '%', background: 'var(--lime)' }"></div></div>
       </div>
+    </div>
+  </div>
+  <div v-if="toast" class="toast" style="z-index:80">{{ toast }}</div>
+
+  <div v-if="komen || butuhMasuk" class="fixed inset-0 z-[60]" style="background:rgba(0,0,0,0.5)" @click.self="komen = null; butuhMasuk = false">
+    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white rounded-t-2xl flex flex-col" style="max-height:72dvh;padding-bottom:env(safe-area-inset-bottom)">
+      <template v-if="butuhMasuk">
+        <div class="p-6 text-center">
+          <p class="font-bold" style="font-size:16px">{{ t('video.loginTitle') }}</p>
+          <p class="mt-2 text-gray-600" style="font-size:13px;line-height:1.5">{{ t('video.loginBody') }}</p>
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <button class="py-3 font-bold text-white" style="background:#005399;border-radius:12px" @click="keAkun">{{ t('video.loginBtn') }}</button>
+            <button class="py-3 font-bold" style="border:2px solid #005399;color:#005399;border-radius:12px" @click="keAkun">{{ t('video.registerBtn') }}</button>
+          </div>
+        </div>
+      </template>
+      <template v-else>
+        <div class="flex items-center justify-between px-4 pt-4 pb-2">
+          <p class="font-bold" style="font-size:15px">{{ t('video.comments') }} <span class="text-gray-500 font-normal">({{ komen.total }})</span></p>
+          <button class="text-gray-500 px-2" style="font-size:22px;line-height:1" aria-label="Tutup" @click="komen = null">×</button>
+        </div>
+        <div class="flex-1 overflow-y-auto px-4 pb-2" style="min-height:120px">
+          <p v-if="komen.memuat" class="py-8 text-center text-gray-400" style="font-size:13px">{{ t('common.loading') }}</p>
+          <p v-else-if="!komen.rows.length" class="py-8 text-center text-gray-400" style="font-size:13px">{{ t('video.commentEmpty') }}</p>
+          <div v-for="c in komen.rows" :key="c.id" class="py-2.5 border-b border-gray-100">
+            <div class="flex items-center gap-2" style="font-size:12px">
+              <span class="font-semibold">{{ c.mine ? 'Anda' : c.name }}</span><span class="text-gray-400">{{ c.when }}</span>
+              <button v-if="!c.mine && !c.dilapor" class="ml-auto text-gray-400" @click="laporKomen(c)">{{ t('video.report') }}</button>
+              <span v-else-if="c.dilapor" class="ml-auto text-gray-400">✓</span>
+            </div>
+            <p class="mt-1" style="font-size:13.5px;line-height:1.45;white-space:pre-line;word-break:break-word">{{ c.text }}</p>
+          </div>
+        </div>
+        <form class="flex gap-2 p-3 border-t border-gray-100" @submit.prevent="kirimKomen">
+          <input v-model="komen.text" maxlength="300" class="flex-1 px-3 py-2.5 bg-gray-100 outline-none" style="border-radius:999px;font-size:14px" :placeholder="t('video.commentPlaceholder')" @focus="REAL && !auth.user && (butuhMasuk = true)" />
+          <button type="submit" class="px-4 font-bold text-white disabled:opacity-40" style="background:#005399;border-radius:999px" :disabled="!komen.text.trim() || komen.kirim">{{ t('video.send') }}</button>
+        </form>
+      </template>
     </div>
   </div>
   <BottomNav hide-fab />

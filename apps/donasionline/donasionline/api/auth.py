@@ -144,6 +144,9 @@ def delete_account(confirm=None):
 		s = frappe.get_doc("Jadwal Rutin", sch)
 		s.status, s.paused, s.cancelled_at, s.prayer_note = "Dibatalkan", 0, frappe.utils.today(), None
 		s.save(ignore_permissions=True)
+	from donasionline.api.video import hapus_milik_donor
+
+	hapus_milik_donor(d.name)
 	_hapus_file_avatar(d.avatar_url)
 	user = d.user
 	d.update({"full_name": "Akun dihapus", "phone": f"del-{d.name}", "email": None, "avatar_url": None, "birthdate": None, "city": None, "job": None, "goal": None, "source": None, "user": None})

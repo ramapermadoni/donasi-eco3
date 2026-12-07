@@ -545,6 +545,18 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(auth.google_status(), {"enabled": False})
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
+	def test_video_interaksi(self):
+		"""Rincian ada di tests/test_video.py."""
+		from donasionline.tests.test_video import TestVideo
+
+		t = TestVideo("test_alur_suka_simpan_komentar")
+		t._testMethodName = "test_alur_suka_simpan_komentar"
+		t.setUp()
+		try:
+			t.test_alur_suka_simpan_komentar()
+		finally:
+			t.tearDown()
+
 	def test_captcha_config(self):
 		"""Rincian ada di tests/test_captcha.py; di sini hanya memastikan config tak membocorkan secret dan nonaktif tanpa kunci."""
 		from donasionline.api import captcha as api_captcha
