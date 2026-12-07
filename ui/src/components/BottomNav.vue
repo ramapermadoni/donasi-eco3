@@ -51,8 +51,8 @@ const right = [{ k: 'teman', i: 'users', h: '/teman' }, { k: 'akun', i: 'circleU
       <div class="max-w-[448px] mx-auto relative">
         <div class="relative backdrop-blur-xl bg-white/80 rounded-3xl shadow-2xl overflow-visible"
           style="box-shadow: 0 8px 32px color-mix(in srgb, var(--lime) 15%, transparent), 0 2px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8)">
-          <div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/60 to-transparent"></div>
-          <div class="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-black/5 pointer-events-none"></div>
+          <div class="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/60 to-transparent"></div>
+          <div class="absolute inset-0 rounded-3xl bg-gradient-to-b from-white/40 via-transparent to-black/5 pointer-events-none"></div>
           <div class="grid grid-cols-5 h-16 relative z-10">
             <component :is="internal.includes(it.h) ? 'router-link' : 'a'" v-for="it in left" :key="it.k" v-bind="props_(it.h)"
               class="flex flex-col items-center justify-center gap-1 transition-all relative" :class="on(it.h) ? 'text-[color:var(--lime-text)]' : 'text-gray-500 hover:text-[color:var(--lime-text)]'">
