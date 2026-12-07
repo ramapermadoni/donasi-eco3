@@ -119,6 +119,10 @@ def optimasi_dokumen(doc, method=None):
 		return
 	for df in doc.meta.get("fields", {"fieldtype": ["in", ["Attach", "Attach Image"]]}):
 		url = doc.get(df.fieldname) or ""
+		if url.startswith("/files/") and not os.path.exists(_path(url)):
+			# Form Desk yang terbuka sebelum konversi selesai menyimpan alamat lama kembali:
+			# bila hasil konversinya ada, pakai itu.
+			url = _alamat_hasil_konversi(doc, df.fieldname, url)
 		if not url.startswith("/files/") or not os.path.exists(_path(url)):
 			continue
 		ext = _ext(url)
@@ -129,6 +133,19 @@ def optimasi_dokumen(doc, method=None):
 				doc.set(df.fieldname, baru)  # nilai di memori ikut baru (form Desk memuat ulang)
 		elif ext in VIDEO:
 			antrekan_video(url)
+
+
+def _alamat_hasil_konversi(doc, fieldname, url):
+	"""Alamat berkas hasil konversi (nama sama, .webm/.webp) bila berkas asal sudah diganti; kalau tidak ada, alamat semula."""
+	dasar, ext = url.rsplit(".", 1) if "." in url else (url, "")
+	baru_ext = "webm" if ext.lower() in VIDEO else "webp" if ext.lower() in GAMBAR else None
+	if not baru_ext or not os.path.exists(_path(f"{dasar}.{baru_ext}")):
+		return url
+	baru = f"{dasar}.{baru_ext}"
+	doc.set(fieldname, baru)
+	if not doc.is_new() and frappe.db.exists(doc.doctype, doc.name):
+		frappe.db.set_value(doc.doctype, doc.name, fieldname, baru, update_modified=False)
+	return baru
 
 
 # ---------- video ----------

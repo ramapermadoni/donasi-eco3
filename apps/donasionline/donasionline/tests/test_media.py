@@ -101,3 +101,15 @@ class TestMediaDokumenDanVideo(IntegrationTestCase):
 		os.remove(out)
 		frappe.db.delete("Video Donasi", v.name)
 		frappe.db.commit()
+
+	def test_alamat_lama_setelah_konversi_dipulihkan(self):
+		"""Form Desk yang terbuka sebelum konversi selesai menyimpan alamat .mp4 lama; berkasnya sudah jadi .webm."""
+		baru = frappe.get_site_path("public", "files", "uji-pulih.webm")
+		with open(baru, "wb") as f:
+			f.write(b"x")
+		v = frappe.get_doc({"doctype": "Video Donasi", "src": "/files/uji-pulih.mp4", "caption": "uji"}).insert(ignore_permissions=True)
+		try:
+			self.assertEqual(v.src, "/files/uji-pulih.webm")
+			self.assertEqual(frappe.db.get_value("Video Donasi", v.name, "src"), "/files/uji-pulih.webm")
+		finally:
+			os.remove(baru)
