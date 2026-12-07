@@ -21,22 +21,25 @@
    "label": "Berkas video (mp4) atau URL",
    "fieldtype": "Attach",
    "reqd": 1,
-   "description": "Unggah berkas (tersimpan publik di /files/...) atau tempel alamat gambar."
+   "description": "Unggah video (maks. 50 MB; MP4/MOV otomatis diubah ke WebM yang lebih ringan di latar belakang) atau tempel alamat video."
   },
   {
    "fieldname": "poster",
-   "label": "Poster",
-   "fieldtype": "Data"
+   "label": "Poster (gambar sampul)",
+   "fieldtype": "Attach Image",
+   "description": "Opsional. Gambar yang tampil sebelum video diputar. Rasio ideal 9:16 (tegak), disarankan 720 × 1280 px. Bila kosong, bingkai pertama video yang dipakai. Otomatis jadi WebP."
   },
   {
    "fieldname": "likes",
    "label": "Likes",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "description": "Angka tampilan saja, mis. 120 atau 1,2 rb."
   },
   {
    "fieldname": "comments",
    "label": "Comments",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "description": "Angka tampilan saja, mis. 8."
   },
   {
    "fieldname": "kampanye",
