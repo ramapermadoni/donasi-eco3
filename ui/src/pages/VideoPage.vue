@@ -10,7 +10,7 @@ import videos from '../data/videos.json'
 // Replace with Frappe: list of videos {src, poster, caption, likes, comments, campaign}
 const router = useRouter()
 const route = useRoute()
-const items = ref(videos.map((v) => ({ ...v, likes: +v.likes || 0, liked: false, saved: false, open: false })))
+const items = ref(videos.map((v) => ({ ...v, likes: +v.likes || 0, liked: false, saved: false, open: false, tegak: true })))
 const muted = ref(true)
 const progress = ref(0)
 function onTime(i, e) { const el = e.currentTarget; if (!el.paused && el.duration) progress.value = el.currentTime / el.duration }
@@ -25,6 +25,8 @@ async function share(v) {
   const url = location.origin + '/video#' + v.id
   await shareLink('donasi', url)
 }
+// Seperti Reels/TikTok: video tegak memenuhi layar (dipotong sedikit di tepi); video mendatar/persegi utuh di tengah area terlihat.
+function ukur(v, e) { const el = e.currentTarget; if (el.videoWidth) v.tegak = el.videoHeight / el.videoWidth >= 1.3 }
 function tap(i) { const el = els.value[i]; el && (el.paused ? el.play().catch(() => {}) : el.pause()) }
 
 onMounted(async () => {
@@ -45,8 +47,8 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
       <div ref="root" class="h-[100dvh] overflow-y-scroll snap-y snap-mandatory" style="scrollbar-width:none">
         <section v-for="(v, i) in items" :id="'video-' + v.id" :key="v.id" :data-i="i" class="relative h-[100dvh] snap-start flex items-center justify-center max-w-[480px] mx-auto">
           <div class="h-full w-full flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none;overscroll-behavior-x:contain">
-            <div class="min-w-full h-full snap-center flex justify-center" style="padding-bottom:calc(5.25rem + env(safe-area-inset-bottom))">
-              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="h-full w-full object-contain" muted loop playsinline preload="metadata" @click="tap(i)" @timeupdate="onTime(i, $event)"></video>
+            <div class="min-w-full h-full snap-center flex justify-center bg-black" :style="v.tegak ? '' : 'padding-bottom:calc(5.25rem + env(safe-area-inset-bottom))'">
+              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="h-full w-full" :class="v.tegak ? 'object-cover' : 'object-contain'" muted loop playsinline preload="metadata" @click="tap(i)" @loadedmetadata="ukur(v, $event)" @timeupdate="onTime(i, $event)"></video>
             </div>
           </div>
 
