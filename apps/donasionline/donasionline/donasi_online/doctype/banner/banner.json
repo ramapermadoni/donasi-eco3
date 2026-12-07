@@ -18,7 +18,7 @@
    "label": "Gambar",
    "fieldtype": "Attach Image",
    "reqd": 1,
-   "description": "Unggah berkas (tersimpan publik di /files/...) atau tempel alamat gambar."
+   "description": "<b>Rasio ideal 2:1 (lebar:tinggi), disarankan 1200 × 600 px.</b> Tampil selebar maks. 480 px dan tinggi mengikuti gambar, jadi pakai rasio yang sama untuk semua banner agar tidak melompat saat berganti. Tulisan penting taruh di bagian tengah. PNG/JPG otomatis jadi WebP saat disimpan. Unggah berkas (publik di /files/...) atau tempel alamat gambar."
   },
   {
    "fieldname": "href",
