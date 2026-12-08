@@ -99,6 +99,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Video kecil tetap MP4 | B | |
 | Poster (Attach Image, 9:16) terunggah dan jadi WebP | B | |
 | Buat kampanye pertama dari Desk, tampil di Beranda | T | 2026-12-08: cacat (Beranda hanya menampilkan slug contoh) diperbaiki; tampil di Chrome headless, menunggu konfirmasi pemilik. Status harus Aktif (bawaan Draf) |
+| Halaman detail kampanye tanpa nama penyelenggara | T | 2026-12-08: layar kosong (initial(null)) diperbaiki; tampil di Chrome headless |
 | Filter kategori di /campaigns untuk kampanye asli | X | peta kategori masih statis: kampanye asli hanya muncul di "Semua" |
 | Banner di Beranda berganti rapi (rasio 2:1, 1200x600) | B | |
 | "Spanduk" diganti "Banner" di sidebar/nav Desk | S | lewat `translations/id.csv`; terjemahan server terbukti, tampilan belum dilihat |

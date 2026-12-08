@@ -147,7 +147,7 @@ async function submit(payload) {
             <span class="text-[13px] text-gray-500 text-right">{{ t('campaignDetail.ofTarget', { pct: pct, target: rupiah(target) }) }}</span>
           </div>
           <div class="flex items-center gap-2 pt-3 border-t border-gray-200">
-            <template v-if="detail.organizer">
+            <template v-if="detail.organizer?.name">
               <img v-if="detail.organizer.avatar" :src="detail.organizer.avatar" :alt="detail.organizer.name" class="w-8 h-8 rounded-full object-cover flex-shrink-0" />
               <div v-else class="w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold flex-shrink-0" style="background: var(--lime); color: #fff">{{ initial(detail.organizer.name) }}</div>
               <span class="text-[14px] text-gray-600 flex items-center gap-1">{{ detail.organizer.name }}<Icon name="badgeCheck" class="w-4 h-4 flex-shrink-0" :aria-label="t('campaignDetail.verified')" style="color: #1d9bf0; fill: #1d9bf0; stroke: #fff; stroke-width: 2.2" /></span>
