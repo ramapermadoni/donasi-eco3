@@ -84,7 +84,8 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | QRIS, GoPay, ShopeePay | X | simulator sandbox menolak (error 116 / "Transaction is unsuccessful"); uji di produksi |
 | Webhook Midtrans | B | menunggu URL publik; polling berfungsi |
 | Donasi gagal/kedaluwarsa/jumlah tak cocok | S | 8 tes status pembayaran |
-| Zakat (kalkulator, bayar) dan Wakaf (penerusan ke nazhir) | S | 2026-12-08: cacat daftar metode hilang (`logo` tak diimpor) diperbaiki; pembayaran belum dikonfirmasi pemilik |
+| Zakat bayar (sandbox) | T | 2026-12-08: DON-00815 Rp100.000 Paid, setelah cacat daftar metode diperbaiki |
+| Kalkulator zakat dan Wakaf (penerusan ke nazhir) | S | belum ditelusuri di peramban |
 | Rutin (jadwal donasi berulang) | S | tes ada; belum ditelusuri di UI |
 | Doa/ucapan: saring otomatis (nomor, tautan, kata terlarang) | S | tes ada; kebijakan: disembunyikan diam-diam |
 | Survei kepuasan | S | tes ada |
