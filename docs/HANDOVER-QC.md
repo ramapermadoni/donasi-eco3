@@ -94,7 +94,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Unggah gambar Banner dari Desk -> otomatis `.webp` | T | 3 banner; 1,3-4,6 MB jadi 17-62 KB; lebar dikecilkan pengunggah Desk ke 1024 px |
 | Unggah video -> otomatis `.webm` di antrean | T | MP4 1080p 11 MB jadi ~2,3 MB; berkas lama dihapus, alamat diganti |
 | Alamat lama dipulihkan bila form Desk menyimpan `.mp4` setelah konversi | S | 1 tes; sebabnya form terbuka sebelum konversi selesai |
-| Berkas 90 MB ditolak (batas 50 MB; nginx 55m) | B | belum dicoba |
+| Berkas 90 MB ditolak (batas 50 MB; nginx 55m) | T | pemilik 2026-12-08: tidak dapat diunggah |
 | Video landscape/square terunggah dan terkonversi | T | 2026-12-08: WebM 1280x720 dan 720x720 tersaji (HTTP 200), tampilan dikonfirmasi pemilik |
 | Video kecil tetap MP4 | B | |
 | Poster (Attach Image, 9:16) terunggah dan jadi WebP | B | |
@@ -103,7 +103,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | "Spanduk" diganti "Banner" di sidebar/nav Desk | S | lewat `translations/id.csv`; terjemahan server terbukti, tampilan belum dilihat |
 | Pengaturan Fitur (saklar Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan) | S | 2026-12-08: tiga terakhir bawaan mati; tes ada; tampilan /akun dan Beranda belum dikonfirmasi pemilik |
 | Halaman Video di iPhone: video tampil, tombol diam saat digeser | T | pemilik 2026-12-08. Mode Daya Rendah menolak autoplay: kini muncul tombol putar (terbukti di Chrome tiruan, belum di iPhone) |
-| iPhone tidak memperbesar layar saat menulis komentar | B | diperbaiki 2026-12-08, belum dikonfirmasi |
+| iPhone tidak memperbesar layar saat menulis komentar | T | pemilik 2026-12-08 |
 
 ### 5.4 Halaman Video (reels)
 | Item | Status | Catatan |
