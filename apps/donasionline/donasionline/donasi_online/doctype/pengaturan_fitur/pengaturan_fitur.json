@@ -1,0 +1,59 @@
+{
+ "doctype": "DocType",
+ "name": "Pengaturan Fitur",
+ "module": "Donasi Online",
+ "custom": 0,
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "sec_keamanan",
+  "turnstile_aktif",
+  "sec_beranda",
+  "quran_jar_aktif"
+ ],
+ "fields": [
+  {
+   "fieldname": "sec_keamanan",
+   "fieldtype": "Section Break",
+   "label": "Keamanan"
+  },
+  {
+   "fieldname": "turnstile_aktif",
+   "fieldtype": "Check",
+   "label": "Cloudflare Turnstile aktif",
+   "default": "1",
+   "description": "Verifikasi anti-bot untuk tamu saat mendaftar, meminta OTP, berdonasi, dan mengisi survei. Hanya berlaku bila kunci Turnstile (site_config) terpasang; bila dimatikan, tamu tidak ditantang sama sekali. Matikan hanya untuk uji sementara."
+  },
+  {
+   "fieldname": "sec_beranda",
+   "fieldtype": "Section Break",
+   "label": "Beranda"
+  },
+  {
+   "fieldname": "quran_jar_aktif",
+   "fieldtype": "Check",
+   "label": "Quran Jar aktif",
+   "default": "1",
+   "description": "Popup toples ayat di Beranda. Bila dimatikan, popup tidak muncul lagi (popup doa dan video tetap)."
+  }
+ ],
+ "states": [],
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "creation": "2026-12-08 09:00:00.000000",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Petugas Donasi",
+   "read": 1,
+   "write": 1
+  }
+ ]
+}

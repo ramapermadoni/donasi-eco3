@@ -47,6 +47,7 @@ const R = [
   ['GET', /^\/api\/doa$/, 'doa.list_doa'],
   ['POST', /^\/api\/doa\/([^/]+)\/amin$/, 'doa.amin', (m, q, b) => ({ doa: m[1], delta: b.delta })],
   ['GET', /^\/api\/video\/latest$/, 'content.video_latest'],
+  ['GET', /^\/api\/fitur$/, 'content.fitur'],
   ['GET', /^\/api\/video\/state$/, 'video.state'],
   ['POST', /^\/api\/video\/toggle$/, 'video.toggle'],
   ['POST', /^\/api\/video\/comments\/([^/]+)\/report$/, 'video.comment_report', (m) => ({ comment: m[1] })],

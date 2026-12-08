@@ -1,6 +1,6 @@
 """Anti-bot Cloudflare Turnstile untuk penulisan oleh TAMU.
 
-Aktif hanya bila site_config memuat turnstile_secret_key. Pengguna yang sudah login tidak ditantang
+Aktif hanya bila site_config memuat turnstile_secret_key DAN saklar "Cloudflare Turnstile aktif" (Pengaturan Fitur) menyala. Pengguna yang sudah login tidak ditantang
 (mereka sudah lolos OTP yang dijaga tantangan ini). Secret key tidak pernah dikirim ke klien atau dicatat di log.
 """
 import frappe
@@ -11,7 +11,9 @@ TIMEOUT = 8
 
 
 def enabled():
-	return bool(frappe.local.conf.get("turnstile_secret_key"))
+	from donasionline import fitur
+
+	return bool(frappe.local.conf.get("turnstile_secret_key")) and fitur.aktif("turnstile_aktif")
 
 
 def site_key():

@@ -50,12 +50,23 @@ const sources = {
   async quranjar() { if (!cancelled) kind.value = 'jar'; return !cancelled },
 }
 
+// Saklar Quran Jar dari server (Pengaturan Fitur). Tanpa server atau gagal dibaca: tetap menyala.
+async function quranJarAktif() {
+  try {
+    const r = await fetch('/api/fitur')
+    if (r.ok) return (await r.json()).quranJar !== false
+  } catch { /* abaikan */ }
+  return true
+}
+
 onMounted(async () => {
+  const jarAktif = await quranJarAktif()
   let mix = false, jar = false
   try { mix = localStorage.getItem(MIX_KEY) !== today(); jar = localStorage.getItem(JAR_KEY) !== today() } catch { return }
+  if (!jarAktif) jar = false
   if (!mix && !jar) return
   let winner = null
-  for (const name of mix ? shuffle() : jar ? ['quranjar'] : []) {
+  for (const name of mix ? shuffle().filter((n) => jarAktif || n !== 'quranjar') : jar ? ['quranjar'] : []) {
     if (await sources[name]()) { winner = name; break }
   }
   if (mix) lsSet(MIX_KEY, today())

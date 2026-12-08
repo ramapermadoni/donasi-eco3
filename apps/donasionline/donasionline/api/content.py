@@ -161,6 +161,14 @@ def _bundle():
 
 
 @frappe.whitelist(allow_guest=True)
+def fitur():
+	"""Saklar fitur yang memengaruhi tampilan UI (Pengaturan Fitur)."""
+	from donasionline import fitur as f
+
+	return {"quranJar": f.aktif("quran_jar_aktif")}
+
+
+@frappe.whitelist(allow_guest=True)
 def bundle():
 	"""replace=False selama konten contoh belum dibersihkan: UI tetap memakai berkas statis bawaan."""
 	if not frappe.db.get_single_value("Pengaturan Donasi", "konten_contoh_dibersihkan"):

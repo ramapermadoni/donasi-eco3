@@ -545,6 +545,32 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(auth.google_status(), {"enabled": False})
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
+	def test_fitur_saklar(self):
+		"""Saklar Pengaturan Fitur: bawaan nyala; mematikan Turnstile dan Quran Jar berlaku di server."""
+		from donasionline import captcha
+		from donasionline.api import captcha as api_captcha
+		from donasionline.api import content
+
+		frappe.set_user("Administrator")
+		frappe.local.conf.turnstile_secret_key, frappe.local.conf.turnstile_site_key = "RAHASIA-UJI", "KUNCI-UJI"
+		try:
+			self.assertEqual(content.fitur(), {"quranJar": True})
+			self.assertTrue(captcha.enabled())
+			frappe.db.set_single_value("Pengaturan Fitur", {"turnstile_aktif": 0, "quran_jar_aktif": 0})
+			self.assertEqual(content.fitur(), {"quranJar": False})
+			self.assertFalse(captcha.enabled())
+			self.assertEqual(api_captcha.config(), {"enabled": False, "siteKey": ""})
+			frappe.set_user("Guest")
+			captcha.require(None)  # dimatikan: tamu tanpa token tidak ditolak
+			frappe.set_user("Administrator")
+			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 1)
+			self.assertTrue(captcha.enabled())
+		finally:
+			frappe.set_user("Administrator")
+			frappe.db.set_single_value("Pengaturan Fitur", {"turnstile_aktif": 1, "quran_jar_aktif": 1})  # tes lain bisa commit: pulihkan
+			for k in ("turnstile_secret_key", "turnstile_site_key"):
+				frappe.local.conf.pop(k, None)
+
 	def test_video_interaksi(self):
 		"""Rincian ada di tests/test_video.py."""
 		from donasionline.tests.test_video import TestVideo
