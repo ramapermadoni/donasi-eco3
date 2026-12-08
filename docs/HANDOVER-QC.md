@@ -79,6 +79,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Item | Status | Catatan |
 |---|---|---|
 | Donasi BSI VA, dibayar di simulator, jadi Paid lewat polling | T | Rp25.000; agregat donor dan terkumpul kampanye ikut naik |
+| Donasi ke kampanye asli dari halaman detail (sandbox) | T | 2026-12-08: DON-00809 Rp25.000 Paid, terkumpul kampanye naik; tombol kini menampilkan indikator "Memproses..." |
 | VA bank lain (BNI/BRI/Permata/CIMB), Mandiri (biller_code + bill_key) | S | logika dan tes ada; belum dibayar satu per satu di simulator |
 | QRIS, GoPay, ShopeePay | X | simulator sandbox menolak (error 116 / "Transaction is unsuccessful"); uji di produksi |
 | Webhook Midtrans | B | menunggu URL publik; polling berfungsi |
