@@ -71,7 +71,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Daftar + OTP WhatsApp + masuk (localhost, laptop) | T | pemilik berhasil; Turnstile aktif saat itu |
 | Formulir donasi terisi otomatis dari akun | T | pemilik mengonfirmasi |
 | Masuk di HP (alamat selain localhost) | B | terhalang Turnstile di HP; saklar kini dimatikan. Hasil belum dikabarkan |
-| Token CSRF untuk sesi petugas (Desk) yang membuka /akun | S | bug "Permintaan tidak valid" diperbaiki (`auth.me`); buktinya curl + 1 tes. Belum dikonfirmasi pemilik di peramban |
+| Token CSRF untuk sesi petugas (Desk) yang membuka /akun | T | bug "Permintaan tidak valid" diperbaiki (`auth.me`); curl + 1 tes; pemilik 2026-12-08: masuk di peramban laptop normal |
 | Hapus akun (anonimkan) | S | tes ada; termasuk komentar/reaksi video |
 | Header Akun biru, teks/tombol putih | T | pemilik: "udah oke" |
 
