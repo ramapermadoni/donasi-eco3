@@ -165,7 +165,7 @@ def fitur():
 	"""Saklar fitur yang memengaruhi tampilan UI (Pengaturan Fitur)."""
 	from donasionline import fitur as f
 
-	return {"quranJar": f.aktif("quran_jar_aktif", 0), "sedekahRutin": f.aktif("sedekah_rutin_aktif", 0), "jejakKebaikan": f.aktif("jejak_kebaikan_aktif", 0)}
+	return {"quranJar": f.aktif("quran_jar_aktif"), "sedekahRutin": f.aktif("sedekah_rutin_aktif"), "jejakKebaikan": f.aktif("jejak_kebaikan_aktif")}
 
 
 @frappe.whitelist(allow_guest=True)

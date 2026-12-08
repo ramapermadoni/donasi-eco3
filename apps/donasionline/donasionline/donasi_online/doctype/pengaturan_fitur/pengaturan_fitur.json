@@ -24,8 +24,8 @@
    "fieldname": "turnstile_aktif",
    "fieldtype": "Check",
    "label": "Cloudflare Turnstile aktif",
-   "default": "1",
-   "description": "Verifikasi anti-bot untuk tamu saat mendaftar, meminta OTP, berdonasi, dan mengisi survei. Hanya berlaku bila kunci Turnstile (site_config) terpasang; bila dimatikan, tamu tidak ditantang sama sekali. Matikan hanya untuk uji sementara."
+   "default": "0",
+   "description": "Verifikasi anti-bot untuk tamu saat mendaftar, meminta OTP, berdonasi, dan mengisi survei. Bawaan mati; nyalakan sebelum situs dibuka untuk umum. Hanya berlaku bila kunci Turnstile (site_config) terpasang."
   },
   {
    "fieldname": "sec_beranda",
@@ -61,7 +61,7 @@
  ],
  "states": [],
  "links": [],
- "modified": "2026-12-08 11:00:00.000000",
+ "modified": "2026-12-08 12:00:00.000000",
  "creation": "2026-12-08 09:00:00.000000",
  "permissions": [
   {

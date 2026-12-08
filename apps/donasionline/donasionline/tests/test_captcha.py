@@ -29,6 +29,7 @@ class TestCaptcha(IntegrationTestCase):
 	def aktif(self):
 		frappe.local.conf.turnstile_secret_key = "RAHASIA-UJI"
 		frappe.local.conf.turnstile_site_key = "KUNCI-PUBLIK-UJI"
+		frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 1)  # bawaan mati; di-rollback di tearDown
 
 	def test_nonaktif_tanpa_kunci_tidak_menghalangi(self):
 		self.assertFalse(captcha.enabled())

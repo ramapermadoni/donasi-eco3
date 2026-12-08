@@ -22,7 +22,7 @@ Perbaikan cacat kecil boleh langsung dikerjakan (izin commit + push tetap berlak
 | Tes otomatis | 105 lulus (`uji.localhost`), commit `ce937fe` |
 | Konten contoh | sudah dibersihkan; Beranda sepi sampai kampanye asli dibuat (0 kampanye aktif) |
 | Data di `donasi.localhost` | 29 donasi (3 Paid), 8 donor, 3 banner uji, 3 video uji, 1 komentar uji |
-| Turnstile | **MATI** di `donasi.localhost` lewat saklar Pengaturan Fitur (untuk uji login di HP). Nyalakan lagi setelah uji |
+| Turnstile | **MATI** (bawaan, keputusan pemilik 2026-12-08). Nyalakan di Pengaturan Fitur sebelum situs dibuka untuk umum |
 | Midtrans | sandbox; VA (BNI/BRI/Permata/BSI/CIMB/Mandiri) lewat Core API; polling, webhook belum |
 | QRIS/GoPay | tidak aktif di akun sandbox ini (simulator menolak). Uji hanya di produksi |
 | OTP | WhatsApp (waspace) aktif; `dev_echo` mati |
@@ -102,7 +102,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Banner di Beranda berganti rapi (rasio 2:1, 1200x600) | B | |
 | "Spanduk" diganti "Banner" di sidebar/nav Desk | S | lewat `translations/id.csv`; terjemahan server terbukti, tampilan belum dilihat |
 | Pengaturan Fitur (saklar Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan) | S | 2026-12-08: tiga terakhir bawaan mati; tes ada; tampilan /akun dan Beranda belum dikonfirmasi pemilik |
-| Halaman Video di iPhone: video tampil, tombol diam saat digeser | T | pemilik 2026-12-08. Mode Daya Rendah menolak autoplay (layar hitam sampai diketuk) |
+| Halaman Video di iPhone: video tampil, tombol diam saat digeser | T | pemilik 2026-12-08. Mode Daya Rendah menolak autoplay: kini muncul tombol putar (terbukti di Chrome tiruan, belum di iPhone) |
 | iPhone tidak memperbesar layar saat menulis komentar | B | diperbaiki 2026-12-08, belum dikonfirmasi |
 
 ### 5.4 Halaman Video (reels)

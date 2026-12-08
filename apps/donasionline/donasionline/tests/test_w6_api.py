@@ -558,7 +558,7 @@ class TestApi(IntegrationTestCase):
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
 	def test_fitur_saklar(self):
-		"""Bawaan: Turnstile nyala; Quran Jar, Sedekah Rutin, Jejak Kebaikan mati. Saklar berlaku di server."""
+		"""Bawaan: semua saklar mati (Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan). Saklar berlaku di server."""
 		from donasionline import captcha
 		from donasionline.api import captcha as api_captcha
 		from donasionline.api import content
@@ -572,9 +572,11 @@ class TestApi(IntegrationTestCase):
 			frappe.clear_document_cache("Pengaturan Fitur", "Pengaturan Fitur")
 			frappe.db.value_cache.clear()
 			self.assertEqual(content.fitur(), semua(False))
-			self.assertTrue(captcha.enabled())
+			self.assertFalse(captcha.enabled())
 			meta = frappe.get_meta("Pengaturan Fitur")
-			self.assertEqual([meta.get_field(k).default for k in kunci], ["0", "0", "0"])
+			self.assertEqual([meta.get_field(k).default for k in ("turnstile_aktif", *kunci)], ["0"] * 4)
+			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 1)
+			self.assertTrue(captcha.enabled())
 			frappe.db.set_single_value("Pengaturan Fitur", {k: 1 for k in kunci})
 			self.assertEqual(content.fitur(), semua(True))
 			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 0)
@@ -587,7 +589,7 @@ class TestApi(IntegrationTestCase):
 			self.assertTrue(captcha.enabled())
 		finally:
 			frappe.set_user("Administrator")
-			frappe.db.set_single_value("Pengaturan Fitur", {"turnstile_aktif": 1, **{k: 0 for k in kunci}})  # tes lain bisa commit: pulihkan
+			frappe.db.set_single_value("Pengaturan Fitur", {k: 0 for k in ("turnstile_aktif", *kunci)})  # tes lain bisa commit: pulihkan
 			for k in ("turnstile_secret_key", "turnstile_site_key"):
 				frappe.local.conf.pop(k, None)
 

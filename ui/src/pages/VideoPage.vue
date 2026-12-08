@@ -22,7 +22,9 @@ const root = ref(null)
 const els = ref([])
 let io = null
 
-function playOnly(i) { els.value.forEach((v, n) => { if (!v) return; if (n === i) { v.muted = muted.value; v.play().catch(() => {}) } else v.pause() }) }
+function playOnly(i) { els.value.forEach((v, n) => { if (!v) return; if (n === i) { v.muted = muted.value; putar(n) } else v.pause() }) }
+// Autoplay bisa ditolak peramban (mis. Mode Daya Rendah iPhone): tampilkan tombol putar, bukan layar hitam saja.
+function putar(i) { els.value[i]?.play().catch((e) => { if (e.name === 'NotAllowedError' && items.value[i]) items.value[i].ditahan = true }) }
 function toggleMute() { muted.value = !muted.value; els.value.forEach((v) => v && (v.muted = muted.value)) }
 const REAL = import.meta.env.VITE_REAL_API !== '0'
 const toast = ref('')
@@ -120,7 +122,7 @@ async function layarPenuh(i) {
     el.play().catch(() => {})
   } catch (e) { /* peramban menolak: abaikan */ }
 }
-function tap(i) { const el = els.value[i]; el && (el.paused ? el.play().catch(() => {}) : el.pause()) }
+function tap(i) { const el = els.value[i]; el && (el.paused ? putar(i) : el.pause()) }
 
 onMounted(async () => {
   muatState()
@@ -148,11 +150,16 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
         <section v-for="(v, i) in items" :id="'video-' + v.id" :key="v.id" :data-i="i" class="relative h-[100dvh] snap-start flex items-center justify-center max-w-[480px] mx-auto">
           <div class="h-full w-full flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none;overscroll-behavior-x:contain">
             <div class="min-w-full h-full snap-center flex justify-center bg-black" :class="v.mendatar ? 'flex-col items-center' : ''" :style="v.tegak ? '' : 'padding-bottom:calc(5.25rem + env(safe-area-inset-bottom))'">
-              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="w-full" :class="v.tegak ? 'h-full object-cover' : v.mendatar ? 'h-auto max-h-full object-contain' : 'h-full object-contain'" muted loop playsinline preload="metadata" @click="tap(i)" @loadedmetadata="ukur(v, $event)" @timeupdate="onTime(i, $event)"></video>
+              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="w-full" :class="v.tegak ? 'h-full object-cover' : v.mendatar ? 'h-auto max-h-full object-contain' : 'h-full object-contain'" muted loop playsinline preload="metadata" @click="tap(i)" @loadedmetadata="ukur(v, $event)" @timeupdate="onTime(i, $event)" @playing="v.ditahan = false"></video>
               <button v-if="v.mendatar" :aria-label="t('video.fullscreen')" class="self-start ml-3 mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/15 text-white font-semibold active:scale-95 transition-transform" style="font-size:11px;border-radius:9999px" @click="layarPenuh(i)">
                 <Icon name="maximize" style="width:13px;height:13px;stroke-width:2.5" /><span>{{ t('video.fullscreen') }}</span>
               </button>
             </div>
+          </div>
+          <div v-if="v.ditahan" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <button data-t="putar" aria-label="Putar video" class="pointer-events-auto w-[72px] h-[72px] rounded-full flex items-center justify-center active:scale-90 transition-transform" style="background:rgba(0,0,0,0.55)" @click="tap(i)">
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            </button>
           </div>
         </section>
       </div>
