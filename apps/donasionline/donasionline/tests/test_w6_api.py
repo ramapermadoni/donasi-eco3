@@ -558,18 +558,26 @@ class TestApi(IntegrationTestCase):
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
 	def test_fitur_saklar(self):
-		"""Saklar Pengaturan Fitur: bawaan nyala; mematikan Turnstile dan Quran Jar berlaku di server."""
+		"""Bawaan: Turnstile nyala; Quran Jar, Sedekah Rutin, Jejak Kebaikan mati. Saklar berlaku di server."""
 		from donasionline import captcha
 		from donasionline.api import captcha as api_captcha
 		from donasionline.api import content
 
+		semua = lambda v: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v}
+		kunci = ("quran_jar_aktif", "sedekah_rutin_aktif", "jejak_kebaikan_aktif")
 		frappe.set_user("Administrator")
 		frappe.local.conf.turnstile_secret_key, frappe.local.conf.turnstile_site_key = "RAHASIA-UJI", "KUNCI-UJI"
 		try:
-			self.assertEqual(content.fitur(), {"quranJar": True})
+			frappe.db.delete("Singles", {"doctype": "Pengaturan Fitur"})  # belum pernah disimpan
+			frappe.clear_document_cache("Pengaturan Fitur", "Pengaturan Fitur")
+			frappe.db.value_cache.clear()
+			self.assertEqual(content.fitur(), semua(False))
 			self.assertTrue(captcha.enabled())
-			frappe.db.set_single_value("Pengaturan Fitur", {"turnstile_aktif": 0, "quran_jar_aktif": 0})
-			self.assertEqual(content.fitur(), {"quranJar": False})
+			meta = frappe.get_meta("Pengaturan Fitur")
+			self.assertEqual([meta.get_field(k).default for k in kunci], ["0", "0", "0"])
+			frappe.db.set_single_value("Pengaturan Fitur", {k: 1 for k in kunci})
+			self.assertEqual(content.fitur(), semua(True))
+			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 0)
 			self.assertFalse(captcha.enabled())
 			self.assertEqual(api_captcha.config(), {"enabled": False, "siteKey": ""})
 			frappe.set_user("Guest")
@@ -579,7 +587,7 @@ class TestApi(IntegrationTestCase):
 			self.assertTrue(captcha.enabled())
 		finally:
 			frappe.set_user("Administrator")
-			frappe.db.set_single_value("Pengaturan Fitur", {"turnstile_aktif": 1, "quran_jar_aktif": 1})  # tes lain bisa commit: pulihkan
+			frappe.db.set_single_value("Pengaturan Fitur", {"turnstile_aktif": 1, **{k: 0 for k in kunci}})  # tes lain bisa commit: pulihkan
 			for k in ("turnstile_secret_key", "turnstile_site_key"):
 				frappe.local.conf.pop(k, None)
 

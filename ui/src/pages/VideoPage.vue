@@ -229,7 +229,7 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
           </div>
         </div>
         <form class="flex gap-2 p-3 border-t border-gray-100" @submit.prevent="kirimKomen">
-          <input v-model="komen.text" maxlength="300" class="flex-1 px-3 py-2.5 bg-gray-100 outline-none" style="border-radius:999px;font-size:14px" :placeholder="t('video.commentPlaceholder')" @focus="REAL && !auth.user && (butuhMasuk = true)" />
+          <input v-model="komen.text" maxlength="300" class="flex-1 min-w-0 px-3 py-2.5 bg-gray-100 outline-none" style="border-radius:999px;font-size:16px" :placeholder="t('video.commentPlaceholder')" @focus="REAL && !auth.user && (butuhMasuk = true)" />
           <button type="submit" class="px-4 font-bold text-white disabled:opacity-40" style="background:#005399;border-radius:999px" :disabled="!komen.text.trim() || komen.kirim">{{ t('video.send') }}</button>
         </form>
       </template>

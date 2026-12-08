@@ -1,5 +1,6 @@
 <script setup>
 const demoMode = import.meta.env.VITE_REAL_API === '0'
+import { ambilFitur } from '../composables/useFitur'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import Icon from '../components/Icon.vue'
@@ -73,7 +74,8 @@ function ago(tm) {
   const m = Math.floor(ms / 6e4), h = Math.floor(ms / 36e5), d = Math.floor(ms / 864e5)
   return m < 1 ? t('akun.justNow') : m < 60 ? t('akun.minsAgo', { n: m }) : h < 24 ? t('akun.hoursAgo', { n: h }) : d < 30 ? t('akun.daysAgo', { n: d }) : new Date(tm).toLocaleDateString(bcp(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
-onMounted(() => { if (auth.user) loadMe() })
+const fitur = ref({})
+onMounted(async () => { if (auth.user) loadMe(); fitur.value = await ambilFitur() })
 // kartu ajakan Sedekah Rutin tampil bila masuk dan belum punya jadwal (rutinStore lokal, tanpa request /api/recurring/*)
 const showRecurring = computed(() => !!auth.user && !auth.user.recurring)
 const avatarOpen = ref(false)
@@ -169,7 +171,7 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
           </div>
         </div>
 
-        <div v-if="showRecurring" class="px-4 mt-5">
+        <div v-if="showRecurring && fitur.sedekahRutin" class="px-4 mt-5">
           <router-link :to="lp('/shadaqa-rutin/setup')" class="flex items-center gap-3 rounded-2xl px-3 py-2.5 active:scale-[0.99] transition-transform" style="background: linear-gradient(135deg, #f0f6fc 0%, #ffffff 70%); border: 1px solid #c7dcf0; box-shadow: 0 1px 5px color-mix(in srgb, var(--lime) 13%, transparent)">
             <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" aria-hidden="true" style="background: linear-gradient(135deg, var(--lime), var(--lime-dark))"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-white"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg></div>
             <div class="flex-1 min-w-0">
@@ -180,7 +182,7 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
           </router-link>
         </div>
 
-        <router-link :to="lp('/jejak-kebaikan')" class="block px-4 mt-5 active:scale-[0.99] transition-transform">
+        <router-link v-if="fitur.jejakKebaikan" :to="lp('/jejak-kebaikan')" class="block px-4 mt-5 active:scale-[0.99] transition-transform">
           <div class="relative w-full h-[112px] rounded-2xl overflow-hidden"><img src="/promo/jejak-kebaikan-banner-biru.png" :alt="t('akun.jejakKebaikanTitle')" class="absolute inset-0 w-full h-full object-cover" /></div>
         </router-link>
 

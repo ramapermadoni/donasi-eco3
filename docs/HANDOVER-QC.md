@@ -101,7 +101,9 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Buat kampanye pertama dari Desk, tampil di Beranda | B | Beranda sepi; ada kampanye sistem "Sedekah Umum" (tak dipajang, tetap menerima donasi, rute /campaigns) |
 | Banner di Beranda berganti rapi (rasio 2:1, 1200x600) | B | |
 | "Spanduk" diganti "Banner" di sidebar/nav Desk | S | lewat `translations/id.csv`; terjemahan server terbukti, tampilan belum dilihat |
-| Pengaturan Fitur (saklar Turnstile, Quran Jar) | S | tes ada; popup Quran Jar benar-benar hilang belum dilihat |
+| Pengaturan Fitur (saklar Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan) | S | 2026-12-08: tiga terakhir bawaan mati; tes ada; tampilan /akun dan Beranda belum dikonfirmasi pemilik |
+| Halaman Video di iPhone: video tampil, tombol diam saat digeser | T | pemilik 2026-12-08. Mode Daya Rendah menolak autoplay (layar hitam sampai diketuk) |
+| iPhone tidak memperbesar layar saat menulis komentar | B | diperbaiki 2026-12-08, belum dikonfirmasi |
 
 ### 5.4 Halaman Video (reels)
 | Item | Status | Catatan |

@@ -41,7 +41,7 @@ ENDPOINTS = [
 	("GET", "/api/doa/untuk-diaminkan", "doa.for_amin", True, "test_doa_amin_notifikasi", ""),
 	("POST", "/api/doa/:id/amin", "doa.amin", True, "test_doa_amin_notifikasi", "maks 10 per pelaku per doa"),
 	("GET", "/api/video/latest", "content.video_latest", True, "test_konten_publik", ""),
-	("GET", "/api/fitur", "content.fitur", True, "test_fitur_saklar", "saklar Pengaturan Fitur (Quran Jar)"),
+	("GET", "/api/fitur", "content.fitur", True, "test_fitur_saklar", "saklar Pengaturan Fitur (Quran Jar, Sedekah Rutin, Jejak Kebaikan)"),
 	("GET", "/api/video/state", "video.state", True, "test_video_interaksi", "hitungan + suka/simpan milik pengguna"),
 	("POST", "/api/video/toggle", "video.toggle", False, "test_video_interaksi", "suka/simpan; batas laju 60/menit"),
 	("GET", "/api/video/:id/comments", "video.comments", True, "test_video_interaksi", "yang disembunyikan hanya terlihat penulisnya"),

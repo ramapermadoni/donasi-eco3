@@ -12,3 +12,6 @@ tangkapPenanda()
 // konten dari server (bila contoh sudah dibersihkan) harus siap sebelum halaman dibuat
 const siap = import.meta.env.VITE_REAL_API !== '0' ? muatKontenServer() : Promise.resolve(false)
 siap.finally(() => createApp(App).use(router).mount('#app'))
+
+// iPhone/iPad memperbesar layar saat kotak isian berhuruf < 16px diketuk; batasi skala (cubit-zoom iOS tetap bisa).
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1')

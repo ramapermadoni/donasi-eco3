@@ -7,6 +7,7 @@ import { milikSendiri } from '../utils/milikSendiri'
 import { lsGet, lsSet } from '../utils/storage'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import QuranJarPopup from './QuranJarPopup.vue'
+import { ambilFitur } from '../composables/useFitur'
 import DoaAminPopup from './DoaAminPopup.vue'
 
 const MIX_KEY = 'doa_amin_popup_date'
@@ -50,17 +51,8 @@ const sources = {
   async quranjar() { if (!cancelled) kind.value = 'jar'; return !cancelled },
 }
 
-// Saklar Quran Jar dari server (Pengaturan Fitur). Tanpa server atau gagal dibaca: tetap menyala.
-async function quranJarAktif() {
-  try {
-    const r = await fetch('/api/fitur')
-    if (r.ok) return (await r.json()).quranJar !== false
-  } catch { /* abaikan */ }
-  return true
-}
-
 onMounted(async () => {
-  const jarAktif = await quranJarAktif()
+  const jarAktif = (await ambilFitur()).quranJar === true
   let mix = false, jar = false
   try { mix = localStorage.getItem(MIX_KEY) !== today(); jar = localStorage.getItem(JAR_KEY) !== today() } catch { return }
   if (!jarAktif) jar = false

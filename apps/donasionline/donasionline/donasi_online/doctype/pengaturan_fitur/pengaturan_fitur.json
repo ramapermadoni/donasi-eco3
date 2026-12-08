@@ -9,7 +9,10 @@
   "sec_keamanan",
   "turnstile_aktif",
   "sec_beranda",
-  "quran_jar_aktif"
+  "quran_jar_aktif",
+  "sec_akun",
+  "sedekah_rutin_aktif",
+  "jejak_kebaikan_aktif"
  ],
  "fields": [
   {
@@ -33,13 +36,32 @@
    "fieldname": "quran_jar_aktif",
    "fieldtype": "Check",
    "label": "Quran Jar aktif",
-   "default": "1",
+   "default": "0",
    "description": "Popup toples ayat di Beranda. Bila dimatikan, popup tidak muncul lagi (popup doa dan video tetap)."
+  },
+  {
+   "fieldname": "sec_akun",
+   "fieldtype": "Section Break",
+   "label": "Halaman Akun"
+  },
+  {
+   "fieldname": "sedekah_rutin_aktif",
+   "fieldtype": "Check",
+   "label": "Ajakan Sedekah Rutin aktif",
+   "default": "0",
+   "description": "Kartu \"Aktifkan Sedekah Rutin\" di halaman Akun."
+  },
+  {
+   "fieldname": "jejak_kebaikan_aktif",
+   "fieldtype": "Check",
+   "label": "Banner Jejak Kebaikan aktif",
+   "default": "0",
+   "description": "Banner \"Setiap sedekahmu meninggalkan jejak\" di halaman Akun."
   }
  ],
  "states": [],
  "links": [],
- "modified": "2026-12-08 09:00:00.000000",
+ "modified": "2026-12-08 11:00:00.000000",
  "creation": "2026-12-08 09:00:00.000000",
  "permissions": [
   {
