@@ -70,7 +70,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 |---|---|---|
 | Daftar + OTP WhatsApp + masuk (localhost, laptop) | T | pemilik berhasil; Turnstile aktif saat itu |
 | Formulir donasi terisi otomatis dari akun | T | pemilik mengonfirmasi |
-| Masuk di HP (alamat selain localhost) | B | terhalang Turnstile di HP; saklar kini dimatikan. Hasil belum dikabarkan |
+| Masuk di HP (alamat selain localhost) | T | 2026-12-08, iPhone lewat Wi-Fi: OTP diminta dan diverifikasi (200 di log), Turnstile mati |
 | Token CSRF untuk sesi petugas (Desk) yang membuka /akun | T | bug "Permintaan tidak valid" diperbaiki (`auth.me`); curl + 1 tes; pemilik 2026-12-08: masuk di peramban laptop normal |
 | Hapus akun (anonimkan) | S | tes ada; termasuk komentar/reaksi video |
 | Header Akun biru, teks/tombol putih | T | pemilik: "udah oke" |
@@ -111,7 +111,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Video tegak memenuhi layar; landscape/square utuh di tengah area terlihat | T | pemilik 2026-12-08: oke (peramban laptop, ukuran HP) |
 | Tombol Layar penuh (hanya landscape, di bawah video, rata kiri) | T | pemilik 2026-12-08: oke di laptop; putar ke lanskap otomatis masih B (hanya HP asli) |
 | Sudut atas bottom navbar bersih (tanpa bayangan abu-abu) | T | pemilik 2026-12-08: oke |
-| Suka/simpan/komentar/lapor setelah masuk | S | server terbukti 2 tes; klik di peramban belum |
+| Suka/simpan/komentar/lapor setelah masuk | S | komentar dari iPhone T (2026-12-08, 200 di log); suka/simpan tercatat di data; lapor belum diklik |
 | Tamu diajak masuk | B | pemilik mencoba di incognito, hasil belum dikabarkan |
 | Bagikan (`/video?v=ID`, "Link tersalin") | B | |
 | Pemutar video mengambang (dapat ditutup, per hari) dan popup beranda | S | hanya memutar video milik sendiri (bukan sedekah.id) |
