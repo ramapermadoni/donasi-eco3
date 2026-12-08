@@ -35,6 +35,7 @@ export async function muatKontenServer() {
     for (const k of Object.keys(sedekah.details)) delete sedekah.details[k]
     Object.assign(sedekah.details, b.details || {})
     sedekah.featured = b.featured || {}
+    sedekah.terbaru = b.terbaru || []
     sedekah.totalCampaigns = b.totalCampaigns || 0
     setCampaignEn(b.en)
     swap(mitra, b.mitra || [])

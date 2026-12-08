@@ -603,6 +603,19 @@ class TestApi(IntegrationTestCase):
 				label = kamus.get(v, v)
 				self.assertTrue(label[0].isupper() and "_" not in label, f"{dt}.{field}: {v} -> {label}")
 
+	def test_urutan_beranda(self):
+		"""Beranda: kampanye berperingkat (home_rank >= 1) tampil dulu, tanpa peringkat (0) sesudahnya; 'terbaru' menurut waktu dibuat."""
+		from donasionline.api import content
+
+		program = frappe.db.get_value("Kampanye Donasi", {"is_system": 1}, "program")
+		for kode, rank in (("urut-lama", 1), ("urut-baru", 0)):
+			frappe.get_doc({"doctype": "Kampanye Donasi", "kode_kampanye": kode, "nama_kampanye": kode, "slug": kode, "fund_type": "infak_bebas",
+				"program": program, "status": "aktif", "is_active": 1, "home_rank": rank}).insert(ignore_permissions=True)
+		b = content._bundle()
+		urut = [c["slug"] for c in b["campaigns"] if c["slug"].startswith("urut-")]
+		self.assertEqual(urut, ["urut-lama", "urut-baru"])
+		self.assertEqual(b["terbaru"][:2], ["urut-baru", "urut-lama"])
+
 	def test_video_interaksi(self):
 		"""Rincian ada di tests/test_video.py."""
 		from donasionline.tests.test_video import TestVideo

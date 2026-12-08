@@ -1,5 +1,6 @@
 <script setup>
 import data from '../data/sedekah'
+import { dariServer } from '../contentLoader'
 import AppHeader from '../components/AppHeader.vue'
 import PillTabs from '../components/PillTabs.vue'
 import BannerCarousel from '../components/BannerCarousel.vue'
@@ -19,8 +20,10 @@ const banners = data.banners
 const feat = data.campaigns.find((c) => c.slug === data.featured?.slug)
 // 20 kartu pilihan seperti beranda asli: 13 campaign feed terbaru lalu 7 kartu kurasi
 const PILIHAN = ['peduli-banjir-aceh', 'bantu-pakpandi-bertahan', 'petani-ubi-cilembu', 'tpq-al-ihsan-bogor', 'tebar-10000-mushaf', 'dukung-mimpi-yaziz', 'rtq-lubuk-linggau', 'bantu-khalisa-sembuh', 'bantu-gilang-sembuh', '7-kilometer-untuk-air-bersih-hadirkan-sumur-bor-untuk-warga-desa-kedungbanteng', 'dapurpalestina', 'peduli-terdampak-karhutla', 'peduli-terdampak-gempa-ntt', 'dari-kamar-kos-menjadi-pusat-kebaikan-umat', 'gajian-makin-berkah-dengan-sedekah', 'mengalirkan-kebaikan-sedekah-atas-nama-orang-tua', 'pahala-berlipatt-dengan-sedekah-jumat', 'wakaf-masjid-5in1-rahmatan-lilalamin', 'wakaf-bisa-satu-niat-banyak-manfaat', 'peduli-terdampak-bencana']
-const pilihan = PILIHAN.map((sl) => (sl === feat?.slug ? feat : data.campaigns.find((c) => c.slug === sl))).filter(Boolean)
-const terbaru = pilihan.slice(0, 8)
+// Konten dari server: tampilkan kampanye asli (sudah urut peringkat lalu terbaru). Daftar slug di atas hanya untuk mode demo.
+const cari = (sl) => data.campaigns.find((c) => c.slug === sl)
+const pilihan = dariServer.value ? data.campaigns.slice(0, 20) : PILIHAN.map((sl) => (sl === feat?.slug ? feat : cari(sl))).filter(Boolean)
+const terbaru = dariServer.value ? (data.terbaru || []).map(cari).filter(Boolean) : pilihan.slice(0, 8)
 // Kartu kurasi punya judul Inggris (headingEn) di sedekah.id /en; kartu feed tetap Indonesia
 const HEADING_EN = {
   'dari-kamar-kos-menjadi-pusat-kebaikan-umat': 'More Than Just a Place to Pray',
@@ -45,8 +48,8 @@ const terbaruL = loc(terbaru)
       <DonateForm :submitting="submitting" @submit="donate" />
       <DoaSection />
       <div class="pb-28">
-        <CampaignSection :title="t('home.featuredCampaigns')" icon="target" :items="pilihanL" />
-        <CampaignSection :title="t('home.latestCampaigns')" icon="clock" :items="terbaruL" more />
+        <CampaignSection v-if="pilihanL.length" :title="t('home.featuredCampaigns')" icon="target" :items="pilihanL" />
+        <CampaignSection v-if="terbaruL.length" :title="t('home.latestCampaigns')" icon="clock" :items="terbaruL" more />
         <AppFooter />
       </div>
     </div>

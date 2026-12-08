@@ -98,7 +98,8 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Video landscape/square terunggah dan terkonversi | T | 2026-12-08: WebM 1280x720 dan 720x720 tersaji (HTTP 200), tampilan dikonfirmasi pemilik |
 | Video kecil tetap MP4 | B | |
 | Poster (Attach Image, 9:16) terunggah dan jadi WebP | B | |
-| Buat kampanye pertama dari Desk, tampil di Beranda | B | Beranda sepi; ada kampanye sistem "Sedekah Umum" (tak dipajang, tetap menerima donasi, rute /campaigns) |
+| Buat kampanye pertama dari Desk, tampil di Beranda | T | 2026-12-08: cacat (Beranda hanya menampilkan slug contoh) diperbaiki; tampil di Chrome headless, menunggu konfirmasi pemilik. Status harus Aktif (bawaan Draf) |
+| Filter kategori di /campaigns untuk kampanye asli | X | peta kategori masih statis: kampanye asli hanya muncul di "Semua" |
 | Banner di Beranda berganti rapi (rasio 2:1, 1200x600) | B | |
 | "Spanduk" diganti "Banner" di sidebar/nav Desk | S | lewat `translations/id.csv`; terjemahan server terbukti, tampilan belum dilihat |
 | Pengaturan Fitur (saklar Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan) | S | 2026-12-08: tiga terakhir bawaan mati; tes ada; tampilan /akun dan Beranda belum dikonfirmasi pemilik |

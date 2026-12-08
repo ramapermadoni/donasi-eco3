@@ -20,7 +20,7 @@ def list_campaigns(limit=200, offset=0, category=None):
 	if category:
 		filters["category"] = category
 	rows = frappe.get_all("Kampanye Donasi", filters, FIELDS, order_by="creation desc", limit=1000)
-	rows.sort(key=lambda r: (r.home_rank is None, r.home_rank or 0))
+	rows.sort(key=lambda r: (not r.home_rank, r.home_rank or 0))  # 0/kosong = tanpa peringkat
 	rows = rows[int(offset): int(offset) + min(int(limit), 500)]
 	return {"campaigns": [_row(r) for r in rows]}
 

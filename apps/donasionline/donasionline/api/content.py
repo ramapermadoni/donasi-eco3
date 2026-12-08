@@ -143,7 +143,8 @@ def _bundle():
 
 	flt = {"is_active": 1, "is_system": 0, "status": ["!=", "draft"]}
 	rows = frappe.get_all("Kampanye Donasi", flt, ["name", "slug", "title", "nama_kampanye", "image_url", "target_amount", "description", "organizer_name", "organizer_avatar", "is_featured", "featured_excerpt", "home_rank", "title_en", "description_en"], order_by="creation desc", limit=1000)
-	rows.sort(key=lambda r: (r.home_rank is None, r.home_rank or 0))
+	terbaru = [r.slug for r in rows[:8]]  # urutan waktu dibuat (sebelum diurutkan menurut peringkat)
+	rows.sort(key=lambda r: (not r.home_rank, r.home_rank or 0))  # 0/kosong = tanpa peringkat
 	campaigns, details, featured, en = [], {}, {}, {}
 	for r in rows:
 		got, target = raised(r.name), float(r.target_amount or 0)
@@ -157,7 +158,7 @@ def _bundle():
 	mitra = []
 	for m in frappe.get_all("Mitra", ["slug", "mitra_name", "mitra_type", "avatar_url", "instagram", "campaign_count", "total_raised"], order_by="mitra_name asc"):
 		mitra.append({"slug": m.slug, "name": m.mitra_name, "type": m.mitra_type, "img": m.avatar_url, "count": m.campaign_count or 0, "total": "Rp {:,.0f}".format(m.total_raised or 0).replace(",", "."), "ig": m.instagram, "campaigns": []})
-	return {"banners": banners, "campaigns": campaigns, "details": details, "featured": featured, "totalCampaigns": len(campaigns), "en": en, "mitra": mitra, "videos": video_list()}
+	return {"banners": banners, "campaigns": campaigns, "details": details, "featured": featured, "totalCampaigns": len(campaigns), "terbaru": terbaru, "en": en, "mitra": mitra, "videos": video_list()}
 
 
 @frappe.whitelist(allow_guest=True)
