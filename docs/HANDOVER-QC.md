@@ -114,7 +114,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Video tegak memenuhi layar; landscape/square utuh di tengah area terlihat | T | pemilik 2026-12-08: oke (peramban laptop, ukuran HP) |
 | Tombol Layar penuh (hanya landscape, di bawah video, rata kiri) | T | pemilik 2026-12-08: oke di laptop; putar ke lanskap otomatis masih B (hanya HP asli) |
 | Sudut atas bottom navbar bersih (tanpa bayangan abu-abu) | T | pemilik 2026-12-08: oke |
-| Suka/simpan/komentar/lapor setelah masuk | S | komentar dari iPhone T (2026-12-08, 200 di log); suka/simpan tercatat di data; lapor belum diklik |
+| Suka/simpan/komentar setelah masuk | T | pemilik 2026-12-08, laptop dan iPhone: tercatat di data, toggle/comment_add 200. Lapor komentar belum (butuh akun kedua) |
 | Tamu diajak masuk | B | pemilik mencoba di incognito, hasil belum dikabarkan |
 | Bagikan (`/video?v=ID`, "Link tersalin") | B | |
 | Pemutar video mengambang (dapat ditutup, per hari) dan popup beranda | S | hanya memutar video milik sendiri (bukan sedekah.id) |
