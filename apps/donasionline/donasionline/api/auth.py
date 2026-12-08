@@ -41,7 +41,9 @@ def _user_json(d):
 @frappe.whitelist(allow_guest=True)
 def me():
 	d = current_donor(required=False)
-	return {"user": _user_json(d) if d else None, "csrf_token": _csrf() if d else None}
+	# Token CSRF juga untuk sesi yang bukan donor (mis. petugas yang masih masuk di Desk pada peramban yang sama):
+	# tanpa itu, permintaan POST berikutnya (minta OTP, masuk) ditolak "Permintaan tidak valid".
+	return {"user": _user_json(d) if d else None, "csrf_token": _csrf() if frappe.session.user != "Guest" else None}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

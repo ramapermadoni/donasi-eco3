@@ -59,6 +59,18 @@ class TestApi(IntegrationTestCase):
 			self.assertTrue(hasattr(self, test), f"{test} untuk {m}")
 
 	# --- auth ---
+	def test_me_sesi_bukan_donor_tetap_mendapat_token_csrf(self):
+		"""Petugas yang masih masuk di Desk (peramban yang sama) membuka halaman Akun: tanpa token CSRF, POST minta-OTP ditolak."""
+		from unittest import mock
+
+		frappe.set_user("Administrator")
+		with mock.patch("donasionline.api.auth._csrf", return_value="TOKEN-UJI"):
+			r = auth.me()
+		self.assertIsNone(r["user"])
+		self.assertEqual(r["csrf_token"], "TOKEN-UJI")
+		frappe.set_user("Guest")
+		self.assertIsNone(auth.me()["csrf_token"])
+
 	def test_auth_alur_register_otp_login_me_logout(self):
 		frappe.set_user("Guest")
 		self.assertIsNone(auth.me()["user"])
