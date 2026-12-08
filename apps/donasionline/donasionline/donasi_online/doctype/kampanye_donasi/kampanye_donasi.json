@@ -111,7 +111,9 @@
   {
    "fieldname": "category",
    "label": "Kategori",
-   "fieldtype": "Data"
+   "fieldtype": "Select",
+   "options": "\nKesehatan\nPendidikan\nBencana\nAnak Yatim\nUmkm\nAlquran\nPalestina\nMasjid",
+   "description": "Dipakai filter di halaman daftar kampanye. Kosong: hanya tampil di \"Semua\"."
   },
   {
    "fieldname": "is_featured",
@@ -224,7 +226,7 @@
  "autoname": "field:kode_kampanye",
  "title_field": "nama_kampanye",
  "search_fields": "nama_kampanye",
- "modified": "2026-12-08 13:00:00.000000",
+ "modified": "2026-12-08 14:00:00.000000",
  "creation": "2026-11-22 10:00:00.000000",
  "make_attachments_public": 1
 }

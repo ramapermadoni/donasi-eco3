@@ -26,7 +26,7 @@ Perbaikan cacat kecil boleh langsung dikerjakan (izin commit + push tetap berlak
 | Midtrans | sandbox; VA (BNI/BRI/Permata/BSI/CIMB/Mandiri) lewat Core API; polling, webhook belum |
 | QRIS/GoPay | tidak aktif di akun sandbox ini (simulator menolak). Uji hanya di produksi |
 | OTP | WhatsApp (waspace) aktif; `dev_echo` mati |
-| Jurnal akuntansi | `posting_enabled = 0` (aturan PROVISIONAL, menunggu akuntan). Donasi lunas belum dijurnal |
+| Jurnal akuntansi | `posting_enabled = 1` di `donasi.localhost` sejak 2026-12-08 atas permintaan pemilik (aturan tetap PROVISIONAL). 5 donasi sandbox dijurnal (ACC-JV-2026-00001..00006), seimbang per Dana |
 | ffmpeg | terpasang di image; unggahan video otomatis jadi WebM di antrean `long`; gambar jadi WebP |
 
 ## 3. Menjalankan dan memeriksa
@@ -102,7 +102,8 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Poster (Attach Image, 9:16) terunggah dan jadi WebP | B | |
 | Buat kampanye pertama dari Desk, tampil di Beranda | T | 2026-12-08: cacat (Beranda hanya menampilkan slug contoh) diperbaiki; tampil di Chrome headless, menunggu konfirmasi pemilik. Status harus Aktif (bawaan Draf) |
 | Halaman detail kampanye tanpa nama penyelenggara | T | 2026-12-08: layar kosong (initial(null)) diperbaiki; tampil di Chrome headless |
-| Filter kategori di /campaigns untuk kampanye asli | X | peta kategori masih statis: kampanye asli hanya muncul di "Semua" |
+| Filter kategori di /campaigns untuk kampanye asli | T | 2026-12-08: Kategori jadi pilihan di Desk dan dipakai filter (diuji di Chrome headless) |
+| Video mini tersembunyi saat form donasi terbuka | T | 2026-12-08, Chrome headless |
 | Banner di Beranda berganti rapi (rasio 2:1, 1200x600) | B | |
 | "Spanduk" diganti "Banner" di sidebar/nav Desk | S | lewat `translations/id.csv`; terjemahan server terbukti, tampilan belum dilihat |
 | Pengaturan Fitur (saklar Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan) | S | 2026-12-08: tiga terakhir bawaan mati; tes ada; tampilan /akun dan Beranda belum dikonfirmasi pemilik |
@@ -151,7 +152,7 @@ Saat semua sprint ditutup, ingatkan pemilik: **jurnal akuntansi belum dibuat unt
 - Token GitHub: pemilik pernah menempelkannya di chat; jika tidak ada di sesi, minta pemilik. Pakai sekali di perintah push, jangan taruh di remote atau berkas.
 - Izin tetap: commit + push setiap perubahan ke `main`. Pesan commit diakhiri `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - Tindakan merusak data (hapus kampanye/donasi, reset DB, hapus volume) hanya dengan persetujuan pemilik dan cadangan terlebih dulu.
-- Jangan mengaktifkan `posting_enabled`. Aturan akuntansi tetap PROVISIONAL.
+- `posting_enabled` dinyalakan di `donasi.localhost` oleh pemilik (2026-12-08). Aturan akuntansi tetap PROVISIONAL; jangan nyalakan di produksi sebelum disahkan akuntan.
 - Jangan meminta pemilik menempel cookie/curl yang memuat sesi; minta status dan pesan galat saja.
 - Perintah yang dibatasi waktu (tes penuh ~1-2 menit): jalankan di latar belakang atau beri `timeout` besar.
 

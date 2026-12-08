@@ -270,5 +270,5 @@ async function submit(payload) {
       <div v-if="toast" class="toast">{{ toast }}</div>
     </div>
   </div>
-  <BottomNav hide-tabs />
+  <BottomNav hide-tabs :hide-fab="sheet" />
 </template>

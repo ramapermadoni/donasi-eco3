@@ -258,7 +258,7 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(sorted(c["slug"] for c in b["campaigns"]), ["milik-sendiri"])  # sedekah = dana umum (is_system): tak dipajang, tetap menerima donasi
 		self.assertTrue(frappe.db.exists("Kampanye Donasi", {"slug": "sedekah", "is_active": 1}))
 		self.assertEqual(b["totalCampaigns"], 1)
-		self.assertEqual(set(b["campaigns"][0]), {"slug", "image", "title", "raised", "percent"})
+		self.assertEqual(set(b["campaigns"][0]), {"slug", "image", "title", "raised", "percent", "category"})
 		self.assertEqual(set(b["details"]["milik-sendiri"]), {"target", "organizer", "description"})
 		self.assertEqual((b["banners"], b["videos"]), ([], []))
 		# impor ulang tidak membuat contoh lagi (make() dilewati; JANGAN memanggil run(): ia commit dan akan meng-commit pembersihan ini)
@@ -615,6 +615,18 @@ class TestApi(IntegrationTestCase):
 		urut = [c["slug"] for c in b["campaigns"] if c["slug"].startswith("urut-")]
 		self.assertEqual(urut, ["urut-lama", "urut-baru"])
 		self.assertEqual(b["terbaru"][:2], ["urut-baru", "urut-lama"])
+
+	def test_kategori_kampanye(self):
+		"""Kategori dipilih dari daftar di Desk dan ikut terkirim ke Beranda/daftar kampanye (dipakai filter)."""
+		from donasionline.api import content
+
+		pilihan = frappe.get_meta("Kampanye Donasi").get_field("category")
+		self.assertEqual(pilihan.fieldtype, "Select")
+		self.assertIn("Masjid", pilihan.options.split("\n"))
+		frappe.get_doc({"doctype": "Kampanye Donasi", "kode_kampanye": "kat-uji", "nama_kampanye": "kat-uji", "slug": "kat-uji", "fund_type": "infak_bebas", "category": "Masjid",
+			"program": frappe.db.get_value("Kampanye Donasi", {"is_system": 1}, "program"), "status": "aktif", "is_active": 1}).insert(ignore_permissions=True)
+		kartu = next(c for c in content._bundle()["campaigns"] if c["slug"] == "kat-uji")
+		self.assertEqual(kartu["category"], "Masjid")
 
 	def test_video_interaksi(self):
 		"""Rincian ada di tests/test_video.py."""

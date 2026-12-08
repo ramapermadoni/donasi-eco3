@@ -1,4 +1,5 @@
 <script setup>
+import { dariServer } from '../contentLoader'
 import { ref, computed } from 'vue'
 import AppHeader from '../components/AppHeader.vue'
 import BottomNav from '../components/BottomNav.vue'
@@ -11,12 +12,14 @@ import { ctitle, cexcerpt, compact } from '../campaignText'
 // Replace with Frappe: GET campaigns?category=&limit=&offset= (field `category` per campaign)
 const feat = computed(() => data.campaigns.find((c) => c.slug === data.featured?.slug))
 const rest = computed(() => data.campaigns.filter((c) => c.slug !== data.featured?.slug))
-const cats = ['Semua', 'Kesehatan', 'Pendidikan', 'Bencana', 'Anak Yatim', 'Umkm', 'Alquran', 'Palestina', 'Qurban']
-const catOf = {"bantu-pakpandi-bertahan": "Kesehatan", "tpq-al-ihsan-bogor": "Pendidikan", "dukung-mimpi-yaziz": "Pendidikan", "rtq-lubuk-linggau": "Pendidikan", "bantu-khalisa-sembuh": "Kesehatan", "bantu-gilang-sembuh": "Kesehatan", "7-kilometer-untuk-air-bersih-hadirkan-sumur-bor-untuk-warga-desa-kedungbanteng": "Kesehatan", "bangun-pesantren-almubarok": "Pendidikan", "bantu-meylani-sembuh": "Kesehatan", "dapurpalestina": "Palestina", "peduli-kebakaran-sulsel": "Bencana", "darurat-warga-gaza-kehausan-tanpa-air-yang-mencukupi": "Palestina", "banturashidshakeel": "Kesehatan", "bantukakekzulhartil": "Kesehatan", "bantusalwasembuh": "Kesehatan", "peduli-terdampak-karhutla": "Bencana", "peduli-terdampak-gempa-ntt": "Bencana", "bantufathursembuh": "Kesehatan", "bantuammarsembuh": "Kesehatan", "bantuafzalsembuh": "Kesehatan", "ruangbelajarlayak": "Pendidikan", "dari-kamar-kos-menjadi-pusat-kebaikan-umat": "Pendidikan", "beasiswa-peduli-negeri-setiap-anak-berhak-belajar-setiap-mimpi-harus-dikejar": "Anak Yatim", "muharram-peduli-difabel": "Anak Yatim", "peduli-yatim-palestina": "Palestina", "berbagi-bahagia-bersama-yatim": "Anak Yatim", "kirim-bantuan-kemanusiaan-untuk-rakyat-gaza": "Palestina", "sedekah-mushaf-al-quran": "Bencana", "sedekah-daging-palestina": "Bencana"}
-const CAT_EN = { Semua: 'all', Kesehatan: 'Health', Pendidikan: 'Education', Bencana: 'Disaster Relief', 'Anak Yatim': 'Orphans', Umkm: 'Small Business', Alquran: 'Quran', Palestina: 'Palestine', Qurban: 'Qurban' } // label kategori dari API /en (penyaluran/meta?locale=en)
+const cats = ['Semua', 'Kesehatan', 'Pendidikan', 'Bencana', 'Anak Yatim', 'Umkm', 'Alquran', 'Palestina', 'Masjid', 'Qurban']
+const contoh = {"bantu-pakpandi-bertahan": "Kesehatan", "tpq-al-ihsan-bogor": "Pendidikan", "dukung-mimpi-yaziz": "Pendidikan", "rtq-lubuk-linggau": "Pendidikan", "bantu-khalisa-sembuh": "Kesehatan", "bantu-gilang-sembuh": "Kesehatan", "7-kilometer-untuk-air-bersih-hadirkan-sumur-bor-untuk-warga-desa-kedungbanteng": "Kesehatan", "bangun-pesantren-almubarok": "Pendidikan", "bantu-meylani-sembuh": "Kesehatan", "dapurpalestina": "Palestina", "peduli-kebakaran-sulsel": "Bencana", "darurat-warga-gaza-kehausan-tanpa-air-yang-mencukupi": "Palestina", "banturashidshakeel": "Kesehatan", "bantukakekzulhartil": "Kesehatan", "bantusalwasembuh": "Kesehatan", "peduli-terdampak-karhutla": "Bencana", "peduli-terdampak-gempa-ntt": "Bencana", "bantufathursembuh": "Kesehatan", "bantuammarsembuh": "Kesehatan", "bantuafzalsembuh": "Kesehatan", "ruangbelajarlayak": "Pendidikan", "dari-kamar-kos-menjadi-pusat-kebaikan-umat": "Pendidikan", "beasiswa-peduli-negeri-setiap-anak-berhak-belajar-setiap-mimpi-harus-dikejar": "Anak Yatim", "muharram-peduli-difabel": "Anak Yatim", "peduli-yatim-palestina": "Palestina", "berbagi-bahagia-bersama-yatim": "Anak Yatim", "kirim-bantuan-kemanusiaan-untuk-rakyat-gaza": "Palestina", "sedekah-mushaf-al-quran": "Bencana", "sedekah-daging-palestina": "Bencana"}
+const CAT_EN = { Semua: 'all', Kesehatan: 'Health', Pendidikan: 'Education', Bencana: 'Disaster Relief', 'Anak Yatim': 'Orphans', Umkm: 'Small Business', Alquran: 'Quran', Palestina: 'Palestine', Masjid: 'Mosque', Qurban: 'Qurban' } // label kategori dari API /en (penyaluran/meta?locale=en)
 const catLabel = (c) => (c === 'Semua' ? t('campaignsList.all') : isEn.value ? CAT_EN[c] : c)
 const target = computed(() => 'Rp ' + ((detail.value.target || 0) / 1e6).toFixed(1) + (isEn.value ? 'M' : ' jt'))
 const cat = ref('Semua')
+// Kategori kampanye asli dari server; peta slug `contoh` hanya untuk mode demo (berkas statis).
+const catOf = Object.fromEntries(data.campaigns.map((c) => [c.slug, dariServer.value ? c.category : contoh[c.slug]]))
 const list = computed(() => (cat.value === 'Semua' ? rest.value : rest.value.filter((c) => catOf[c.slug] === cat.value)))
 const detail = computed(() => (feat.value ? data.details[feat.value.slug] || {} : {}))
 const excerpt = computed(() => cexcerpt(data.featured?.slug, data.featured?.excerpt || '').slice(0, 220))

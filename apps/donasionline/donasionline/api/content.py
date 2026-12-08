@@ -142,13 +142,13 @@ def _bundle():
 	from donasionline.api._util import raised
 
 	flt = {"is_active": 1, "is_system": 0, "status": ["!=", "draft"]}
-	rows = frappe.get_all("Kampanye Donasi", flt, ["name", "slug", "title", "nama_kampanye", "image_url", "target_amount", "description", "organizer_name", "organizer_avatar", "is_featured", "featured_excerpt", "home_rank", "title_en", "description_en"], order_by="creation desc", limit=1000)
+	rows = frappe.get_all("Kampanye Donasi", flt, ["name", "slug", "title", "nama_kampanye", "image_url", "target_amount", "description", "organizer_name", "organizer_avatar", "is_featured", "featured_excerpt", "home_rank", "title_en", "description_en", "category"], order_by="creation desc", limit=1000)
 	terbaru = [r.slug for r in rows[:8]]  # urutan waktu dibuat (sebelum diurutkan menurut peringkat)
 	rows.sort(key=lambda r: (not r.home_rank, r.home_rank or 0))  # 0/kosong = tanpa peringkat
 	campaigns, details, featured, en = [], {}, {}, {}
 	for r in rows:
 		got, target = raised(r.name), float(r.target_amount or 0)
-		campaigns.append({"slug": r.slug, "image": r.image_url, "title": r.title or r.nama_kampanye, "raised": _kompak(got), "percent": int(got * 100 // target) if target else 0})
+		campaigns.append({"slug": r.slug, "image": r.image_url, "title": r.title or r.nama_kampanye, "raised": _kompak(got), "percent": int(got * 100 // target) if target else 0, "category": r.category})
 		details[r.slug] = {"target": int(target), "organizer": {"name": r.organizer_name, "avatar": r.organizer_avatar}, "description": clean(r.description) or ""}
 		if r.title_en or r.description_en:  # terjemahan Inggris hanya untuk kampanye yang memilikinya (selebihnya tetap Indonesia)
 			en[r.slug] = {k: v for k, v in (("title", r.title_en), ("body", clean(r.description_en))) if v}

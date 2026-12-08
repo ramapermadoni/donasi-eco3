@@ -15,6 +15,9 @@ Dicatat: 2026-11-22 (W0). Tanpa rahasia. Semua aturan akuntansi berstatus USULAN
 | F7 | (a) Clearing = Kas/Bank; bruto; fee per settlement | Provisional; akuntan dapat menggesernya ke piutang kanal. |
 | F25 | Fee non-ZIS ditahan (belum diputuskan) | Tidak otomatis dibebankan ke Dana Amil. |
 
+## Jurnal otomatis dinyalakan (2026-12-08)
+Pemilik meminta jurnal akuntansi dibuat: `posting_enabled = 1` di `donasi.localhost` (data sandbox), hak amil zakat 12,5%, infak 0%. Ini BUKAN pengesahan akuntan: aturan tetap PROVISIONAL, dan produksi tetap mati bawaan (seeder tidak diubah). Hanya penerimaan (E2) dan hak amil (E3) yang otomatis; fee gateway (E4) dan settlement ke bank (E5) belum. Cadangan DB sebelum dinyalakan: `private/backups/20261208_203817-*`.
+
 ## Lingkup produk: ZISWAF (arahan pemilik 2026-11-23)
 Zakat, infak, sedekah, dan wakaf adalah lingkup inti. Fidyah dan qurban tetap dapat menerima donasi (tidak digerbang). Semua donasi Paid, termasuk wakaf/fidyah/qurban, WAJIB tercatat di Donation. Bila jurnalnya diblokir (aturan akuntansi belum diputuskan), donasi muncul di laporan Desk **Donasi Belum Dijurnal** beserta alasannya, untuk diposting susulan. Hanya wakaf yang punya gerbang (lihat F4 di bawah), karena menerima wakaf tanpa nazhir sah bermasalah secara hukum.
 

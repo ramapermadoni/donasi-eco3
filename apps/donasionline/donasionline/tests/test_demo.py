@@ -11,6 +11,8 @@ class TestDemo(IntegrationTestCase):
 		frappe.db.rollback()
 
 	def test_pasang_idempoten_dan_status_wakaf_terbuka(self):
+		# situs uji bisa menumpuk doa sisa tes lain (ada yang commit): sisihkan sementara, dikembalikan oleh rollback
+		frappe.db.sql("update `tabDonation` set message='' where status='Paid'")
 		n0 = {t: frappe.db.count(t) for t in ("Donation", "Mitra", "Kampanye Donasi", "Penerusan Wakaf")}
 		demo.pasang(commit=0)
 		demo.pasang(commit=0)  # tidak menggandakan
