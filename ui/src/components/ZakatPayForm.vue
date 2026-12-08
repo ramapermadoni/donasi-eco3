@@ -8,7 +8,7 @@ import payment from '../data/payment.json'
 import { t, lp, bcp } from '../i18n'
 import { rpSp, rpTight, localPhone } from '../utils/format'
 import { postJson } from '../utils/net'
-import { minFor, groupMethods } from '../utils/payment'
+import { logo, minFor, groupMethods } from '../utils/payment'
 import { penandaDonasi } from '../donate'
 import { auth } from '../auth'
 
