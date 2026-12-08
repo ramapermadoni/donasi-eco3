@@ -95,7 +95,8 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Unggah video -> otomatis `.webm` di antrean | T | MP4 1080p 11 MB jadi ~2,3 MB; berkas lama dihapus, alamat diganti |
 | Alamat lama dipulihkan bila form Desk menyimpan `.mp4` setelah konversi | S | 1 tes; sebabnya form terbuka sebelum konversi selesai |
 | Berkas 90 MB ditolak (batas 50 MB; nginx 55m) | B | belum dicoba |
-| Video kecil tetap MP4; video landscape/square terunggah dan terkonversi | B | |
+| Video landscape/square terunggah dan terkonversi | T | 2026-12-08: WebM 1280x720 dan 720x720 tersaji (HTTP 200), tampilan dikonfirmasi pemilik |
+| Video kecil tetap MP4 | B | |
 | Poster (Attach Image, 9:16) terunggah dan jadi WebP | B | |
 | Buat kampanye pertama dari Desk, tampil di Beranda | B | Beranda sepi; ada kampanye sistem "Sedekah Umum" (tak dipajang, tetap menerima donasi, rute /campaigns) |
 | Banner di Beranda berganti rapi (rasio 2:1, 1200x600) | B | |
@@ -105,9 +106,9 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 ### 5.4 Halaman Video (reels)
 | Item | Status | Catatan |
 |---|---|---|
-| Video tegak memenuhi layar; landscape/square utuh di tengah area terlihat | B | diubah beberapa kali menurut masukan pemilik; tampilan akhir belum dikonfirmasi |
-| Tombol Layar penuh (hanya landscape, di bawah video, rata kiri) | B | putar ke lanskap otomatis hanya bisa dicoba di HP asli |
-| Sudut atas bottom navbar bersih (tanpa bayangan abu-abu) | B | diperbaiki, belum dikonfirmasi |
+| Video tegak memenuhi layar; landscape/square utuh di tengah area terlihat | T | pemilik 2026-12-08: oke (peramban laptop, ukuran HP) |
+| Tombol Layar penuh (hanya landscape, di bawah video, rata kiri) | T | pemilik 2026-12-08: oke di laptop; putar ke lanskap otomatis masih B (hanya HP asli) |
+| Sudut atas bottom navbar bersih (tanpa bayangan abu-abu) | T | pemilik 2026-12-08: oke |
 | Suka/simpan/komentar/lapor setelah masuk | S | server terbukti 2 tes; klik di peramban belum |
 | Tamu diajak masuk | B | pemilik mencoba di incognito, hasil belum dikabarkan |
 | Bagikan (`/video?v=ID`, "Link tersalin") | B | |
