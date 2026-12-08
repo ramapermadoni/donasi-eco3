@@ -85,7 +85,7 @@
    "fieldname": "image_url",
    "label": "Gambar",
    "fieldtype": "Attach Image",
-   "description": "Unggah berkas (tersimpan publik di /files/...) atau tempel alamat gambar."
+   "description": "Rasio 16:9, ideal 1280 x 720 px. Di kartu Beranda sisi kiri dan kanan terpotong (jadi 4:3), jadi letakkan wajah dan tulisan penting di tengah."
   },
   {
    "fieldname": "target_amount",
@@ -224,7 +224,7 @@
  "autoname": "field:kode_kampanye",
  "title_field": "nama_kampanye",
  "search_fields": "nama_kampanye",
- "modified": "2026-12-03 22:02:19.127270",
+ "modified": "2026-12-08 13:00:00.000000",
  "creation": "2026-11-22 10:00:00.000000",
  "make_attachments_public": 1
 }
