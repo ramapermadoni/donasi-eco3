@@ -593,6 +593,16 @@ class TestApi(IntegrationTestCase):
 			for k in ("turnstile_secret_key", "turnstile_site_key"):
 				frappe.local.conf.pop(k, None)
 
+	def test_label_pilihan_desk(self):
+		"""Pilihan berkode (infak_terikat, one_time, ...) punya label terbaca di Desk; nilai tersimpan tidak berubah."""
+		from frappe.translate import get_all_translations
+
+		kamus = get_all_translations("id")
+		for dt, field in (("Kampanye Donasi", "fund_type"), ("Donation", "fund_type"), ("Donation", "donation_type"), ("Metode Pembayaran", "method_type"), ("Kampanye Donasi", "status")):
+			for v in filter(None, frappe.get_meta(dt).get_field(field).options.split("\n")):
+				label = kamus.get(v, v)
+				self.assertTrue(label[0].isupper() and "_" not in label, f"{dt}.{field}: {v} -> {label}")
+
 	def test_video_interaksi(self):
 		"""Rincian ada di tests/test_video.py."""
 		from donasionline.tests.test_video import TestVideo
