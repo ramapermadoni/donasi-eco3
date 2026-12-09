@@ -17,26 +17,47 @@ const router = useRouter()
 const data = reactive(REAL ? { total: '0', rows: [] } : contoh)
 const terbaru = ref(REAL ? [] : contoh.rows) // inisial di kartu atas: selalu donatur terbaru, bukan isi halaman yang dibuka
 const loading = ref(false)
-const daftar = ref(null)
+const daftar = ref(null) // kartu daftar (tingginya dianimasikan)
+const isi = ref(null) // isi kartu (tinggi alaminya)
 // Nomor halaman disimpan di alamat (?hal=2): refresh, tombol kembali, dan tautan bagikan tetap benar
 const dariAlamat = () => Math.max(1, parseInt(route.query.hal, 10) || 1)
 const halaman = ref(dariAlamat())
 const totalNum = computed(() => Number(String(data.total).replace(/\D/g, '')) || data.rows.length)
 const pages = computed(() => Math.max(1, Math.ceil(totalNum.value / PER)))
 
+// Tinggi kartu berubah mulus dari yang lama ke yang baru, supaya bilah halaman di bawahnya tidak melompat
+function animarTinggi(h0) {
+  const el = daftar.value, dalam = isi.value
+  if (!el || !dalam || !h0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const h1 = dalam.offsetHeight
+  if (Math.abs(h1 - h0) < 2) return
+  el.style.height = h0 + 'px'
+  el.getBoundingClientRect() // paksa hitung ulang agar transisi mulai dari h0
+  el.style.transition = 'height 0.46s cubic-bezier(0.4, 0, 0.2, 1)'
+  el.style.height = h1 + 'px'
+  const beres = () => { el.style.height = ''; el.style.transition = ''; el.removeEventListener('transitionend', usai) }
+  // transitionend dari anak (mis. efek redup isi) ikut menggelembung ke sini: hanya hitung milik kartu sendiri
+  const usai = (e) => { if (e.target === el && e.propertyName === 'height') beres() }
+  el.addEventListener('transitionend', usai)
+  setTimeout(beres, 700)
+}
 async function muat(gulir = false) {
   if (!REAL) return
   loading.value = true
+  // gulir ke atas daftar sejak awal, bukan menunggu data (menghindari lompatan saat isi berubah)
+  if (gulir) daftar.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   try {
     const r = await fetch('/api/teman?limit=' + PER + '&offset=' + (halaman.value - 1) * PER)
     if (!r.ok) return
     const j = await r.json()
+    const h0 = daftar.value?.offsetHeight
     data.total = String(j.total ?? 0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
     data.rows = (j.rows || []).map((x) => ({ ...x, logo: x.method ? logo({ code: x.method }) : null }))
     if (halaman.value === 1) terbaru.value = data.rows
     if (!data.rows.length && totalNum.value > 0 && halaman.value > pages.value) return go(pages.value) // halaman melampaui data
+    await nextTick()
+    if (gulir) animarTinggi(h0)
   } catch { /* biarkan yang lama */ } finally { loading.value = false }
-  if (gulir) { await nextTick(); daftar.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 }
 function go(n) {
   const tujuan = Math.min(Math.max(Math.round(n), 1), pages.value)
@@ -69,13 +90,14 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
       </HeroKartu>
 
       <div class="px-4">
-          <div ref="daftar" class="mt-4 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100 transition-opacity" :class="{ 'opacity-50': loading }" style="scroll-margin-top: 7.5rem">
+          <div ref="daftar" class="mt-4 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100" style="scroll-margin-top: 7.5rem">
+            <div ref="isi" class="transition-opacity duration-200" :class="{ 'opacity-40': loading }" :aria-busy="loading">
             <div v-if="data.rows.length === 0" class="py-12 text-center">
               <Icon name="heart" class="w-10 h-10 text-gray-200 mx-auto mb-3" />
               <p style="font-size:13px;color:#9ca3af">{{ t('teman.empty') }}</p>
             </div>
             <!-- Dua baris per donasi: judul kampanye panjang dipotong rapi tanpa mendesak nominal -->
-            <ul class="divide-y divide-gray-100">
+            <ul :key="halaman" class="daftar-masuk divide-y divide-gray-100">
               <li v-for="(r, n) in data.rows" :key="n" class="flex items-center gap-3 px-4 py-3.5">
                 <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-[13px] font-bold" :class="isAnon(r) ? 'bg-gray-100 text-gray-400' : 'text-white'" :style="isAnon(r) ? null : { background: 'linear-gradient(135deg, var(--lime), var(--lime-dark))' }">
                   <Icon v-if="isAnon(r)" name="heart" class="w-4 h-4" /><template v-else>{{ initial(r.name) }}</template>
@@ -93,6 +115,7 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
                 </div>
               </li>
             </ul>
+            </div>
           </div>
 
           <p data-t="menampilkan" class="mt-3 text-center text-[11px] text-gray-400">{{ data.rows.length ? t('teman.showing', { start: (halaman - 1) * PER + 1, end: (halaman - 1) * PER + data.rows.length, total: money(data.total) }) : '' }}</p>
@@ -104,3 +127,10 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Isi halaman baru muncul memudar sambil naik sedikit */
+.daftar-masuk { animation: daftarMasuk 0.34s cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes daftarMasuk { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .daftar-masuk { animation: none; } }
+</style>
