@@ -1,6 +1,7 @@
 # Sprint: Notifikasi Donor
 
-Status: USULAN (menunggu persetujuan). Belum ada kode yang dibuat.
+Status: SELESAI tahap 1 dan 2 (2026-12-09); tahap 3 hanya opsional dan belum dikerjakan.
+Catatan realisasi: pemicu kabar/kampanye/penyaluran/laporan (2.1-2.3) dibuat bersama tahap 1 lewat `doc_events`; pengumuman admin = DocType `Pengumuman Donor` dengan tombol kirim di Desk; teks notifikasi tersimpan dalam bahasa Indonesia (tampilan halaman dwibahasa).
 
 ## Tujuan
 Donor melihat notifikasi lengkap (bukan hanya "doa diaminkan"), dengan halaman khusus dan kategori.

@@ -1,0 +1,73 @@
+{
+ "doctype": "DocType",
+ "name": "Pengumuman Donor",
+ "module": "Donasi Online",
+ "custom": 0,
+ "engine": "InnoDB",
+ "autoname": "format:INFO-{#####}",
+ "field_order": [
+  "judul",
+  "isi",
+  "tautan",
+  "dikirim_pada",
+  "jumlah_penerima"
+ ],
+ "fields": [
+  {
+   "fieldname": "judul",
+   "label": "Judul",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "isi",
+   "label": "Isi",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "tautan",
+   "label": "Tautan tujuan (path, mis. /campaigns/slug)",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "dikirim_pada",
+   "label": "Dikirim pada",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "jumlah_penerima",
+   "label": "Jumlah penerima",
+   "fieldtype": "Int",
+   "read_only": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "modified": "2026-12-09 14:00:00.000000",
+ "creation": "2026-12-09 14:00:00.000000",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Petugas Donasi",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  }
+ ]
+}

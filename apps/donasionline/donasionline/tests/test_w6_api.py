@@ -2,7 +2,7 @@ import random
 
 import frappe
 from frappe.tests import IntegrationTestCase
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, add_to_date, now_datetime, nowdate
 
 from donasionline import gateway
 from donasionline.api import auth, baik, campaign, content, doa, donation, donor, gamification, notification, payment, recurring, survey, zakat
@@ -617,6 +617,55 @@ class TestApi(IntegrationTestCase):
 		judul = [c.args[1] for c in m.call_args_list]
 		self.assertEqual(judul, ["Judul uji", "Laporan donasi baru"])
 		self.assertEqual(m.call_args_list[0].args[3], "/artikel/uji-notif-1")
+
+	def test_notifikasi_target_program_90_dan_100(self):
+		from unittest import mock
+
+		self.new_donor()
+		program = frappe.db.get_value("Kampanye Donasi", {"is_system": 1}, "program")
+		with mock.patch("donasionline.notifikasi.sebar"):  # abaikan notif "kampanye baru" saat dibuat
+			k = frappe.get_doc({"doctype": "Kampanye Donasi", "kode_kampanye": "TGT-UJI", "nama_kampanye": "Target Uji", "slug": "target-uji", "fund_type": "infak_bebas",
+				"program": program, "target_amount": 100000, "status": "aktif", "is_active": 1, "is_sample": 0}).insert(ignore_permissions=True)
+		with mock.patch("donasionline.notifikasi.sebar") as m:
+			self.pay(self.make_donation(slug="target-uji", amount=50000))
+			self.assertFalse(m.called)  # 50%
+			self.pay(self.make_donation(slug="target-uji", amount=45000))
+			self.assertEqual(m.call_args.args[1], "Hampir mencapai target")  # 95%
+			self.assertEqual(m.call_args.args[4], f"target90:{k.name}")
+			self.pay(self.make_donation(slug="target-uji", amount=10000))
+			self.assertEqual(m.call_args.args[1], "Target tercapai")  # 105%
+			self.assertEqual(m.call_args.args[5], k.name)  # hanya donatur kampanye ini
+
+	def test_notifikasi_job_donasi_tertunda(self):
+		from donasionline import notifikasi
+
+		self.new_donor()
+		dn = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		hampir, lewat, jauh = (donation.by_public_id(self.make_donation(amount=a)) for a in (4000, 5000, 6000))
+		frappe.db.set_value("Donation", hampir.name, "expired_at", add_to_date(now_datetime(), hours=2))
+		frappe.db.set_value("Donation", lewat.name, "expired_at", add_to_date(now_datetime(), hours=-1))
+		notifikasi.donasi_tertunda()
+		notifikasi.donasi_tertunda()  # ulang: tidak dobel
+		self.assertEqual([x.judul for x in self._notif(donor=dn, ref_name=hampir.name)], ["Menunggu pembayaran", "Segera selesaikan pembayaran"])
+		self.assertEqual(frappe.db.get_value("Donation", lewat.name, "status"), "Expired")
+		self.assertEqual([x.judul for x in self._notif(donor=dn, ref_name=lewat.name)], ["Pembayaran kedaluwarsa"])
+		self.assertEqual([x.judul for x in self._notif(donor=dn, ref_name=jauh.name)], ["Menunggu pembayaran"])  # masih lama: tanpa pengingat
+		self.pay(hampir.gateway_order_id)  # lunas: 'menunggu' dan pengingat diganti
+		self.assertEqual([x.judul for x in self._notif(donor=dn, ref_name=hampir.name)], ["Pembayaran berhasil"])
+
+	def test_pengumuman_donor_terkirim_sekali_dan_hanya_petugas(self):
+		self.new_donor()
+		dn = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		frappe.set_user("Administrator")
+		p = frappe.get_doc({"doctype": "Pengumuman Donor", "judul": "Libur Lebaran", "isi": "Layanan libur 2 hari", "tautan": "/berita"}).insert()
+		self.assertGreaterEqual(p.kirim(), 1)
+		self.assertTrue(p.reload().dikirim_pada)
+		with self.assertRaises(frappe.ValidationError):
+			p.kirim()
+		self.assertEqual([x.judul for x in self._notif(donor=dn, kategori="info")], ["Libur Lebaran"])
+		frappe.set_user(frappe.db.get_value("Donor", dn, "user"))
+		with self.assertRaises(frappe.PermissionError):
+			p.kirim()
 
 	def test_notifikasi_retensi(self):
 		from donasionline import notifikasi

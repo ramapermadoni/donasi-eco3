@@ -159,6 +159,42 @@ def laporan_baru(doc, method=None):
 	aman(sebar, "kabar", "Laporan donasi baru", doc.judul, "/laporan", f"laporan:{doc.name}", None, "Laporan Donasi", doc.name)
 
 
+# --- target program --------------------------------------------------------------------------------------------------
+AMBANG = ((100, "Target tercapai", "Alhamdulillah, program {k} sudah mencapai targetnya. Terima kasih atas donasimu."),
+	(90, "Hampir mencapai target", "Program {k} sudah terkumpul 90% dari target. Yuk bantu sampai tuntas."))
+
+
+def cek_target(kampanye):
+	"""Setelah donasi lunas: bila program melewati 90%/100% target, beri tahu donatur program itu (sekali per ambang)."""
+	c = frappe.db.get_value("Kampanye Donasi", kampanye, ["name", "title", "nama_kampanye", "slug", "target_amount", "is_system", "is_sample"], as_dict=True)
+	if not c or c.is_system or c.is_sample or not c.target_amount:
+		return
+	from donasionline.api._util import raised
+
+	pct = raised(c.name) / float(c.target_amount) * 100
+	for batas, judul, isi in AMBANG:
+		if pct >= batas:
+			sebar("kabar", judul, isi.format(k=c.title or c.nama_kampanye), f"/campaigns/{c.slug}", f"target{batas}:{c.name}", c.name, "Kampanye Donasi", c.name)
+			return  # ambang tertinggi yang terlewati saja
+
+
+# --- donasi tertunda (job per jam) -----------------------------------------------------------------------------------
+INGAT_JAM = 3
+
+
+def donasi_tertunda():
+	"""Per jam: donasi Pending milik donor yang sudah lewat batas -> Expired (+notifikasi); yang tinggal <=3 jam -> pengingat."""
+	now = now_datetime()
+	for r in frappe.get_all("Donation", {"status": "Pending", "donor": ["is", "set"], "expired_at": ["<", now]}, pluck="name"):
+		frappe.db.set_value("Donation", r, "status", "Expired")
+		aman(transaksi, frappe.get_doc("Donation", r), "Expired")
+	for r in frappe.get_all("Donation", {"status": "Pending", "donor": ["is", "set"], "expired_at": ["between", [now, add_to_date(now, hours=INGAT_JAM)]]}, pluck="name"):
+		d = frappe.get_doc("Donation", r)
+		aman(buat, d.donor, "transaksi", "Segera selesaikan pembayaran",
+			f"Donasi {_rp(d.amount)} untuk {d.campaign_title or 'donasimu'} akan kedaluwarsa dalam beberapa jam.", f"/donasi/{d.gateway_order_id}",
+			f"trx:{d.name}:ingat", "Lanjutkan pembayaran", "Donation", d.name)
+
+
 # --- pembersihan -----------------------------------------------------------------------------------------------------
 def bersihkan_lama():
 	"""Harian: hapus notifikasi yang sudah dibaca lebih dari RETENSI_HARI hari."""

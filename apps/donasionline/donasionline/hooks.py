@@ -31,6 +31,7 @@ doc_events["Video Donasi"]["on_trash"] = "donasionline.api.video.hapus_terkait_v
 scheduler_events = {
 	"hourly": [
 		"donasionline.api.recurring.run_due",
+		"donasionline.notifikasi.donasi_tertunda",
 	],
 	"daily": [
 		"donasionline.api.recurring.purge_logs",

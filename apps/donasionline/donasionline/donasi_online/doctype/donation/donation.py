@@ -39,6 +39,8 @@ class Donation(Document):
 			from donasionline import notifikasi
 
 			notifikasi.aman(notifikasi.transaksi, self, "Paid")
+			if self.kampanye:
+				notifikasi.aman(notifikasi.cek_target, self.kampanye)
 		try:
 			journals.post_receipt(self.name)
 			journals.post_amil(self.name)

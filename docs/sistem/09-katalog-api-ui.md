@@ -53,6 +53,9 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 |---|---|---|
 | transaksi | donasi dibuat (belum bayar, tombol *Lanjutkan pembayaran*), lunas, gagal, kedaluwarsa; status akhir menghapus notifikasi *menunggu* | `trx:<donasi>:<status>` |
 | doa | amin atas doa milik donor; SATU notifikasi per doa, isinya diperbarui dan jadi belum-dibaca lagi | `doa:<donasi>` |
+| kabar | **Target program**: setelah donasi lunas, bila program (bukan sistem/contoh, bertarget) melewati 90% atau 100%, donatur program itu diberi tahu sekali per ambang (ambang tertinggi saja) | `target90:` / `target100:` + `<kampanye>:<donor>` |
+| transaksi (pengingat) | job per jam `notifikasi.donasi_tertunda`: donasi Pending milik donor yang tinggal ≤3 jam diberi pengingat *Segera selesaikan pembayaran*; yang sudah lewat batas ditandai Expired + notifikasi | `trx:<donasi>:ingat` |
+| info | DocType **Pengumuman Donor** (Desk): tombol *Kirim ke semua donor* (konfirmasi, hanya sekali, hanya System Manager/Petugas Donasi) | `info:<pengumuman>:<donor>` |
 | kabar | Artikel baru (semua donor), Kampanye baru/aktif (semua donor; hanya yang dibuat <3 hari, bukan contoh/sistem), Penyaluran baru (donor kampanye terkait, atau semua bila tak terkait), Laporan Donasi baru (semua). Disebar lewat job latar `short`, per 500 donor commit | `artikel:`, `kampanye:`, `penyaluran:`, `laporan:` + `:<donor>` |
 
 
