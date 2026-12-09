@@ -9,6 +9,7 @@ import AkunPhoneCard from '../components/AkunPhoneCard.vue'
 import AkunAvatarModal from '../components/AkunAvatarModal.vue'
 import { t, tr, lp, bcp } from '../i18n'
 import { rpTight } from '../utils/format'
+import BrandLogo from '../components/BrandLogo.vue'
 import { auth, sendOtp, verifyOtp, saveProfile, logout, removeAccount, loadMe } from '../auth'
 
 const router = useRouter()
@@ -103,7 +104,7 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
       <div class="max-w-[480px] mx-auto pb-28">
         <div class="px-5 pt-8 pb-16 relative" style="background: url(/akun-hero-honeycomb.webp) center/cover no-repeat, linear-gradient(180deg, var(--lime) 0%, var(--lime-dark) 100%)">
           <div class="flex items-center justify-between mb-4">
-            <img class="h-9 w-auto" style="filter: brightness(0) invert(1)" alt="donasi" src="/logo-donasi.svg" />
+            <BrandLogo inverse />
             <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg backdrop-blur-sm" style="background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35); font-size: 12px; font-weight: 600; color: #fff" @click="doLogout"><Icon name="logout" class="w-[13px] h-[13px]" /> {{ t('akun.signOut') }}</button>
           </div>
           <div class="flex flex-col items-center text-center mt-2">
@@ -265,7 +266,7 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
       <div class="flex-1 flex flex-col items-center justify-center px-4 py-6 relative z-10" style="padding-bottom:24px">
         <div class="w-full max-w-[400px]">
           <div class="text-center mb-6">
-            <div class="inline-block mb-5"><img alt="donasi" width="285" height="60" class="h-11 w-auto mx-auto" src="/logo-donasi.svg" /></div>
+            <div class="inline-block mb-5"><BrandLogo besar /></div>
             <h1 style="font-size: 24px; font-weight: 900; color: #1a1a1a; letter-spacing: -0.5px">{{ t('akun.welcome') }}</h1>
             <p style="font-size: 13px; color: #6b7280; margin-top: 6px; line-height: 1.5">{{ t('akun.welcomeSub') }}</p>
           </div>

@@ -48,6 +48,7 @@ ENDPOINTS = [
 	("POST", "/api/video/:id/comments", "video.comment_add", False, "test_video_interaksi", "maks 300 karakter, 10/menit, disaring doa_filter"),
 	("POST", "/api/video/comments/:id/report", "video.comment_report", False, "test_video_interaksi", "sembunyi di 3 laporan"),
 	("GET", "/api/home/popup-menu", "content.popup_menu", True, "test_konten_publik", ""),
+	("GET", "/api/brand", "content.brand", True, "test_brand_logo_favicon_nama", "logo/favicon/nama mengikuti Frappe"),
 	("GET", "/api/notifications", "notification.list_notifications", True, "test_doa_amin_notifikasi", ""),
 	("POST", "/api/notifications", "notification.mark_read", False, "test_doa_amin_notifikasi", ""),
 	("GET", "/api/satisfaction-survey", "survey.get", True, "test_survei", ""),

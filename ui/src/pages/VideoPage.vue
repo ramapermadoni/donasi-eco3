@@ -6,11 +6,19 @@ import { t, lp } from '../i18n'
 import Icon from '../components/Icon.vue'
 import BottomNav from '../components/BottomNav.vue'
 import videos from '../data/videos.json'
+import { brand, IKON } from '../brandStore'
 import { auth } from '../auth'
 
 // Replace with Frappe: list of videos {src, poster, caption, likes, comments, campaign}
 const router = useRouter()
 const route = useRoute()
+// Pembuat video: penyelenggara program (nama, avatar, centang bila mitra terverifikasi). Kosong -> merek platform dari pengaturan Frappe
+// (nama + logo Company/favicon, dianggap terverifikasi karena pemilik platform).
+const pembuat = (v) => {
+  const o = v?.organizer
+  if (o?.name) return { name: o.name, avatar: o.avatar || brand.favicon || brand.logo || IKON, verified: !!o.verified }
+  return { name: brand.name, avatar: brand.logo || brand.favicon || IKON, verified: true }
+}
 const items = ref(videos.map((v) => ({ ...v, likes: +v.likes || 0, liked: false, saved: false, open: false, tegak: true, mendatar: false })))
 const muted = ref(true)
 // Lapisan tombol & keterangan diam di tempat; hanya isinya berganti mengikuti video yang tampil.
@@ -219,9 +227,9 @@ onBeforeUnmount(() => { clearTimeout(kilatTimer); io && io.disconnect(); els.val
                 <Icon name="shoppingBasket" class="w-4 h-4" style="color:#005399;stroke-width:2.5" /><span class="truncate max-w-[200px]">{{ kini.campaignTitle || t('video.donate') }}</span>
               </router-link>
               <div class="flex items-center gap-2">
-                <img src="/logo-donasi.svg" alt="" class="w-9 h-9 rounded-full flex-shrink-0" style="border:2px solid white;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)" />
-                <p class="font-bold drop-shadow" style="font-size:15px">donasi</p>
-                <Icon name="badgeCheck" class="flex-shrink-0" style="width:18px;height:18px;fill:#3897f0;stroke:white" />
+                <img :src="pembuat(kini).avatar" alt="" class="w-9 h-9 rounded-full flex-shrink-0 object-cover" style="border:2px solid white;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)" data-t="pembuat-avatar" />
+                <p class="font-bold drop-shadow truncate" style="font-size:15px" data-t="pembuat-nama">{{ pembuat(kini).name }}</p>
+                <Icon v-if="pembuat(kini).verified" name="badgeCheck" class="flex-shrink-0" style="width:18px;height:18px;fill:#3897f0;stroke:white" data-t="pembuat-centang" />
               </div>
               <p v-if="kini.caption" class="pointer-events-auto drop-shadow mt-2 text-white/85" :class="{ 'line-clamp-2': !kini.open }" style="font-size:12px;line-height:1.5;white-space:pre-line" @click="kini.open = !kini.open">{{ kini.caption }}</p>
             </div>

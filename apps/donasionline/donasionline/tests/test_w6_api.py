@@ -738,6 +738,48 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(auth.google_status(), {"enabled": False})
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
+	def test_brand_logo_favicon_nama(self):
+		"""Logo/favicon/nama mengikuti pengaturan Frappe: Website Settings > Navbar Settings > Company; kosong = bawaan UI."""
+		from donasionline import brand
+
+		frappe.set_user("Guest")
+		for dt, f in (("Website Settings", "app_logo"), ("Website Settings", "favicon"), ("Navbar Settings", "app_logo")):
+			frappe.db.set_single_value(dt, f, None)
+		co = frappe.db.get_single_value("Pengaturan Donasi", "company")
+		frappe.db.set_value("Company", co, "company_logo", None)
+		b = content.brand()
+		self.assertEqual((b["logo"], b["favicon"], b["custom"], b["name"]), (None, None, False, frappe.db.get_value("Company", co, "company_name")))
+		frappe.db.set_value("Company", co, "company_logo", "/files/logo-company.png")
+		b = content.brand()
+		self.assertEqual((b["logo"], b["favicon"], b["custom"]), ("/files/logo-company.png",) * 2 + (True,))  # favicon ikut logo
+		frappe.db.set_single_value("Navbar Settings", "app_logo", "/files/navbar.png")
+		self.assertEqual(content.brand()["logo"], "/files/navbar.png")  # Navbar > Company
+		frappe.db.set_single_value("Website Settings", "app_logo", "/files/web.png")
+		frappe.db.set_single_value("Website Settings", "favicon", "/files/fav.ico")
+		b = content.brand()
+		self.assertEqual((b["logo"], b["favicon"]), ("/files/web.png", "/files/fav.ico"))  # Website > Navbar
+		frappe.db.set_value("Company", co, "company_name", "Yayasan Contoh Berkah")
+		self.assertEqual(content.brand()["name"], "Yayasan Contoh Berkah")
+
+	def test_penyelenggara_video_dan_centang(self):
+		from donasionline.brand import penyelenggara
+
+		program = frappe.db.get_value("Kampanye Donasi", {"is_system": 1}, "program")
+		mk = lambda kode, **kw: frappe.get_doc({"doctype": "Kampanye Donasi", "kode_kampanye": kode, "nama_kampanye": kode, "slug": kode.lower(), "fund_type": "infak_bebas",
+			"program": program, "is_active": 1, "status": "aktif", "is_sample": 1, **kw}).insert(ignore_permissions=True)
+		mv = frappe.get_doc({"doctype": "Mitra", "slug": "mitra-ver-uji", "mitra_name": "Lembaga Terverifikasi", "avatar_url": "/files/m.png", "verified": 1, "is_sample": 1}).insert(ignore_permissions=True)
+		mt = frappe.get_doc({"doctype": "Mitra", "slug": "mitra-tak-uji", "mitra_name": "Komunitas Biasa", "verified": 0, "is_sample": 1}).insert(ignore_permissions=True)
+		k0 = mk("ORG-0")  # tanpa penyelenggara
+		k1 = mk("ORG-1", mitra=mv.name)
+		k2 = mk("ORG-2", mitra=mt.name, organizer_name="Bu Ani", organizer_avatar="/files/ani.png")
+		self.assertIsNone(penyelenggara(k0.name))  # UI memakai merek platform + centang
+		self.assertEqual(penyelenggara(k1.name), {"name": "Lembaga Terverifikasi", "avatar": "/files/m.png", "verified": True})
+		self.assertEqual(penyelenggara(k2.name), {"name": "Bu Ani", "avatar": "/files/ani.png", "verified": False})  # perorangan/tak terverifikasi: tanpa centang
+		self.assertIsNone(penyelenggara(None))
+		v = frappe.get_doc({"doctype": "Video Donasi", "src": "/files/uji.webm", "kampanye": k1.name, "is_sample": 1}).insert(ignore_permissions=True)
+		item = [x for x in content.video_list() if x["id"] == v.name][0]
+		self.assertEqual(item["organizer"]["name"], "Lembaga Terverifikasi")
+
 	def test_kartu_aplikasi_donasi_online_di_layar_desk(self):
 		"""Layar aplikasi /desk memuat kartu Donasi Online (hook add_to_apps_screen + Dock) untuk petugas; donor tidak melihatnya."""
 		from frappe.apps import get_apps

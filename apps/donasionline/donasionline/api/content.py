@@ -39,8 +39,18 @@ def video_latest():
 
 
 @frappe.whitelist(allow_guest=True)
+def brand():
+	"""Logo, favicon, dan nama yang tampil di header, overlay video, dan tab (mengikuti pengaturan Frappe; lihat donasionline.brand)."""
+	from donasionline import brand as _b
+
+	return _b.ambil()
+
+
+@frappe.whitelist(allow_guest=True)
 def video_list():
-	return [{"id": r.name, "src": r.src, "poster": r.poster, "likes": r.likes, "comments": r.comments, "campaignSlug": frappe.db.get_value("Kampanye Donasi", r.kampanye, "slug") if r.kampanye else None, "campaignTitle": (frappe.db.get_value("Kampanye Donasi", r.kampanye, "title") if r.kampanye else None), "caption": r.caption} for r in frappe.get_all("Video Donasi", ["*"], order_by="sort_order asc")]
+	from donasionline.brand import penyelenggara
+
+	return [{"id": r.name, "src": r.src, "poster": r.poster, "likes": r.likes, "comments": r.comments, "campaignSlug": frappe.db.get_value("Kampanye Donasi", r.kampanye, "slug") if r.kampanye else None, "campaignTitle": (frappe.db.get_value("Kampanye Donasi", r.kampanye, "title") if r.kampanye else None), "caption": r.caption, "organizer": penyelenggara(r.kampanye)} for r in frappe.get_all("Video Donasi", ["*"], order_by="sort_order asc")]
 
 
 @frappe.whitelist(allow_guest=True)

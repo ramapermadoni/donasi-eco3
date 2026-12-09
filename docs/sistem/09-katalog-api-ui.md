@@ -45,6 +45,7 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 | PUT/PATCH /api/donor/profile | donor.update_profile | login | Donor (ubah) | field: full_name, email |
 | GET /api/donor/gamification | gamification.get | login | Hadiah Gamifikasi, Pengaturan Gamifikasi, Donor | poin dihitung dari donasi Paid (rumus = ASUMSI) |
 | POST /api/donor/gamification/claim | gamification.claim_reward | login | Klaim Hadiah (tulis), Donor.points_spent | wajib `claim_enabled`; kunci baris Donor agar poin tidak ganda |
+| GET /api/brand | content.brand | tamu | Website Settings, Navbar Settings, Company, Pengaturan Donasi | Logo/favicon/nama mengikuti Frappe. Logo: Website Settings.app_logo → Navbar Settings.app_logo → Company.company_logo; favicon: Website Settings.favicon → logo; nama: Company.company_name → Pengaturan Donasi.org_name → "Donasi". `custom`=false → UI memakai logo kata bawaan. UI: `brandStore.js`, `BrandLogo.vue` (header, halaman Akun), favicon tab, overlay video |
 | GET /api/notifications | notification.list_notifications | tamu* | Notifikasi Donor | *tamu → daftar kosong. Query: `kategori` (transaksi/kabar/doa/info), `start`, `limit` (maks 50). Hasil: `unread`, `per_kategori`, `items[]`, `has_more` |
 | POST /api/notifications | notification.mark_read | login | Notifikasi Donor.read_at (+ Doa Amin.read_at) | body `{id}` satu, `{kategori}` satu kategori, kosong = semua; hanya milik donor sendiri |
 
@@ -184,3 +185,5 @@ Tamu (tanpa login) dapat menulis: Donation, Permintaan Pembayaran, Permintaan OT
 5. Penyaringan doa otomatis hanya pola jelas (nomor, tautan, email, kata terlarang); donor tidak diberi tahu bila doanya disembunyikan (keputusan pemilik: diam-diam).
 6. Method tanpa rute shim di bagian 1.3 sengaja belum dipakai UI.
 7. Dokumen 01–04 dan 06–08 belum disegarkan terhadap perubahan sejak 2026-11-22.
+
+**Penyelenggara di overlay video** (`brand.penyelenggara`): `video_list` menyertakan `organizer` {name, avatar, verified} dari program (organizer_name/organizer_avatar, atau Mitra). Kosong → UI memakai merek platform (nama + logo Company) dengan centang biru; centang untuk penyelenggara lain hanya bila Mitra `verified`.
