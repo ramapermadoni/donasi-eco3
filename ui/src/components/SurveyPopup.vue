@@ -17,7 +17,6 @@ const store = {
 const data = ref(null)
 const open = ref(false)
 const rating = ref(null)
-const hover = ref(null)
 const comment = ref('')
 const submitting = ref(false)
 const done = ref(false)
@@ -73,13 +72,12 @@ onBeforeUnmount(() => { cancelled = true; timers.forEach(clearTimeout) })
             <h3 class="text-center text-[19px] font-extrabold text-gray-900 leading-tight">{{ data.title ?? t('survey.headline') }}</h3>
             <p class="text-center text-[13.5px] text-gray-500 mt-1.5 mb-4 px-2 leading-snug">{{ data.question.text }}</p>
 
-            <div class="flex justify-center gap-1.5" role="radiogroup" :aria-label="data.question.text">
-              <button v-for="(e, n) in data.scale" :key="n" type="button" role="radio" :aria-checked="rating === n + 1" :aria-label="e.label" class="sv-star p-1 transition-transform active:scale-90" :class="{ on: (hover ?? rating) >= n + 1 }"
-                @click="rating = n + 1" @mouseenter="hover = n + 1" @mouseleave="hover = null">
-                <svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 2.6l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z" stroke-linejoin="round" stroke-width="1.6" /></svg>
+            <div class="grid gap-2" role="radiogroup" :aria-label="data.question.text" :style="{ gridTemplateColumns: `repeat(${data.scale.length}, minmax(0, 1fr))` }">
+              <button v-for="(e, n) in data.scale" :key="n" type="button" role="radio" :aria-checked="rating === n + 1" class="sv-opt flex flex-col items-center rounded-2xl pt-3 pb-2 px-0.5 transition-all active:scale-95" :class="{ on: rating === n + 1, dim: rating != null && rating !== n + 1 }" @click="rating = n + 1">
+                <span class="sv-emoji">{{ e.emoji }}</span>
+                <span class="sv-lbl text-center leading-tight mt-2">{{ e.label }}</span>
               </button>
             </div>
-            <p class="text-center text-[13px] font-bold mt-2 h-5" style="color: var(--lime-text)">{{ data.scale[(hover ?? rating ?? 0) - 1]?.label }}</p>
 
             <div class="sv-grow" :class="{ on: rating != null && data.commentEnabled }">
               <div class="overflow-hidden">
@@ -115,9 +113,13 @@ onBeforeUnmount(() => { cancelled = true; timers.forEach(clearTimeout) })
 .sv-grow { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .25s ease, opacity .25s ease; }
 .sv-grow.on { grid-template-rows: 1fr; opacity: 1; }
 .sv-grow > div { min-height: 0; }
-.sv-star svg { fill: #e5e7eb; stroke: #d1d5db; transition: fill .15s, stroke .15s; }
-.sv-star.on svg { fill: var(--lime); stroke: var(--lime-dark); }
-.sv-star.on { transform: scale(1.06); }
+.sv-opt { background: #f6f8fb; border: 1.5px solid #e8edf3; }
+.sv-opt .sv-emoji { font-size: 30px; line-height: 1; display: block; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), filter .2s; }
+.sv-opt .sv-lbl { font-size: 10px; font-weight: 600; color: #6b7280; min-height: 24px; }
+.sv-opt.dim .sv-emoji { filter: grayscale(.85); opacity: .55; }
+.sv-opt.on { background: color-mix(in srgb, var(--lime) 10%, white); border-color: var(--lime); box-shadow: 0 4px 14px color-mix(in srgb, var(--lime) 28%, transparent); }
+.sv-opt.on .sv-emoji { transform: scale(1.28); }
+.sv-opt.on .sv-lbl { color: var(--lime-text); font-weight: 800; }
 .sv-pop { animation: sv-pop .5s cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes sv-pop { from { transform: scale(0); } to { transform: scale(1); } }
 </style>
