@@ -86,7 +86,13 @@ def campaigns(program):
 			"home_rank": pilihan.index(s) + 1 if s in pilihan else None, "status": "aktif", "is_active": 1, "title_en": (en.get(s) or {}).get("title"),
 		})
 		n += ok
-	# kampanye umum + sistem (tak tampil di daftar)
+	n += kampanye_sistem(program)
+	return n
+
+
+def kampanye_sistem(program):
+	"""Kampanye inti (sedekah umum, zakat, wakaf umum, fidyah): is_system, tak tampil di daftar, tetap menerima donasi. Bukan konten contoh."""
+	n = 0
 	sysc = [("sedekah", "Sedekah", "infak_bebas", ""), ("zakat-penghasilan", "Zakat Penghasilan", "zakat", "zakat"), ("zakat-maal", "Zakat Maal", "zakat", "zakat"), ("zakat-emas", "Zakat Emas & Perak", "zakat", "zakat"),
 		("zakat-investasi", "Zakat Investasi", "zakat", "zakat"), ("zakat-perniagaan", "Zakat Perniagaan", "zakat", "zakat"), ("wakaf-umum", "Wakaf Umum", "wakaf", "wakaf"), ("fidyah", "Fidyah", "fidyah", "fidyah")]
 	for slug, title, ft, kind in sysc:
@@ -94,13 +100,18 @@ def campaigns(program):
 	return n
 
 
-def run():
+def _program():
 	frappe.flags.in_import = True
 	co = frappe.get_single("Pengaturan Donasi").company
-	program = frappe.db.get_value("Cost Center", {"company": co, "cost_center_name": "Umum"})
+	return frappe.db.get_value("Cost Center", {"company": co, "cost_center_name": "Umum"})
+
+
+def run_dasar():
+	"""Bekal minimum agar situs baru langsung bisa dipakai (dipanggil after_install): metode pembayaran, wilayah, kampanye sistem,
+	halaman legal, butir survei. TANPA konten contoh/dummy dan tanpa data fitur yang masih mati (lihat run_fitur, run_konten)."""
+	program = _program()
 	cnt = {}
-	cnt["Mitra"] = sum(make("Mitra", m["slug"], {"slug": m["slug"], "mitra_name": m["name"], "mitra_type": m["type"], "avatar_url": m.get("img"), "instagram": m.get("ig"), "verified": 1}) for m in load("mitra.json"))
-	cnt["Kampanye Donasi"] = campaigns(program)
+	cnt["Kampanye sistem"] = kampanye_sistem(program)
 	inst = load("instruksi.json")
 	pm = 0
 	for i, m in enumerate(load("payment.json")):
@@ -113,11 +124,18 @@ def run():
 		for w in load("wilayah.json"):
 			frappe.get_doc({"doctype": "Wilayah", "wilayah_name": w["name"], "province": w["province"]}).insert(ignore_permissions=True)
 			cnt["Wilayah"] += 1
-	cnt["Banner"] = 0
-	if not frappe.db.count("Banner") and not cleaned():
-		for i, b in enumerate(load("sedekah.json")["banners"]):
-			frappe.get_doc({"doctype": "Banner", "is_sample": 1, "src": b["src"], "href": b["href"].replace("https://sedekah.id", ""), "alt": b["alt"], "sort_order": i, "enabled": 1}).insert(ignore_permissions=True)
-			cnt["Banner"] += 1
+	cnt["Legal"] = 0
+	for lang, f in (("id", "legal.json"), ("en", "legal.en.json")):
+		for slug, p in load(f).items():
+			cnt["Legal"] += make("Halaman Legal", f"{slug}-{lang}", {"slug": slug, "lang": lang, "title": brand(p["title"]), "subtitle": brand(p.get("subtitle")), "updated_label": p.get("updated"), "body_html": legal.to_placeholders(brand(p.get("html")))})
+	cnt["Survei"] = _surveys()
+	frappe.db.commit()
+	return cnt
+
+
+def run_fitur():
+	"""Data fitur yang bawaannya MATI (gamifikasi, misi, Quran Jar). Jalankan saat fitur itu hendak dinyalakan."""
+	cnt = {}
 	lv = load("gamification.json")
 	cnt["Level"] = sum(make("Level Gamifikasi", l["name"], {"level_name": l["name"], "threshold": l["threshold"], "badge_url": l["badgeUrl"]}) for l in lv["levels"])
 	if not frappe.db.count("Hadiah Gamifikasi"):
@@ -137,6 +155,27 @@ def run():
 		pools = frappe.get_all("Pool Sponsor Kebaikan", pluck="name", order_by="creation")
 	for i, m in enumerate(ms["missions"]):
 		make("Misi Kebaikan", m["slug"], {"slug": m["slug"], "mission_type": m["type"], "title": m["title"], "icon": m.get("icon"), "instruction": m.get("instruction"), "meaning": m.get("meaning"), "dzikir_name": m.get("dzikirName"), "arabic_text": m.get("arabicText"), "latin_text": m.get("latinText"), "target_count": m.get("targetCount"), "target_duration_sec": m.get("targetDurationSec"), "voucher_amount": m.get("voucherAmount"), "min_duration_sec": m.get("minDurationSec"), "max_duration_sec": m.get("maxDurationSec") or 600, "sponsor_pool": pools[i] if i < len(pools) else None, "enabled": 1})
+	cnt["Quran Jar"] = 0
+	if not frappe.db.count("Ayat Quran Jar"):
+		for mood, verses in load("quranjar.json")["verses"].items():
+			for v in verses:
+				frappe.get_doc({"doctype": "Ayat Quran Jar", "mood": mood, "payload": json.dumps(v, ensure_ascii=False)}).insert(ignore_permissions=True)
+				cnt["Quran Jar"] += 1
+	frappe.db.commit()
+	return cnt
+
+
+def run_konten():
+	"""Konten contoh hasil salinan situs asal (mitra, kampanye, banner, video, penyaluran, artikel). Hanya untuk demo/uji; bertanda is_sample."""
+	program = _program()
+	cnt = {}
+	cnt["Mitra"] = sum(make("Mitra", m["slug"], {"slug": m["slug"], "mitra_name": m["name"], "mitra_type": m["type"], "avatar_url": m.get("img"), "instagram": m.get("ig"), "verified": 1}) for m in load("mitra.json"))
+	cnt["Kampanye Donasi"] = campaigns(program)
+	cnt["Banner"] = 0
+	if not frappe.db.count("Banner") and not cleaned():
+		for i, b in enumerate(load("sedekah.json")["banners"]):
+			frappe.get_doc({"doctype": "Banner", "is_sample": 1, "src": b["src"], "href": b["href"].replace("https://sedekah.id", ""), "alt": b["alt"], "sort_order": i, "enabled": 1}).insert(ignore_permissions=True)
+			cnt["Banner"] += 1
 	cnt["Video"] = 0
 	if not frappe.db.count("Video Donasi") and not cleaned():
 		for i, v in enumerate(load("videos.json")):
@@ -147,18 +186,15 @@ def run():
 	cnt["Penyaluran"] = sum(make("Penyaluran", p["slug"], {"slug": p["slug"], "title": p["title"], "subtitle": p.get("subtitle"), "tanggal": parse_date(p.get("date")), "category": p.get("category"), "image_url": p.get("image"), "location": p.get("location"), "program": p.get("program"), "description": brand(p.get("description"))}) for p in pen)
 	art = load("artikel.json")["items"]
 	cnt["Artikel"] = sum(make("Artikel", a["slug"], {"slug": a["slug"], "title": a["title"], "excerpt": a.get("excerpt"), "category": a.get("category"), "image_url": a.get("image"), "tanggal": parse_date(a.get("date")), "author": a.get("author"), "body_html": brand(a.get("body")), "related": "\n".join(a.get("related") or [])}) for a in art)
-	cnt["Legal"] = 0
-	for lang, f in (("id", "legal.json"), ("en", "legal.en.json")):
-		for slug, p in load(f).items():
-			cnt["Legal"] += make("Halaman Legal", f"{slug}-{lang}", {"slug": slug, "lang": lang, "title": brand(p["title"]), "subtitle": brand(p.get("subtitle")), "updated_label": p.get("updated"), "body_html": legal.to_placeholders(brand(p.get("html")))})
-	cnt["Quran Jar"] = 0
-	if not frappe.db.count("Ayat Quran Jar"):
-		for mood, verses in load("quranjar.json")["verses"].items():
-			for v in verses:
-				frappe.get_doc({"doctype": "Ayat Quran Jar", "mood": mood, "payload": json.dumps(v, ensure_ascii=False)}).insert(ignore_permissions=True)
-				cnt["Quran Jar"] += 1
-	cnt["Survei"] = _surveys()
 	frappe.db.commit()
+	return cnt
+
+
+def run():
+	"""Semuanya (dipakai tes dan lingkungan uji)."""
+	cnt = run_dasar()
+	cnt.update(run_fitur())
+	cnt.update(run_konten())
 	return cnt
 
 

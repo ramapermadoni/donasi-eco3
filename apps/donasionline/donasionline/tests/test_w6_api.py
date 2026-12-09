@@ -780,6 +780,25 @@ class TestApi(IntegrationTestCase):
 		item = [x for x in content.video_list() if x["id"] == v.name][0]
 		self.assertEqual(item["organizer"]["name"], "Lembaga Terverifikasi")
 
+	def test_after_install_dasar_tanpa_konten_contoh(self):
+		"""after_install: bekal minimum (kampanye sistem, legal, pembayaran, wilayah, survei) idempoten; konten contoh/fitur TIDAK ikut."""
+		from unittest import mock
+
+		from donasionline.setup import import_snapshot, install
+
+		with mock.patch.object(frappe.db, "commit"):  # jangan mengubah DB uji secara permanen
+			frappe.db.set_single_value("Pengaturan Donasi", "konten_contoh_dibersihkan", 0)
+			r1 = import_snapshot.run_dasar()
+			install.after_install()
+			r2 = import_snapshot.run_dasar()
+		self.assertEqual(set(r1), {"Kampanye sistem", "Metode Pembayaran", "Wilayah", "Legal", "Survei"})  # tanpa Mitra/Banner/Video/Penyaluran/Artikel/Level/Quran Jar
+		self.assertEqual(r2["Kampanye sistem"], 0)  # ulang: tidak menggandakan
+		self.assertEqual(frappe.db.count("Kampanye Donasi", {"is_system": 1}), 8)
+		self.assertEqual(frappe.db.count("Halaman Legal"), 6)
+		self.assertEqual(frappe.db.get_single_value("Pengaturan Donasi", "konten_contoh_dibersihkan"), 1)
+		self.assertTrue({"Level", "Quran Jar"} <= set(import_snapshot.run_fitur()))
+		self.assertTrue({"Banner", "Video", "Penyaluran", "Artikel"} <= set(import_snapshot.run_konten()))
+
 	def test_kartu_aplikasi_donasi_online_di_layar_desk(self):
 		"""Layar aplikasi /desk memuat kartu Donasi Online (hook add_to_apps_screen + Dock) untuk petugas; donor tidak melihatnya."""
 		from frappe.apps import get_apps
