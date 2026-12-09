@@ -22,6 +22,10 @@ doc_events = {
 			"Misi Kebaikan", "Pool Sponsor Kebaikan", "Hadiah Gamifikasi", "Survei Kepuasan")
 	},
 }
+doc_events["Artikel"]["after_insert"] = "donasionline.notifikasi.artikel_baru"
+doc_events["Penyaluran"]["after_insert"] = "donasionline.notifikasi.penyaluran_baru"
+doc_events["Kampanye Donasi"]["on_update"] = ["donasionline.media.optimasi_dokumen", "donasionline.notifikasi.kampanye_baru"]
+doc_events["Laporan Donasi"] = {"after_insert": "donasionline.notifikasi.laporan_baru"}
 doc_events["Video Donasi"]["on_trash"] = "donasionline.api.video.hapus_terkait_video"
 
 scheduler_events = {
@@ -30,6 +34,7 @@ scheduler_events = {
 	],
 	"daily": [
 		"donasionline.api.recurring.purge_logs",
+		"donasionline.notifikasi.bersihkan_lama",
 	],
 }
 

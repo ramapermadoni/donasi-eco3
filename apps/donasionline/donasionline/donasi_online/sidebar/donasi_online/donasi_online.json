@@ -126,6 +126,13 @@
   {
    "type": "Link",
    "link_type": "DocType",
+   "link_to": "Notifikasi Donor",
+   "label": "Notifikasi Donor",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
    "link_to": "Survei Kepuasan",
    "label": "Survei Kepuasan",
    "child": 1
@@ -324,7 +331,7 @@
    "child": 1
   }
  ],
- "modified": "2026-12-09 12:30:00.000000",
+ "modified": "2026-12-09 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Donasi Online",
  "name": "Donasi Online",

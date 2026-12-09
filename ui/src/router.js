@@ -6,6 +6,7 @@ import AkunPage from './pages/AkunPage.vue'
 import RegisterPage from './pages/RegisterPage.vue'
 import DoaPage from './pages/DoaPage.vue'
 import VideoPage from './pages/VideoPage.vue'
+import NotifikasiPage from './pages/NotifikasiPage.vue'
 import PenyaluranDetail from './pages/PenyaluranDetail.vue'
 import BeritaPage from './pages/BeritaPage.vue'
 import ArtikelDetail from './pages/ArtikelDetail.vue'
@@ -41,6 +42,7 @@ const base = [
     { path: '/laporan', redirect: keTab('laporan') },
     { path: '/teman', redirect: keTab('donatur') },
     { path: '/doa', component: DoaPage },
+    { path: '/notifikasi', component: NotifikasiPage },
     { path: '/video', component: VideoPage },
     { path: '/jalankebaikan/:id', component: JalanKebaikanDetail },
     { path: '/shadaqa-rutin', component: ShadaqaRutin },

@@ -506,16 +506,132 @@ class TestApi(IntegrationTestCase):
 		self.assertTrue(doa.amin(pid, 1).get("capped"))
 		self.assertEqual(frappe.db.get_value("Donation", {"gateway_order_id": pid}, "amin_count"), 10)
 		frappe.set_user(owner_user)
-		n = notification.list_notifications()
-		self.assertEqual(n["unread"], 1)
-		self.assertEqual(n["items"][0]["total_aminers"], 10)
+		n = notification.list_notifications(kategori="doa")
+		self.assertEqual(n["per_kategori"]["doa"], 1)
+		self.assertEqual(len(n["items"]), 1)  # 3 + 7 amin = SATU notifikasi, bukan satu per amin
+		self.assertEqual(n["items"][0]["judul"], "Seseorang dan 9 orang lainnya mengaminkan doa anda")
 		self.assertEqual(donor.my_doa()["doas"][0]["amin_count"], 10)
-		notification.mark_read()
-		self.assertEqual(notification.list_notifications()["unread"], 0)
+		notification.mark_read(kategori="doa")
+		self.assertNotIn("doa", notification.list_notifications()["per_kategori"])
 		frappe.set_user("Guest")
-		self.assertEqual(notification.list_notifications(), {"unread": 0, "items": []})
+		self.assertEqual(notification.list_notifications(), {"unread": 0, "per_kategori": {}, "items": [], "has_more": False})
 		with self.assertRaises(frappe.DoesNotExistError):
 			doa.amin("id-ngawur", 1)
+
+	# --- notifikasi donor ---
+	def _notif(self, **f):
+		return frappe.get_all("Notifikasi Donor", f, ["name", "kategori", "judul", "isi", "tautan", "aksi_label", "read_at"], order_by="creation")
+
+	def test_notifikasi_transaksi_pending_lalu_paid(self):
+		self.new_donor()
+		dn = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		pid = self.make_donation(amount=12000)
+		n = self._notif(donor=dn, kategori="transaksi")
+		self.assertEqual([x.judul for x in n], ["Menunggu pembayaran"])
+		self.assertEqual(n[0].aksi_label, "Lanjutkan pembayaran")
+		self.assertEqual(n[0].tautan, f"/donasi/{pid}")
+		self.pay(pid)
+		self.pay(pid)  # ganda (webhook ulang): tidak dobel
+		n = self._notif(donor=dn, kategori="transaksi")
+		self.assertEqual([x.judul for x in n], ["Pembayaran berhasil"])  # 'menunggu' diganti
+		self.assertIsNone(n[0].aksi_label)
+		self.assertIn("Rp12.000", n[0].isi)
+
+	def test_notifikasi_transaksi_gagal_dan_kedaluwarsa(self):
+		from donasionline.api import payment as pay
+
+		self.new_donor()
+		dn = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		for st, judul in (("failed", "Pembayaran gagal"), ("expired", "Pembayaran kedaluwarsa")):
+			pid = self.make_donation(amount=5000 + len(st))
+			d = donation.by_public_id(pid)
+			pr = frappe.get_doc({"doctype": "Permintaan Pembayaran", "donation": d.name, "order_id": "UJI-" + pid[:8], "status": "pending", "gateway": "midtrans"})
+			pr.insert(ignore_permissions=True)
+			pay._apply_status(pr, st)
+			self.assertEqual(self._notif(donor=dn, ref_name=d.name)[0].judul, judul)
+			self.assertEqual(len(self._notif(donor=dn, ref_name=d.name)), 1)
+
+	def test_notifikasi_donasi_tamu_tanpa_penerima(self):
+		frappe.set_user("Guest")
+		before = frappe.db.count("Notifikasi Donor")
+		self.make_donation(amount=8000)
+		self.assertEqual(frappe.db.count("Notifikasi Donor"), before)
+
+	def test_notifikasi_buat_idempoten_dan_baca(self):
+		from donasionline import notifikasi
+
+		self.new_donor()
+		dn = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		a = notifikasi.buat(dn, "info", "Halo", "isi", "/akun", "uji:1")
+		self.assertTrue(a)
+		self.assertIsNone(notifikasi.buat(dn, "info", "Halo", "isi", "/akun", "uji:1"))
+		self.assertIsNone(notifikasi.buat(dn, "ngawur", "x", None, None, "uji:2"))
+		self.assertIsNone(notifikasi.buat(None, "info", "x", None, None, "uji:3"))
+		b = notifikasi.buat(dn, "kabar", "Kabar", None, "/berita", "uji:4")
+		r = notification.list_notifications()
+		self.assertEqual((r["unread"], r["per_kategori"]), (2, {"info": 1, "kabar": 1}))
+		self.assertEqual(notification.list_notifications(kategori="kabar")["items"][0]["id"], b)
+		notification.mark_read(id=a)
+		self.assertEqual(notification.list_notifications()["unread"], 1)
+		self.assertEqual(len(notification.list_notifications(limit=1)["items"]), 1)
+		self.assertTrue(notification.list_notifications(limit=1)["has_more"])
+		notification.mark_read(kategori="kabar")
+		self.assertEqual(notification.list_notifications()["unread"], 0)
+
+	def test_notifikasi_milik_donor_lain_tidak_bisa_dibaca_atau_ditandai(self):
+		from donasionline import notifikasi
+
+		self.new_donor()
+		d1 = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		n1 = notifikasi.buat(d1, "info", "Rahasia donor 1", None, None, "uji:p1")
+		self.new_donor()
+		self.assertEqual(notification.list_notifications()["items"], [])
+		notification.mark_read(id=n1)  # bukan miliknya: tidak berefek
+		self.assertIsNone(frappe.db.get_value("Notifikasi Donor", n1, "read_at"))
+
+	def test_notifikasi_sebar_kabar_dan_penyaluran(self):
+		from donasionline import notifikasi
+
+		self.new_donor()
+		d1 = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		pid = self.make_donation(slug="sedekah", amount=7000)
+		self.pay(pid)
+		self.new_donor()
+		d2 = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		frappe.set_user("Administrator")
+		kamp = frappe.db.get_value("Donation", {"gateway_order_id": pid}, "kampanye")
+		self.assertEqual(set(notifikasi.penerima(kamp)) & {d1, d2}, {d1})  # hanya yang pernah donasi ke kampanye itu
+		self.assertTrue({d1, d2} <= set(notifikasi.penerima()))
+		n = notifikasi.sebar_sekarang("kabar", "Kabar uji", "x", "/berita", "uji:kabar")
+		self.assertGreaterEqual(n, 2)
+		self.assertEqual(notifikasi.sebar_sekarang("kabar", "Kabar uji", "x", "/berita", "uji:kabar"), 0)  # ulang: tidak dobel
+		self.assertEqual(len(self._notif(donor=d2, kategori="kabar")), 1)
+
+	def test_notifikasi_doc_events_dan_sampel_dilewati(self):
+		from unittest import mock
+
+		with mock.patch("donasionline.notifikasi.sebar") as m:
+			frappe.get_doc({"doctype": "Artikel", "slug": "uji-notif-1", "title": "Judul uji", "excerpt": "ringkas", "tanggal": nowdate()}).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "Artikel", "slug": "uji-notif-2", "title": "Contoh", "is_sample": 1, "tanggal": nowdate()}).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "Laporan Donasi", "judul": "Laporan uji"}).insert(ignore_permissions=True)
+		judul = [c.args[1] for c in m.call_args_list]
+		self.assertEqual(judul, ["Judul uji", "Laporan donasi baru"])
+		self.assertEqual(m.call_args_list[0].args[3], "/artikel/uji-notif-1")
+
+	def test_notifikasi_retensi(self):
+		from donasionline import notifikasi
+
+		self.new_donor()
+		dn = frappe.db.get_value("Donor", {"user": frappe.session.user})
+		lama = notifikasi.buat(dn, "info", "Lama", None, None, "uji:lama")
+		baru = notifikasi.buat(dn, "info", "Baru", None, None, "uji:baru")
+		belum = notifikasi.buat(dn, "info", "Belum dibaca", None, None, "uji:belum")
+		frappe.db.set_value("Notifikasi Donor", lama, "read_at", add_days(nowdate(), -100))
+		frappe.db.set_value("Notifikasi Donor", baru, "read_at", add_days(nowdate(), -5))
+		notifikasi.bersihkan_lama()
+		self.assertFalse(frappe.db.exists("Notifikasi Donor", lama))
+		self.assertTrue(frappe.db.exists("Notifikasi Donor", baru))
+		self.assertTrue(frappe.db.exists("Notifikasi Donor", belum))
 
 	# --- konten ---
 	def test_kampanye(self):

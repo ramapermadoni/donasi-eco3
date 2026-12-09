@@ -1,0 +1,111 @@
+{
+ "doctype": "DocType",
+ "name": "Notifikasi Donor",
+ "module": "Donasi Online",
+ "custom": 0,
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "field_order": [
+  "donor",
+  "kategori",
+  "judul",
+  "isi",
+  "tautan",
+  "aksi_label",
+  "ref_doctype",
+  "ref_name",
+  "dedup_key",
+  "read_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "donor",
+   "label": "Donor",
+   "fieldtype": "Link",
+   "options": "Donor",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "kategori",
+   "label": "Kategori",
+   "fieldtype": "Select",
+   "options": "transaksi\nkabar\ndoa\ninfo",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "judul",
+   "label": "Judul",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "isi",
+   "label": "Isi",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "tautan",
+   "label": "Tautan tujuan (path UI)",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "aksi_label",
+   "label": "Teks tombol aksi",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "ref_doctype",
+   "label": "Rujukan (DocType)",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "ref_name",
+   "label": "Rujukan (nama)",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "dedup_key",
+   "label": "Kunci anti-dobel",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "read_at",
+   "label": "Dibaca",
+   "fieldtype": "Datetime",
+   "search_index": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "modified": "2026-12-09 12:00:00.000000",
+ "creation": "2026-12-09 12:00:00.000000",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Petugas Donasi",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ]
+}

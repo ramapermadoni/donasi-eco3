@@ -7,12 +7,15 @@ import { auth } from '../auth'
 import { statusOf, canMakeup } from '../rutin'
 import { loadRutin, nowISO } from '../rutinStore'
 import { rpTight } from '../utils/format'
+import { useRouter } from 'vue-router'
+import { notif, muatNotif, tandaiBaca, waktuIso } from '../notifStore'
+import { timeAgo } from '../utils/time'
 
 const SEEN = 'doa_notif_mini_shown_v1'
 const root = ref(null)
 const panel = ref(false)
 const mini = ref(false)
-const data = ref({ unread: 0, items: [] })
+const router = useRouter()
 let timer
 
 // Pengingat Shadaqa Rutin LOKAL (hanya di sini; tidak dikirim/ditandai-baca ke server). Item: hari H (DUE) dan terlewat yang
@@ -41,15 +44,13 @@ const local = computed(() => {
   } catch { return [] }
 })
 const localUnread = computed(() => local.value.filter((i) => !readKeys.value.includes(i.key)).length)
-const unread = computed(() => data.value.unread + localUnread.value)
+const unread = computed(() => notif.unread + localUnread.value)
 const refreshLocal = () => { loadRead(); tick.value++ }
 
-const teks = (it) => {
-  const n = it.aminers?.[0] ?? 'Seseorang'
-  const t = it.total_aminers
-  if (t <= 1) return `${n} mengaminkan doa anda`
-  if (t === 2 && it.aminers[1]) return `${n} dan ${it.aminers[1]} mengaminkan doa anda`
-  return `${n} dan ${t - 1} orang lainnya mengaminkan doa anda`
+function buka(it) {
+  panel.value = false
+  if (!it.read) tandaiBaca({ id: it.id })
+  if (it.tautan) router.push(lp(it.tautan))
 }
 
 function open() {
@@ -61,23 +62,16 @@ function open() {
     readKeys.value = all
     lsSet(RKEY + phone(), JSON.stringify(all))
   }
-  if (data.value.unread > 0) {
-    data.value = { ...data.value, unread: 0 }
-    fetch('/api/notifications', { method: 'POST', credentials: 'same-origin' }).catch(() => {})
-  }
+  muatNotif(5)
 }
 const toggle = () => (panel.value ? (panel.value = false) : open())
 const outside = (e) => { if (root.value && !root.value.contains(e.target)) panel.value = false }
 watch(panel, (v) => (v ? document.addEventListener('mousedown', outside) : document.removeEventListener('mousedown', outside)))
 
-watch(() => auth.user?.phone, refreshLocal)
+watch(() => auth.user?.phone, () => { refreshLocal(); if (auth.user) muatNotif(5) })
 onMounted(async () => {
   refreshLocal()
-  try {
-    const r = await fetch('/api/notifications', { credentials: 'same-origin' })
-    const d = await r.json()
-    data.value = { unread: d.unread || 0, items: d.items || [] }
-  } catch { /* diam */ }
+  await muatNotif(5)
   if (unread.value > 0) {
     try {
       let seen = false
@@ -111,21 +105,28 @@ onBeforeUnmount(() => { clearTimeout(timer); document.removeEventListener('mouse
           </router-link>
         </li>
       </ul>
-      <div v-if="!local.length || data.items.length" class="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
-        <Icon name="sparkles" class="w-4 h-4" style="color: var(--lime-text)" />
-        <p class="text-[13px] font-bold text-gray-800">Doa yang diaminkan</p>
+      <div class="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
+        <Icon name="bell" class="w-4 h-4" style="color: var(--lime-text)" />
+        <p class="flex-1 text-[13px] font-bold text-gray-800">{{ t('notif.title') }}</p>
+        <button v-if="notif.unread > 0" data-t="notif-semua-dibaca" class="text-[11px] font-semibold" style="color: var(--lime-text)" @click="tandaiBaca()">{{ t('notif.markAll') }}</button>
       </div>
-      <div v-if="!data.items.length && !local.length" class="px-4 py-8 text-center">
+      <div v-if="!notif.items.length && !local.length" class="px-4 py-8 text-center">
         <Icon name="bell" class="w-8 h-8 mx-auto mb-2 text-gray-200" />
-        <p class="text-[12px] text-gray-400">Belum ada yang mengaminkan doamu.</p>
+        <p class="text-[12px] text-gray-400">{{ t('notif.empty') }}</p>
       </div>
-      <ul v-else-if="data.items.length" class="divide-y divide-gray-50">
-        <li v-for="it in data.items" :key="it.doa_id" class="px-4 py-3">
-          <p class="text-[12.5px] font-semibold text-gray-800 leading-snug">{{ teks(it) }}</p>
-          <p v-if="it.message" class="text-[11px] text-gray-400 leading-snug mt-1 line-clamp-2 italic">“{{ it.message }}”</p>
+      <ul v-if="notif.items.length" class="divide-y divide-gray-50">
+        <li v-for="it in notif.items" :key="it.id">
+          <button :data-t="'notif-' + it.kategori" class="w-full text-left px-4 py-3 hover:bg-gray-50 flex gap-2.5" @click="buka(it)">
+            <span class="mt-1.5 w-2 h-2 rounded-full shrink-0" :style="{ background: it.read ? 'transparent' : '#ff3b30' }"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[12.5px] leading-snug text-gray-800" :class="it.read ? 'font-medium' : 'font-semibold'">{{ it.judul }}</span>
+              <span v-if="it.isi" class="block text-[11px] text-gray-400 leading-snug mt-0.5 line-clamp-2">{{ it.isi }}</span>
+              <span class="block text-[10px] text-gray-300 mt-1">{{ timeAgo(waktuIso(it.waktu)) }}</span>
+            </span>
+          </button>
         </li>
       </ul>
-      <router-link :to="lp('/akun')" class="block px-4 py-3 border-t border-gray-100 text-center text-[12px] font-bold hover:bg-gray-50" style="color: var(--lime-text)" @click="panel = false">Lihat doa saya</router-link>
+      <router-link :to="lp('/notifikasi')" data-t="notif-lihat-semua" class="block px-4 py-3 border-t border-gray-100 text-center text-[12px] font-bold hover:bg-gray-50" style="color: var(--lime-text)" @click="panel = false">{{ t('notif.viewAll') }}</router-link>
     </div>
   </div>
 </template>

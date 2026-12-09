@@ -45,8 +45,16 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 | PUT/PATCH /api/donor/profile | donor.update_profile | login | Donor (ubah) | field: full_name, email |
 | GET /api/donor/gamification | gamification.get | login | Hadiah Gamifikasi, Pengaturan Gamifikasi, Donor | poin dihitung dari donasi Paid (rumus = ASUMSI) |
 | POST /api/donor/gamification/claim | gamification.claim_reward | login | Klaim Hadiah (tulis), Donor.points_spent | wajib `claim_enabled`; kunci baris Donor agar poin tidak ganda |
-| GET /api/notifications | notification.list_notifications | tamu* | Doa Amin, Donation | *tamu → daftar kosong; isi = amin baru atas doa milik donor |
-| POST /api/notifications | notification.mark_read | login | Doa Amin.read_at | |
+| GET /api/notifications | notification.list_notifications | tamu* | Notifikasi Donor | *tamu → daftar kosong. Query: `kategori` (transaksi/kabar/doa/info), `start`, `limit` (maks 50). Hasil: `unread`, `per_kategori`, `items[]`, `has_more` |
+| POST /api/notifications | notification.mark_read | login | Notifikasi Donor.read_at (+ Doa Amin.read_at) | body `{id}` satu, `{kategori}` satu kategori, kosong = semua; hanya milik donor sendiri |
+
+**Notifikasi donor** (`notifikasi.py`, DocType `Notifikasi Donor`, UI: lonceng `NotifBell.vue` + halaman `/notifikasi`). Dibuat saat kejadian, idempoten lewat `dedup_key` unik; kegagalan membuatnya tidak pernah menggagalkan pembayaran (`notifikasi.aman`). Hanya donor berakun (donasi tamu tak punya penerima).
+| Kategori | Pemicu | dedup_key |
+|---|---|---|
+| transaksi | donasi dibuat (belum bayar, tombol *Lanjutkan pembayaran*), lunas, gagal, kedaluwarsa; status akhir menghapus notifikasi *menunggu* | `trx:<donasi>:<status>` |
+| doa | amin atas doa milik donor; SATU notifikasi per doa, isinya diperbarui dan jadi belum-dibaca lagi | `doa:<donasi>` |
+| kabar | Artikel baru (semua donor), Kampanye baru/aktif (semua donor; hanya yang dibuat <3 hari, bukan contoh/sistem), Penyaluran baru (donor kampanye terkait, atau semua bila tak terkait), Laporan Donasi baru (semua). Disebar lewat job latar `short`, per 500 donor commit | `artikel:`, `kampanye:`, `penyaluran:`, `laporan:` + `:<donor>` |
+
 
 ### 1.3 Kampanye dan konten publik (`campaign.py`, `content.py`, `zakat.py`)
 | Route UI | Method | DocType | Catatan |

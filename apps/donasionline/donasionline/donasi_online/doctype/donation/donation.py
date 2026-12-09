@@ -36,6 +36,9 @@ class Donation(Document):
 			self.reload()
 		if self.status == "Paid":
 			self._after_paid()
+			from donasionline import notifikasi
+
+			notifikasi.aman(notifikasi.transaksi, self, "Paid")
 		try:
 			journals.post_receipt(self.name)
 			journals.post_amil(self.name)

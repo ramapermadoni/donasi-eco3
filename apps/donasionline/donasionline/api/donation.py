@@ -71,6 +71,9 @@ def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_
 		}
 	)
 	doc.insert(ignore_permissions=True)
+	from donasionline import notifikasi
+
+	notifikasi.aman(notifikasi.transaksi, doc)
 	return {"donation_id": doc.gateway_order_id}
 
 
@@ -99,6 +102,9 @@ def status(id):
 		pr = frappe.get_all("Permintaan Pembayaran", {"donation": d.name}, ["*"], order_by="creation desc", limit=1)
 	if d.status == "Pending" and d.expired_at and d.expired_at < now_datetime():
 		frappe.db.set_value("Donation", d.name, "status", "Expired")
+		from donasionline import notifikasi
+
+		notifikasi.aman(notifikasi.transaksi, d, "Expired")
 		frappe.db.commit()  # GET tidak otomatis commit
 		d.status = "Expired"
 	meta = {}

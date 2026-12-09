@@ -48,6 +48,9 @@ def amin(doa, delta=1):
 		return {"ok": True, "capped": True}
 	frappe.get_doc({"doctype": "Doa Amin", "donation": d.name, "actor": actor, "actor_name": mask_name(donor.full_name) if donor else None, "delta": delta}).insert(ignore_permissions=True)
 	frappe.db.sql("update `tabDonation` set amin_count = coalesce(amin_count,0) + %s where name=%s", (delta, d.name))
+	from donasionline import notifikasi
+
+	notifikasi.aman(notifikasi.doa_sinkron, d.name)
 	return {"ok": True}
 
 

@@ -42,6 +42,7 @@ Kolom Status: **TERUJI** (ada tes yang lulus), **KODE** (ada di kode, belum diuj
 | Data | Retensi | Mekanisme |
 |---|---|---|
 | Log Pengingat Rutin | 24 bulan | `recurring.purge_logs` (scheduler harian) — KODE |
+| Notifikasi Donor (sudah dibaca) | 90 hari sejak dibaca; yang belum dibaca tidak dihapus | `notifikasi.bersihkan_lama` (scheduler harian) — KODE, TERUJI |
 | Permintaan OTP | 90 hari | idem — KODE |
 | Log atribusi | 90 hari | belum ada log atribusi terpisah (atribusi disimpan di Donation, mengikuti retensi donasi) |
 | Donation, Journal Entry | permanen (catatan keuangan) | — |

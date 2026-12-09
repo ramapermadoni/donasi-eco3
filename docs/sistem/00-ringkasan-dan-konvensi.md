@@ -18,7 +18,7 @@ Berkas: 00 ringkasan · 01 alur sistem · 02 alur data dan mesin status · 03 DF
 | 4 | Zakat dan wakaf | Kampanye Donasi (`is_system`), Harga Emas | `zakat` | Harga emas + kampanye sistem; wakaf dua mode (Titipan/Dikelola) + gerbang nazhir + Penerusan Wakaf; jurnal wakaf diblokir |
 | 5 | Mitra dan atribusi | Mitra, Donation.ref/utm_* | `donation.create`, `content.mitra_*` | Dibangun + tes; kebijakan atribusi otomatis dari kampanye BELUM diputuskan |
 | 6 | Doa dan Amin | Doa Amin (+ Donation.message) | `doa` | Dibangun + tes; doa mencurigakan disembunyikan otomatis (`doa_filter`) + moderasi petugas di Desk |
-| 7 | Notifikasi | turunan Doa Amin | `notification` | Dibangun + tes (lonceng) |
+| 7 | Notifikasi | DocType Notifikasi Donor (transaksi, kabar, doa, info) | `notification`, `notifikasi.py` | Dibangun + tes (lonceng + halaman /notifikasi); sprint: docs/SPRINT-NOTIFIKASI.md |
 | 8 | Survei | Survei Kepuasan, Jawaban Survei | `survey` | Dibangun + tes; 3 survei contoh, skala = ASUMSI; Turnstile |
 | 9 | Gamifikasi | Level, Hadiah, Klaim Hadiah, Pengaturan | `gamification` | Dibangun + tes; halaman membaca server; rumus poin = ASUMSI; klaim mati bawaan |
 | 10 | Jejak Kebaikan | (tampilan atas Gamifikasi + Donation) | `gamification.get`, `donor.donations` | Dibangun |

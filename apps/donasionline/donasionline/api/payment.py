@@ -112,7 +112,11 @@ def _apply_status(pr, new, gross_amount=None):
 		d.reload()
 		d.mark_paid()
 	elif d.status == "Pending":
-		frappe.db.set_value("Donation", d.name, "status", "Failed" if new == "failed" else "Expired")
+		st = "Failed" if new == "failed" else "Expired"
+		frappe.db.set_value("Donation", d.name, "status", st)
+		from donasionline import notifikasi
+
+		notifikasi.aman(notifikasi.transaksi, d, st)
 	return {"status": new}
 
 
