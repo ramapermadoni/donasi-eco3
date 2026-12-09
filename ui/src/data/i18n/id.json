@@ -300,6 +300,13 @@
  },
  "teman": {
   "title": "Donatur",
+  "pageLabel": "Halaman",
+  "pageOf": "dari {n}",
+  "pageFirst": "Halaman pertama",
+  "pagePrev": "Halaman sebelumnya",
+  "pageNext": "Halaman berikutnya",
+  "pageLast": "Halaman terakhir",
+  "pageInput": "Nomor halaman",
   "donorsLabel": "Kebaikan telah diterima",
   "donorsCount": "{count} Kebaikan Telah Diterima",
   "colDonor": "Donatur",

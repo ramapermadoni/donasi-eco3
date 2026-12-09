@@ -1,46 +1,61 @@
 <script setup>
 import { initial } from '../utils/text'
-import { computed } from 'vue'
+import { computed, reactive, ref, watch, onMounted, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { t, isEn } from '../i18n'
 import AppFooter from '../components/AppFooter.vue'
 import HeroKartu from '../components/HeroKartu.vue'
 import Icon from '../components/Icon.vue'
-import { reactive, onMounted } from 'vue'
+import Paginasi from '../components/Paginasi.vue'
 import contoh from '../data/teman.json'
 import { logo } from '../utils/payment'
 // Mode nyata: donasi Paid dari server (nama disamarkan). Data contoh berisi donatur situs lain, jadi hanya untuk mode demo.
 const REAL = import.meta.env.VITE_REAL_API !== '0'
+const PER = 10
+const route = useRoute()
+const router = useRouter()
 const data = reactive(REAL ? { total: '0', rows: [] } : contoh)
-onMounted(async () => {
+const terbaru = ref(REAL ? [] : contoh.rows) // inisial di kartu atas: selalu donatur terbaru, bukan isi halaman yang dibuka
+const loading = ref(false)
+const daftar = ref(null)
+// Nomor halaman disimpan di alamat (?hal=2): refresh, tombol kembali, dan tautan bagikan tetap benar
+const dariAlamat = () => Math.max(1, parseInt(route.query.hal, 10) || 1)
+const halaman = ref(dariAlamat())
+const totalNum = computed(() => Number(String(data.total).replace(/\D/g, '')) || data.rows.length)
+const pages = computed(() => Math.max(1, Math.ceil(totalNum.value / PER)))
+
+async function muat(gulir = false) {
   if (!REAL) return
+  loading.value = true
   try {
-    const r = await fetch('/api/teman?limit=10')
+    const r = await fetch('/api/teman?limit=' + PER + '&offset=' + (halaman.value - 1) * PER)
     if (!r.ok) return
     const j = await r.json()
     data.total = String(j.total ?? 0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
     data.rows = (j.rows || []).map((x) => ({ ...x, logo: x.method ? logo({ code: x.method }) : null }))
-  } catch { /* biarkan kosong */ }
+    if (halaman.value === 1) terbaru.value = data.rows
+    if (!data.rows.length && totalNum.value > 0 && halaman.value > pages.value) return go(pages.value) // halaman melampaui data
+  } catch { /* biarkan yang lama */ } finally { loading.value = false }
+  if (gulir) { await nextTick(); daftar.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+}
+function go(n) {
+  const tujuan = Math.min(Math.max(Math.round(n), 1), pages.value)
+  if (tujuan === halaman.value) return
+  router.push({ path: route.path, query: { ...route.query, hal: tujuan > 1 ? String(tujuan) : undefined } })
+}
+// Alamat berubah (tombol halaman, kembali/maju, atau kembali ke tab ini): ikuti, tapi hanya saat tab Donatur yang aktif
+watch(() => [route.query.tab, route.query.hal], () => {
+  if (route.query.tab !== 'donatur') return
+  const n = dariAlamat()
+  if (n !== halaman.value) { halaman.value = n; muat(true) }
 })
-// Replace with Frappe: paginated list of public donations (masked name, method, amount, time, campaign)
-
-const PER = 10
-const page = 1
-const totalNum = computed(() => Number(String(data.total).replace(/\D/g, '')) || data.rows.length)
-const pages = computed(() => Math.max(1, Math.ceil(totalNum.value / PER)))
+onMounted(() => muat())
 // /en menampilkan format angka & waktu gaya Inggris (Rp2,000 · 3m ago)
 const money = (v) => (isEn.value ? String(v).replace(/\./g, ',') : v)
 const ago = (w) => (isEn.value ? String(w).replace(/^(\d+) mnt lalu$/, '$1m ago').replace(/^(\d+) jam lalu$/, '$1h ago').replace(/^(\d+) hari lalu$/, '$1d ago') : w)
-const pageList = computed(() => {
-  const e = page, a = pages.value, n = []
-  if (a <= 5) for (let i = 1; i <= a; i++) n.push(i)
-  else if (e <= 3) n.push(1, 2, 3, 4, '...', a)
-  else if (e >= a - 2) n.push(1, '...', a - 3, a - 2, a - 1, a)
-  else n.push(1, '...', e - 1, e, e + 1, '...', a)
-  return n
-})
 const isAnon = (r) => !r.name || ['Donatur', 'Teman Sedekah'].includes(r.name)
 // Tumpukan inisial donatur terbaru di kartu atas
-const wajah = computed(() => data.rows.slice(0, 4))
+const wajah = computed(() => terbaru.value.slice(0, 4))
 const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
 </script>
 
@@ -54,7 +69,7 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
       </HeroKartu>
 
       <div class="px-4">
-          <div class="mt-4 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100">
+          <div ref="daftar" class="mt-4 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100 transition-opacity" :class="{ 'opacity-50': loading }" style="scroll-margin-top: 7.5rem">
             <div v-if="data.rows.length === 0" class="py-12 text-center">
               <Icon name="heart" class="w-10 h-10 text-gray-200 mx-auto mb-3" />
               <p style="font-size:13px;color:#9ca3af">{{ t('teman.empty') }}</p>
@@ -80,18 +95,9 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
             </ul>
           </div>
 
-          <div class="mt-3 text-center">
-            <p style="font-size:11px;color:#9ca3af">{{ t('teman.showing', { start: 1, end: data.rows.length, total: money(data.total) }) }}</p>
-          </div>
+          <p data-t="menampilkan" class="mt-3 text-center text-[11px] text-gray-400">{{ data.rows.length ? t('teman.showing', { start: (halaman - 1) * PER + 1, end: (halaman - 1) * PER + data.rows.length, total: money(data.total) }) : '' }}</p>
 
-          <div v-if="pages > 1" class="mt-3 flex items-center justify-center gap-1.5">
-            <span aria-disabled="true" class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 opacity-30"><Icon name="chevronLeft" class="w-4 h-4" /></span>
-            <template v-for="(p, i) in pageList" :key="i">
-              <span v-if="p === '...'" class="w-8 h-8 flex items-center justify-center text-gray-400" style="font-size:13px">···</span>
-              <a v-else class="w-8 h-8 flex items-center justify-center rounded-lg border transition-all" :style="p === page ? 'font-size:13px;font-weight:700;background:linear-gradient(135deg, var(--lime), var(--lime-dark));color:#fff;border-color:var(--lime);box-shadow:0 2px 8px color-mix(in srgb, var(--lime) 30%, transparent)' : 'font-size:13px;font-weight:500;background:white;color:#374151;border-color:#e5e7eb;box-shadow:none'" href="#" @click.prevent>{{ p }}</a>
-            </template>
-            <a class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 transition-all" href="#" @click.prevent><Icon name="chevronRight" class="w-4 h-4" /></a>
-          </div>
+          <div v-if="pages > 1" class="mt-3"><Paginasi :page="halaman" :pages="pages" :busy="loading" @go="go" /></div>
       </div>
 
       <AppFooter />

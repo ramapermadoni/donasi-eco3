@@ -15,6 +15,8 @@ const setProgram = (x) => { program.value = x }
 </script>
 
 <template>
+  <!-- Ke body: wadah halaman (.frame, z-index 1) menjebak lapisan, sehingga sheet tertutup navbar bawah -->
+  <Teleport to="body">
   <!-- Filter -->
   <div v-if="filterOpen" class="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true">
     <div class="absolute inset-0 bg-black/40" @click="filterOpen = false"></div>
@@ -30,7 +32,7 @@ const setProgram = (x) => { program.value = x }
           <p v-if="!g.o.length" style="font-size: 12px; color: #9ca3af">{{ g.e }}</p>
           <div v-else class="flex flex-wrap gap-2">
             <button v-for="opt in [null, ...g.o]" :key="opt ?? 'all'" class="px-3 py-1.5 rounded-full border transition-all"
-              :style="{ fontSize: '12px', fontWeight: g.v === opt ? 700 : 500, background: g.v === opt ? '#1a1a1a' : 'white', color: g.v === opt ? 'white' : '#374151', borderColor: g.v === opt ? '#1a1a1a' : '#e5e7eb' }"
+              :style="{ fontSize: '12px', fontWeight: g.v === opt ? 700 : 500, background: g.v === opt ? 'var(--lime)' : 'white', color: g.v === opt ? 'white' : '#374151', borderColor: g.v === opt ? 'var(--lime)' : '#e5e7eb' }"
               @click="g.set(opt === null || g.v === opt ? null : opt)">{{ opt ?? t('penyaluran.all') }}</button>
           </div>
         </div>
@@ -59,4 +61,5 @@ const setProgram = (x) => { program.value = x }
       </div></div>
     </div>
   </div>
+  </Teleport>
 </template>
