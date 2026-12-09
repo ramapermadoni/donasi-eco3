@@ -54,6 +54,14 @@ class TestPivot(IntegrationTestCase):
 		self.assertGreaterEqual(r["perusahaan_bersih"], 2000)
 		frappe.db.set_single_value(PS, {"margin_minimum": 0, "biaya_kelipatan": 1000})
 
+	def test_perusahaan_tidak_pernah_minus(self):
+		"""Syarat utama (nirlaba): bersih perusahaan >= 0 untuk semua metode, nominal, dan penanggung biaya."""
+		for kode in ("qris", "bni_va", "bca_va", "bsi_va"):
+			for nominal in list(range(1000, 120001, 211)) + [500000, 5000000]:
+				for donor in (False, True):
+					r = gateway.pivot_biaya(nominal, kode, donor)
+					self.assertGreaterEqual(r["perusahaan_bersih"], 0, (kode, nominal, donor, r))
+
 	def test_va_khusus_lebih_mahal(self):
 		self.assertEqual(gateway.pivot_biaya(50000, "bni_va", False)["fee_pivot"], 3000)
 		self.assertEqual(gateway.pivot_biaya(50000, "bca_va", False)["fee_pivot"], 3250)
