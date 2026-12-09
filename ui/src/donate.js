@@ -29,13 +29,14 @@ async function post(path, body, slug) {
 // lalu arahkan ke /donasi/<id>.
 // eventSlug: di situs asli prop SSR `eventSlug` (server; null di 43 dari 43 halaman campaign yang diperiksa) pada CampaignDetail;
 // bila terisi body ditambah {event_slug}. Beranda (ShadaqaPage) tidak mengirimnya. Di tiruan: field opsional `details[slug].eventSlug` di data/sedekah.js (Frappe: campaign.event).
-export async function donate(payload, slug, eventSlug = null) {
+// tetap: {id, title} untuk kampanye sistem (zakat/wakaf) yang tidak ada di daftar campaign biasa.
+export async function donate(payload, slug, eventSlug = null, tetap = null) {
   if (!payload.method_code) { alert('Pilih metode pembayaran dulu.'); return }
   if (!REAL) { alert('Mode demo: donasi tidak dikirim.'); return }
   submitting.value = true
   try {
-    const campaign_id = await campaignId(slug)
-    const title = (await fetch(`${API}/campaigns/feed?limit=200`).then((r) => r.json()).catch(() => ({ campaigns: [] }))).campaigns.find((c) => c.id === campaign_id)?.title || 'Jemput Keberkahan Dengan Sedekah'
+    const campaign_id = tetap?.id || (await campaignId(slug))
+    const title = tetap?.title || (await fetch(`${API}/campaigns/feed?limit=200`).then((r) => r.json()).catch(() => ({ campaigns: [] }))).campaigns.find((c) => c.id === campaign_id)?.title || 'Jemput Keberkahan Dengan Sedekah'
     const { donation_id } = await post('/donations', {
       campaign_id, currency: 'IDR', amount: payload.amount,
       donor_name: payload.donor_name || 'Hamba Allah', donor_phone: payload.whatsapp,

@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Icon from './Icon.vue'
 import DonateForm from './DonateForm.vue'
 import { donate, submitting } from '../donate'
-import { isEn, stripLocale } from '../i18n'
+import { isEn, stripLocale, lp } from '../i18n'
 import { shortRb } from '../utils/format'
 
 const open = defineModel({ type: Boolean, default: false })
@@ -14,7 +14,18 @@ const route = useRoute()
 const router = useRouter()
 
 const UMUM = 'sedekah' // kampanye umum (sama dengan formulir beranda)
+const ZAKAT = 'zakat', WAKAF = 'wakaf' // kartu tetap; kampanyenya kampanye sistem dengan id tetap
+const JENIS_ZAKAT = [
+  { id: 'zakatcamp-penghasilan-01', title: 'Zakat Penghasilan', id_label: 'Penghasilan', en_label: 'Income' },
+  { id: 'zakatcamp-maal-000000001', title: 'Zakat Maal', id_label: 'Maal', en_label: 'Wealth' },
+  { id: 'zakatcamp-emas-000000001', title: 'Zakat Emas & Perak', id_label: 'Emas & Perak', en_label: 'Gold & Silver' },
+  { id: 'zakatcamp-investasi-0001', title: 'Zakat Investasi', id_label: 'Investasi', en_label: 'Investment' },
+  { id: 'zakatcamp-perniagaan-001', title: 'Zakat Perniagaan', id_label: 'Perniagaan', en_label: 'Trade' },
+]
+const WAKAF_TETAP = { id: 'wakafcamp-umum-000000001', title: 'Wakaf Umum' }
+const BATAS_PROGRAM = 12
 const pilih = ref(UMUM)
+const jenisZakat = ref(JENIS_ZAKAT[0].id)
 const daftar = ref([])
 const termuat = ref(false)
 
@@ -27,16 +38,17 @@ const slugHalaman = computed(() => {
 async function muat() {
   if (termuat.value) return
   try {
-    const r = await fetch('/api/campaigns/feed?limit=20')
+    const r = await fetch('/api/campaigns/feed?limit=' + BATAS_PROGRAM)
     daftar.value = r.ok ? (await r.json()).campaigns || [] : []
   } catch { daftar.value = [] }
   termuat.value = true
 }
 
+function keProgram() { open.value = false; router.push(lp('/campaigns')) }
 const pct = (c) => (c.target_amount ? Math.min(100, Math.round(((c.raised_amount || 0) / c.target_amount) * 100)) : 0)
 const L = computed(() => (isEn.value
-  ? { title: 'Quick donation', sub: 'Pick a program, set the amount, then pay.', umum: 'General Sedekah', umumSub: 'Distributed where it is needed most', program: 'Program', close: 'Close', raised: 'raised' }
-  : { title: 'Donasi Cepat', sub: 'Pilih program, atur nominal, lalu bayar.', umum: 'Sedekah Umum', umumSub: 'Disalurkan ke yang paling membutuhkan', program: 'Program', close: 'Tutup', raised: 'terkumpul' }))
+  ? { title: 'Quick donation', sub: 'Pick a program, set the amount, then pay.', umum: 'General Sedekah', umumSub: 'Distributed where it is needed most', zakat: 'Zakat', zakatSub: 'Fulfil your obligation', wakaf: 'Waqf', wakafSub: 'Gifts that keep giving', jenis: 'Type of zakat', hitung: 'Not sure of the amount? Calculate zakat', semua: 'See all programs', program: 'Program', close: 'Close', raised: 'raised' }
+  : { title: 'Donasi Cepat', sub: 'Pilih program, atur nominal, lalu bayar.', umum: 'Sedekah Umum', umumSub: 'Disalurkan ke yang paling membutuhkan', zakat: 'Zakat', zakatSub: 'Tunaikan kewajiban', wakaf: 'Wakaf', wakafSub: 'Amal yang terus mengalir', jenis: 'Jenis zakat', hitung: 'Belum tahu nominalnya? Hitung zakat', semua: 'Lihat semua program', program: 'Program', close: 'Tutup', raised: 'terkumpul' }))
 
 watch(open, (v) => {
   document.documentElement.style.overflow = v ? 'hidden' : ''
@@ -54,7 +66,8 @@ watch(() => route.fullPath, () => { open.value = false })
 
 async function kirim(payload) {
   const awal = route.fullPath
-  await donate(payload, pilih.value)
+  const tetap = pilih.value === ZAKAT ? JENIS_ZAKAT.find((j) => j.id === jenisZakat.value) : pilih.value === WAKAF ? WAKAF_TETAP : null
+  await donate(payload, pilih.value, null, tetap)
   // donate() pindah ke halaman pembayaran bila berhasil; bila gagal panel tetap terbuka agar isian tidak hilang
   if (router.currentRoute.value.fullPath !== awal) open.value = false
 }
@@ -92,6 +105,18 @@ async function kirim(payload) {
                 <span class="cepat-sub">{{ L.umumSub }}</span>
                 <span v-if="pilih === UMUM" class="cepat-cek"><Icon name="check" class="w-3 h-3 text-white" /></span>
               </button>
+              <button type="button" class="cepat-kartu" :class="{ aktif: pilih === ZAKAT }" :aria-pressed="pilih === ZAKAT" @click="pilih = ZAKAT">
+                <span class="block w-full h-[68px] rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #0f766e, #14b8a6)"><Icon name="sparkles" class="w-7 h-7 text-white" /></span>
+                <span class="cepat-judul">{{ L.zakat }}</span>
+                <span class="cepat-sub">{{ L.zakatSub }}</span>
+                <span v-if="pilih === ZAKAT" class="cepat-cek"><Icon name="check" class="w-3 h-3 text-white" /></span>
+              </button>
+              <button type="button" class="cepat-kartu" :class="{ aktif: pilih === WAKAF }" :aria-pressed="pilih === WAKAF" @click="pilih = WAKAF">
+                <span class="block w-full h-[68px] rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #b45309, #f59e0b)"><Icon name="gift" class="w-7 h-7 text-white" /></span>
+                <span class="cepat-judul">{{ L.wakaf }}</span>
+                <span class="cepat-sub">{{ L.wakafSub }}</span>
+                <span v-if="pilih === WAKAF" class="cepat-cek"><Icon name="check" class="w-3 h-3 text-white" /></span>
+              </button>
               <template v-if="!termuat">
                 <div v-for="i in 2" :key="i" class="cepat-kartu cepat-kerangka" aria-hidden="true"></div>
               </template>
@@ -104,6 +129,19 @@ async function kirim(payload) {
                 <span class="cepat-sub">Rp{{ shortRb(c.raised_amount || 0) }} {{ L.raised }}</span>
                 <span v-if="pilih === c.slug" class="cepat-cek"><Icon name="check" class="w-3 h-3 text-white" /></span>
               </button>
+              <button v-if="termuat && daftar.length >= BATAS_PROGRAM" type="button" class="cepat-kartu cepat-semua" @click="keProgram">
+                <Icon name="layoutGrid" class="w-6 h-6" />
+                <span class="text-[12px] font-bold text-center leading-tight">{{ L.semua }}</span>
+                <Icon name="arrowRight" class="w-4 h-4" />
+              </button>
+            </div>
+
+            <div v-if="pilih === ZAKAT" class="cepat-jenis mb-3">
+              <p class="text-[12px] font-semibold text-gray-700 mb-2">{{ L.jenis }}</p>
+              <div class="flex flex-wrap gap-2">
+                <button v-for="j in JENIS_ZAKAT" :key="j.id" type="button" class="cepat-chip" :class="{ aktif: jenisZakat === j.id }" :aria-pressed="jenisZakat === j.id" @click="jenisZakat = j.id">{{ isEn ? j.en_label : j.id_label }}</button>
+              </div>
+              <router-link :to="lp('/kalkulatorzakat')" class="inline-flex items-center gap-1 mt-2.5 text-[12px] font-semibold text-[color:var(--lime-text)]" @click="open = false">{{ L.hitung }} <Icon name="arrowRight" class="w-3.5 h-3.5" /></router-link>
             </div>
 
             <DonateForm sheet :submitting="submitting" @submit="kirim" />
@@ -122,6 +160,10 @@ async function kirim(payload) {
 .cepat-leave-active .cepat-panel { transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1); }
 .cepat-enter-from .cepat-fond, .cepat-leave-to .cepat-fond { opacity: 0; }
 .cepat-enter-from .cepat-panel, .cepat-leave-to .cepat-panel { transform: translateY(100%); }
+.cepat-semua { align-items: center; justify-content: center; gap: 8px; color: var(--lime-text); background: #f0f6fc; border-style: dashed; border-color: var(--lime-dark); min-height: 150px; }
+.cepat-chip { padding: 7px 13px; border-radius: 99px; font-size: 12px; font-weight: 600; color: #374151; border: 1.5px solid #e5e7eb; background: #fafafa; transition: all 0.2s; }
+.cepat-chip:active { transform: scale(0.96); }
+.cepat-chip.aktif { border-color: var(--lime-dark); background: #f0f6fc; color: var(--lime-text); font-weight: 700; }
 /* tombol bayar menempel di bawah panel supaya selalu terlihat */
 .cepat .donate-cta { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 8px #fff, 0 28px 0 8px #fff, 0 -10px 18px 4px #fff !important; }
 .cepat-baris { scrollbar-width: none; }

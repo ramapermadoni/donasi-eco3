@@ -102,7 +102,6 @@ function send() {
       <label class="flex items-center gap-2 mb-3 cursor-pointer select-none w-fit"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span class="text-[11px] text-gray-500 font-medium">{{ isEn ? 'Donate anonymously' : 'Sembunyikan nama saya' }}</span></label>
       <div class="flex rounded-xl border border-gray-200 overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors mb-3">
         <span class="pl-3 pr-1 bg-gray-100 border-r border-gray-200 flex items-center gap-1 text-[13px] text-gray-600 flex-shrink-0">
-          <Icon name="smartphone" class="w-3.5 h-3.5" />
           <select :aria-label="L.cc" class="bg-transparent outline-none cursor-pointer py-2.5" style="font-size: 13px; color: #374151" v-model="cc"><option v-for="c in codes" :key="c[1]" :value="c[1]">{{ c[0] }} {{ c[1] }}</option></select>
         </span>
         <input type="tel" inputmode="numeric" class="flex-1 px-3 py-2.5 outline-none bg-gray-50 text-[14px] min-w-0" placeholder="812-xxxx-xxxx *" v-model="phone" />
@@ -157,7 +156,6 @@ function send() {
               <label style="font-size: 11px; color: #9ca3af; font-weight: 500" class="flex items-center gap-1">{{ L.wa }} <span style="color: var(--lime)">*</span></label>
               <div class="flex mt-1 rounded-xl border border-gray-200 overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors">
                 <span class="pl-3 pr-1.5 bg-gray-100 flex items-center gap-1 border-r border-gray-200 flex-shrink-0" style="color: #374151">
-                  <Icon name="smartphone" class="w-3.5 h-3.5" />
                   <select :aria-label="L.cc" class="bg-transparent outline-none cursor-pointer py-2.5" style="font-size: 13px; color: #374151" v-model="cc">
                     <option v-for="c in codes" :key="c[1]" :value="c[1]">{{ c[0] }} {{ c[1] }}</option>
                   </select>
