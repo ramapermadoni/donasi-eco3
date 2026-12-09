@@ -206,14 +206,16 @@ def video(nama, w, h, jenis, baris, vertikal=False, durasi=6, fps=24):
 def main():
 	for sub in ("gambar", "avatar", "video"):
 		os.makedirs(os.path.join(KELUAR, sub), exist_ok=True)
+	for i, (jenis, benih) in enumerate((("umum", 0), ("zakat", 1), ("alquran", 2)), 1):
+		gambar(f"banner-{i}", jenis, w=1920, h=1080, benih=benih)  # banner beranda baku 16:9 (sama dengan banner situs asal)
+	if "--hanya-banner" in sys.argv:
+		return
 	prog = [("air", "air", 0), ("beasiswa", "pendidikan", 1), ("kesehatan", "kesehatan", 2), ("sembako", "pangan", 3), ("musala", "masjid", 4),
 		("banjir", "bencana", 5), ("modal", "ekonomi", 6), ("mushaf", "alquran", 7), ("sumur", "air", 8), ("subuh", "umum", 9)]
 	for nama, jenis, benih in prog:
 		gambar("program-" + nama, jenis, benih=benih)
 	for nama, jenis, benih in (("zakat", "zakat", 1), ("fidyah", "pangan", 2), ("adab", "umum", 3), ("laporan", "pendidikan", 4), ("kabar", "air", 5)):
 		gambar("artikel-" + nama, jenis, benih=benih)
-	for i, (jenis, benih) in enumerate((("umum", 0), ("zakat", 1), ("alquran", 2)), 1):
-		gambar(f"banner-{i}", jenis, w=1600, h=640, benih=benih)
 	for nama, huruf, warna in (("mitra-1", "Y", "#005399"), ("mitra-2", "L", "#047857"), ("mitra-3", "K", "#9a3412"), ("mitra-4", "M", "#4338ca"),
 		("org-1", "A", "#be123c"), ("org-2", "R", "#0e7490"), ("org-3", "S", "#b45309"), ("org-4", "D", "#0f766e")):
 		avatar(nama, huruf, warna)

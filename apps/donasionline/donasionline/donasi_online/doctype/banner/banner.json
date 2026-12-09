@@ -18,7 +18,7 @@
    "label": "Gambar",
    "fieldtype": "Attach Image",
    "reqd": 1,
-   "description": "<b>Rasio ideal 2:1 (lebar:tinggi), disarankan 1200 × 600 px.</b> Tampil selebar maks. 480 px dan tinggi mengikuti gambar, jadi pakai rasio yang sama untuk semua banner agar tidak melompat saat berganti. Tulisan penting taruh di bagian tengah. PNG/JPG otomatis jadi WebP saat disimpan. Unggah berkas (publik di /files/...) atau tempel alamat gambar."
+   "description": "Ukuran baku 16:9, disarankan 1920×1080 px (WebP/JPG, di bawah 300 KB). Taruh teks/logo penting di tengah (±60% lebar) agar aman di layar kecil."
   },
   {
    "fieldname": "href",
@@ -52,7 +52,7 @@
  "sort_order": "DESC",
  "states": [],
  "links": [],
- "modified": "2026-12-03 22:02:19.127270",
+ "modified": "2026-12-09 22:00:00.000000",
  "creation": "2026-11-22 12:00:00.000000",
  "permissions": [
   {
