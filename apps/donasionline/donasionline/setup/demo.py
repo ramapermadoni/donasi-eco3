@@ -1,6 +1,7 @@
 """Paket data contoh (opsional) untuk demo/presentasi. Tidak ikut `install-app`; pasang manual:
 
   bench --site <site> execute donasionline.setup.demo.pasang
+  bench --site <site> execute donasionline.setup.demo.bersihkan_jurnal   (bila posting jurnal menyala saat `pasang`; jalankan SEBELUM `lepas`)
   bench --site <site> execute donasionline.setup.demo.lepas
 
 Semua serba fiktif: lembaga, orang, nomor (0812-0000-xxxx), dan gambar/video buatan sendiri (/contoh/..., dibuat tools/buat_aset_contoh.py).
@@ -230,3 +231,50 @@ def lepas(commit=1):
 	if commit:
 		frappe.db.commit()
 	return ringkas()
+
+
+def bersihkan_jurnal(simulasi=1, commit=1):
+	"""Batalkan lalu hapus HANYA Journal Entry yang lahir dari donasi contoh (utm_source="demo-seed"). Jalankan SEBELUM `lepas`.
+
+	Urutan: E5 (settlement) -> E4 (fee) -> E3 (hak amil) -> E2 (penerimaan). Tautan je_* di donasi dikosongkan dulu (Link menahan Cancel).
+	Settlement yang memuat donasi asli (bukan contoh) DILEWATI, tidak disentuh. Bawaan simulasi=1: hanya melaporkan.
+	  bench --site <site> execute donasionline.setup.demo.bersihkan_jurnal                              (simulasi)
+	  bench --site <site> execute donasionline.setup.demo.bersihkan_jurnal --kwargs '{"simulasi": 0}'  (sungguhan)
+	"""
+	simulasi = int(simulasi)
+	dons = frappe.get_all("Donation", {"utm_source": MARK}, ["name", "settlement_id"])
+	nama = {d.name for d in dons}
+	lewati, lewat_sid, urut = [], set(), {"SETTLE": [], "FEE": [], "AMIL": [], "RECEIPT": []}
+	for sid in sorted({d.settlement_id for d in dons if d.settlement_id}):
+		anggota = set(frappe.get_all("Donation", {"settlement_id": sid}, pluck="name"))
+		if anggota - nama:
+			lewati.append(f"{sid}: settlement memuat donasi asli; jurnalnya dan jurnal donasi di dalamnya tidak disentuh")
+			lewat_sid.add(sid)
+			continue
+		je = frappe.db.get_value("Journal Entry", {"donation_ref": f"{sid}:SETTLE"})
+		if je:
+			urut["SETTLE"].append(je)
+	dons = [d for d in dons if d.settlement_id not in lewat_sid]
+	for d in dons:
+		for jenis in ("FEE", "AMIL", "RECEIPT"):
+			je = frappe.db.get_value("Journal Entry", {"donation_ref": f"{d.name}:{jenis}"})
+			if je:
+				urut[jenis].append(je)
+	jurnal = [je for jenis in ("SETTLE", "FEE", "AMIL", "RECEIPT") for je in urut[jenis]]
+	hasil = {"simulasi": bool(simulasi), "jurnal": jurnal, "dilewati": lewati, "dihapus": 0}
+	if simulasi or not jurnal:
+		return hasil
+	for n in (d.name for d in dons):
+		frappe.db.set_value("Donation", n, {"je_receipt": None, "je_amil": None, "je_fee": None, "fee_status": "", "settled": 0, "settlement_id": None}, update_modified=False)
+	for je in jurnal:
+		doc = frappe.get_doc("Journal Entry", je)
+		if doc.docstatus == 1:
+			doc.flags.ignore_permissions = True
+			doc.cancel()
+		frappe.delete_doc("Journal Entry", je, force=1, ignore_permissions=True)
+		for dt in ("GL Entry", "Payment Ledger Entry"):
+			frappe.db.delete(dt, {"voucher_no": je})
+		hasil["dihapus"] += 1
+	if commit:
+		frappe.db.commit()
+	return hasil

@@ -241,6 +241,7 @@ const MODUL = [
 						"Lepas: <code>bench --site SITUS execute donasionline.setup.demo.lepas</code> (hanya menghapus paket itu)",
 						"Bersihkan konten bertanda contoh: <code>donasionline.setup.konten_contoh.bersihkan</code> (bawaan hanya simulasi/dry-run)",
 					]],
+					["info", "Bila posting jurnal menyala saat memasang data contoh, <b>Journal Entry sungguhan ikut terbentuk</b>. <code>lepas</code> tidak menghapusnya. Untuk membersihkan jurnal contoh <b>sebelum</b> <code>lepas</code>: <code>donasionline.setup.demo.bersihkan_jurnal</code> (bawaan simulasi; tambah <code>--kwargs \"{'simulasi': 0}\"</code> untuk sungguhan). Hanya jurnal dari donasi contoh yang disentuh."],
 					["warn", "Jangan memasang data contoh di server produksi."],
 				],
 			},

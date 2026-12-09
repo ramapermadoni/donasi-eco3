@@ -26,3 +26,25 @@ Hanya baris `is_sample=1`. Kampanye contoh yang sudah punya donasi dinonaktifkan
 ## Catatan
 
 Snapshot lama situs sedekah.id (kampanye, mitra, penyaluran, artikel, video, data statis UI) sudah dihapus dari repo. UI membaca semua konten dari server (`/api/content/bundle`).
+
+## Paket contoh dan jurnal akuntansi
+
+`demo.pasang` membuat donasi contoh lalu memanggil `mark_paid()`. Jadi bila **Aktifkan posting jurnal otomatis** menyala di Pengaturan Donasi, **Journal Entry sungguhan ikut terbentuk** (E2 penerimaan, E3 hak amil, E4 fee, E5 settlement bila dicatat). Bila posting mati, tidak ada jurnal.
+
+- `demo.lepas` **tidak menyentuh** Journal Entry dan **tidak mengubah** saklar posting. Donasi contoh terhapus, jurnalnya tertinggal tanpa donasi asal.
+- Seed (`install.after_install` / `seed.run`) selalu menyetel `posting_enabled = 0`. Setelah menjalankan ulang seed, nyalakan lagi bila perlu.
+
+### Review jurnal oleh akuntan, lalu bersihkan
+
+1. Nyalakan posting, lalu `demo.pasang`. Akuntan meninjau jurnal di Desk.
+2. Selesai review, **sebelum** `lepas`:
+
+        bench --site <situs> execute donasionline.setup.demo.bersihkan_jurnal                              # simulasi: hanya daftar
+        bench --site <situs> execute donasionline.setup.demo.bersihkan_jurnal --kwargs "{'simulasi': 0}"  # sungguhan
+
+3. Lalu `demo.lepas` (copot data contoh), dan matikan posting lagi bila belum waktunya.
+
+`bersihkan_jurnal` hanya menyentuh jurnal dari donasi bertanda `utm_source=demo-seed`. Urutannya E5, E4, E3, E2: tautan `je_*` di donasi dikosongkan, jurnal di-Cancel lalu dihapus (beserta GL Entry sisa). Settlement yang memuat donasi asli **dilewati** (dilaporkan di hasil, tidak disentuh). Bawaannya simulasi.
+
+Catatan: penomoran Journal Entry yang sudah terpakai tidak kembali (ada celah nomor), dan log perubahan/dokumen terhapus tetap ada sebagai jejak audit. Cancel ditolak bila periode akuntansinya sudah ditutup. Bila pembukuan akan dipakai resmi, lebih bersih mereview di situs percobaan terpisah.
+
