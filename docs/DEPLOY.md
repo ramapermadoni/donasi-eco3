@@ -92,3 +92,6 @@ Pilih di **Pengaturan Donasi > Pembayaran > Penyedia pembayaran**; bagian isian 
   - **Bank Virtual Account yang dibuka** menentukan bank mana yang tampil ke donatur. Bank yang belum aktif di akun Pivot (galat 400 "downstream provider") cukup dihapus dari daftar itu.
   - Sudah dicoba ke API Production: token, pembuatan QRIS dan VA BSI, serta pembacaan status. Bank BNI ditolak Pivot (kemungkinan belum aktif di akun). Pembayaran sampai lunas dan kecocokan split/fee belum terbukti. Acuan: implementasi di proyek erp-dtinsani.
   - Pembukuan: lihat `docs/sistem/07` (bagian Pivot dengan split), menu **Catat Settlement** di daftar Donation, dan laporan **Rekap Split Pivot**. **Jurnal akuntansi untuk biaya layanan/split belum dibuat** (perlu persetujuan akuntan; aturan jurnal masih PROVISIONAL).
+
+## Panduan pengelolaan di Desk
+Halaman **Panduan** (Desk: `/desk/panduan-donasi`, juga item pertama di sidebar Donasi Online) berisi panduan per modul dengan pencarian topik, checklist go-live, dan tabel masalah umum. Isinya statis di `donasi_online/page/panduan_donasi/panduan_donasi.js`; ubah isi di sana bila fitur berubah.
