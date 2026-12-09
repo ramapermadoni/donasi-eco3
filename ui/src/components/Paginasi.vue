@@ -42,7 +42,7 @@ function pergi() {
       <button type="button" class="pg-panah" :disabled="page >= pages || busy" :aria-label="t('teman.pageNext')" @click="emit('go', page + 1)"><Icon name="chevronRight" class="w-[18px] h-[18px]" /></button>
     </div>
 
-    <template v-if="pages > 5">
+    <template v-if="pages > 1">
       <Transition name="lompat" mode="out-in">
         <button v-if="!buka" key="tombol" type="button" class="pg-lompat" @click="bukaLompat">{{ t('teman.pageJump') }}</button>
         <form v-else key="form" class="flex items-center gap-2" @submit.prevent="pergi" @keydown.esc="buka = false">
