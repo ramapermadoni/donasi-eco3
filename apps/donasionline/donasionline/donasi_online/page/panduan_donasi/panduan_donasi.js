@@ -5,7 +5,7 @@
 // rute: "List|Doctype" | "Form|Doctype" | "Report|Nama" | "Page|nama-halaman"
 const MODUL = [
 	{
-		id: "mulai", ikon: "🚀", judul: "Mulai Cepat", warna: "#005399",
+		id: "mulai", ikon: "rocket", judul: "Mulai Cepat", warna: "#005399",
 		ringkas: "Peta sistem, checklist hari pertama, dan istilah penting.",
 		topik: [
 			{
@@ -72,7 +72,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "alur", ikon: "🧭", judul: "Cara Kerja Donasi", warna: "#0f766e",
+		id: "alur", ikon: "compass", judul: "Cara Kerja Donasi", warna: "#0f766e",
 		ringkas: "Perjalanan satu donasi dari donatur sampai jurnal, dan arti setiap status.",
 		topik: [
 			{
@@ -121,7 +121,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "donasi", ikon: "💝", judul: "Donasi & Donatur", warna: "#b45309",
+		id: "donasi", ikon: "heart", judul: "Donasi & Donatur", warna: "#b45309",
 		ringkas: "Memantau donasi, memeriksa pembayaran, dan mengelola data donatur.",
 		topik: [
 			{
@@ -177,7 +177,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "kampanye", ikon: "📣", judul: "Kampanye", warna: "#7c3aed",
+		id: "kampanye", ikon: "megaphone", judul: "Kampanye", warna: "#7c3aed",
 		ringkas: "Membuat dan merawat kampanye penggalangan.",
 		topik: [
 			{
@@ -247,7 +247,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "konten", ikon: "📰", judul: "Konten Situs", warna: "#0f766e",
+		id: "konten", ikon: "newspaper", judul: "Konten Situs", warna: "#0f766e",
 		ringkas: "Banner, artikel, video, penyaluran, laporan, mitra, halaman legal.",
 		topik: [
 			{
@@ -309,7 +309,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "interaksi", ikon: "💬", judul: "Interaksi Donatur", warna: "#7c3aed",
+		id: "interaksi", ikon: "message", judul: "Interaksi Donatur", warna: "#7c3aed",
 		ringkas: "Doa, komentar, notifikasi, pengumuman, survei kepuasan.",
 		topik: [
 			{
@@ -342,7 +342,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "pembayaran", ikon: "💳", judul: "Pembayaran", warna: "#b45309",
+		id: "pembayaran", ikon: "card", judul: "Pembayaran", warna: "#b45309",
 		ringkas: "Midtrans, Xendit, Pivot, siapa menanggung biaya, metode pembayaran.",
 		topik: [
 			{
@@ -442,7 +442,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "keuangan", ikon: "📒", judul: "Keuangan &amp; Jurnal", warna: "#be123c",
+		id: "keuangan", ikon: "ledger", judul: "Keuangan &amp; Jurnal", warna: "#be123c",
 		ringkas: "Dana, jurnal otomatis, hak amil, fee, settlement, laporan.",
 		topik: [
 			{
@@ -508,7 +508,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "wakaf", ikon: "🕌", judul: "Zakat, Wakaf &amp; Qurban", warna: "#047857",
+		id: "wakaf", ikon: "landmark", judul: "Zakat, Wakaf &amp; Qurban", warna: "#047857",
 		ringkas: "Penerusan wakaf, harga emas, zakat, qurban.",
 		topik: [
 			{
@@ -543,7 +543,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "rutin", ikon: "🎮", judul: "Sedekah Rutin &amp; Gamifikasi", warna: "#c2410c",
+		id: "rutin", ikon: "repeat", judul: "Sedekah Rutin &amp; Gamifikasi", warna: "#c2410c",
 		ringkas: "Jadwal rutin, pengingat, misi, level, hadiah.",
 		topik: [
 			{
@@ -572,7 +572,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "pengaturan", ikon: "⚙️", judul: "Pengaturan", warna: "#475569",
+		id: "pengaturan", ikon: "sliders", judul: "Pengaturan", warna: "#475569",
 		ringkas: "Pengaturan Donasi, Fitur, Beranda, Gamifikasi, OTP, wilayah.",
 		topik: [
 			{
@@ -625,7 +625,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "akun", ikon: "🔐", judul: "Keamanan &amp; Akun", warna: "#1d4ed8",
+		id: "akun", ikon: "shield", judul: "Keamanan &amp; Akun", warna: "#1d4ed8",
 		ringkas: "Peran, akses, data donatur, hapus akun.",
 		topik: [
 			{
@@ -650,7 +650,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "produksi", ikon: "🏁", judul: "Produksi &amp; Pemeliharaan", warna: "#9333ea",
+		id: "produksi", ikon: "flag", judul: "Produksi &amp; Pemeliharaan", warna: "#9333ea",
 		ringkas: "Instal, setelah instal, pembaruan, backup.",
 		topik: [
 			{
@@ -709,7 +709,7 @@ const MODUL = [
 		],
 	},
 	{
-		id: "masalah", ikon: "🛠️", judul: "Masalah Umum", warna: "#dc2626",
+		id: "masalah", ikon: "wrench", judul: "Masalah Umum", warna: "#dc2626",
 		ringkas: "Gejala → penyebab → tindakan.",
 		topik: [
 			{
@@ -753,6 +753,34 @@ const SINONIM = [
 ];
 const CHIPS = ["Buat kampanye", "Pivot", "Jurnal", "Fee", "Instal produksi", "OTP WhatsApp", "Wakaf", "Banner", "BNI galat", "Backup"];
 
+
+const IKON = {
+	rocket: "M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5",
+	compass: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88z",
+	heart: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+	megaphone: "m3 11 18-5v12L3 14zM11.6 16.8a3 3 0 1 1-5.8-1.6",
+	newspaper: "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M18 14h-8M15 18h-5M10 6h8v4h-8z",
+	message: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z",
+	card: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20",
+	ledger: "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z",
+	landmark: "M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 7h18z",
+	repeat: "m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",
+	sliders: "M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4",
+	shield: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4",
+	flag: "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7",
+	wrench: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
+	tip: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4",
+	warn: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01",
+	info: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 16v-4M12 8h.01",
+	search: "M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM21 21l-4.3-4.3",
+	book: "M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20",
+	link: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+	out: "M7 7h10v10M7 17 17 7",
+	x: "M18 6 6 18M6 6l12 12",
+	check: "M20 6 9 17l-5-5",
+	empty: "M11 3a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM21 21l-4.3-4.3M8 11h6",
+};
+const ic = (n, z = 20) => `<svg class="pg-svg" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[n] || ""}"/></svg>`;
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const plain = (h) => String(h).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const norm = (s) => plain(s).toLowerCase();
@@ -841,7 +869,7 @@ function renderBlok(b, mid, tid) {
 	if (k === "ul") return `<ul>${a.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 	if (k === "steps") return `<ol class="pg-steps">${a.map((x) => `<li><span>${x}</span></li>`).join("")}</ol>`;
 	if (k === "tip" || k === "warn" || k === "info") {
-		const ik = { tip: "💡", warn: "⚠️", info: "ℹ️" }[k];
+		const ik = ic(k, 20);
 		const jd = { tip: "Tips", warn: "Awas", info: "Info" }[k];
 		return `<div class="pg-call pg-${k}"><div class="pg-call-i">${ik}</div><div><b>${jd}</b><div>${a}</div></div></div>`;
 	}
@@ -849,7 +877,7 @@ function renderBlok(b, mid, tid) {
 		return `<div class="pg-tw"><table class="pg-t"><thead><tr>${a.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${c.map((r) => `<tr>${r.map((s, i) => `<td data-l="${esc(plain(a[i] || ""))}">${s}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 	}
 	if (k === "go") {
-		return `<div class="pg-go">${a.map((x) => `<button class="pg-btn" data-rute="${esc(x[1])}">${esc(x[0])} <span>↗</span></button>`).join("")}</div>`;
+		return `<div class="pg-go">${a.map((x) => `<button class="pg-btn" data-rute="${esc(x[1])}">${esc(x[0])} ${ic("out", 14)}</button>`).join("")}</div>`;
 	}
 	if (k === "cek") {
 		let saved = [];
@@ -857,7 +885,7 @@ function renderBlok(b, mid, tid) {
 		const done = c.filter((_, i) => saved.includes(i)).length;
 		return `<div class="pg-cek" data-key="${esc(a)}" data-n="${c.length}">
 			<div class="pg-prog"><div class="pg-bar"><i style="width:${Math.round(done / c.length * 100)}%"></i></div><span>${done}/${c.length} selesai</span></div>
-			${c.map((x, i) => `<label class="pg-ci${saved.includes(i) ? " on" : ""}"><input type="checkbox" data-i="${i}" ${saved.includes(i) ? "checked" : ""}><span class="pg-ck"></span><span>${x}</span></label>`).join("")}
+			${c.map((x, i) => `<label class="pg-ci${saved.includes(i) ? " on" : ""}"><input type="checkbox" data-i="${i}" ${saved.includes(i) ? "checked" : ""}><span class="pg-ck">${ic("check", 14)}</span><span>${x}</span></label>`).join("")}
 			<button class="pg-reset" type="button">Atur ulang</button></div>`;
 	}
 	return "";
@@ -870,23 +898,23 @@ const CSS = `
 .pg-hero:before,.pg-hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
 .pg-hero:before{width:260px;height:260px;right:-60px;top:-90px}
 .pg-hero:after{width:170px;height:170px;right:130px;bottom:-100px;background:rgba(255,255,255,.06)}
-.pg-hero h2{margin:0 0 4px;font-size:26px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.pg-hero h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:26px;font-weight:800;color:#fff;letter-spacing:-.3px}
 .pg-hero p{margin:0 0 18px;opacity:.9;max-width:620px}
 .pg-sw{position:relative;max-width:640px;z-index:1}
 .pg-sw input{width:100%;height:52px;border:0;border-radius:14px;padding:0 90px 0 48px;font-size:16px;color:#1f272e;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);outline:none}
 .pg-sw input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.18)}
-.pg-sw .pg-si{position:absolute;left:16px;top:14px;font-size:20px;opacity:.55}
+.pg-sw .pg-si{position:absolute;left:16px;top:16px;color:#64748b;display:flex}
 .pg-sw kbd{position:absolute;right:14px;top:14px;background:#eef2f7;border:1px solid #d6dde6;border-bottom-width:2px;border-radius:6px;padding:1px 9px;font-size:13px;color:#5b6775;font-family:inherit}
-.pg-sw .pg-x{position:absolute;right:10px;top:11px;border:0;background:#e6ebf1;border-radius:50%;width:30px;height:30px;cursor:pointer;color:#475569;display:none}
+.pg-sw .pg-x{align-items:center;justify-content:center;position:absolute;right:10px;top:11px;border:0;background:#e6ebf1;border-radius:50%;width:30px;height:30px;cursor:pointer;color:#475569;display:none}
 .pg-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
 .pg-chip{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 13px;font-size:13px;cursor:pointer;transition:.15s}
 .pg-chip:hover{background:#fff;color:#005399}
-.pg-hero.pg-mini{padding:16px 24px}.pg-hero.pg-mini h2{font-size:18px;margin-bottom:10px}.pg-hero.pg-mini p,.pg-hero.pg-mini .pg-chips{display:none}.pg-hero.pg-mini .pg-sw input{height:44px}.pg-hero.pg-mini .pg-si{top:10px}.pg-hero.pg-mini kbd{top:10px}
+.pg-hero.pg-mini{padding:16px 24px}.pg-hero.pg-mini h2{font-size:18px;margin-bottom:10px}.pg-hero.pg-mini p,.pg-hero.pg-mini .pg-chips{display:none}.pg-hero.pg-mini .pg-sw input{height:44px}.pg-hero.pg-mini .pg-si{top:12px}.pg-hero.pg-mini kbd{top:10px}
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .pg-card{position:relative;text-align:left;border:1px solid var(--pg-bd);background:var(--pg-bg);border-radius:16px;padding:18px 18px 16px;cursor:pointer;transition:.18s;overflow:hidden}
 .pg-card:before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
 .pg-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.1);border-color:var(--c)}
-.pg-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,var(--c) 14%,transparent);margin-bottom:10px}
+.pg-ico svg{color:var(--c)}.pg-top .pg-ico svg{color:#fff}.pg-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,var(--c) 14%,transparent);margin-bottom:10px}
 .pg-card h4{margin:0 0 3px;font-size:16px;font-weight:700}
 .pg-card p{margin:0 0 10px;color:var(--pg-mu);font-size:13px;line-height:1.45}
 .pg-card .pg-n{font-size:12px;font-weight:600;color:var(--c)}
@@ -894,7 +922,7 @@ const CSS = `
 .pg-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pg-q{border:1px solid var(--pg-bd);background:var(--pg-bg);border-radius:12px;padding:11px 14px;cursor:pointer;text-align:left;transition:.15s}
 .pg-q:hover{border-color:var(--pg-b);background:color-mix(in srgb,var(--pg-b) 6%,var(--pg-bg))}
-.pg-q b{display:block;font-size:14px}.pg-q span{font-size:12px;color:var(--pg-mu)}
+.pg-q b{display:block;font-size:14px}.pg-q span{font-size:12px;color:var(--pg-mu);display:flex;align-items:center;gap:5px}
 .pg-crumb{display:flex;align-items:center;gap:8px;margin:4px 0 14px;font-size:13px;color:var(--pg-mu)}
 .pg-crumb a{cursor:pointer;color:var(--pg-b);font-weight:600}
 .pg-wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;align-items:start}
@@ -911,7 +939,7 @@ const CSS = `
 .pg-top h3{margin:0;font-size:22px;font-weight:800;color:#fff}.pg-top p{margin:2px 0 0;opacity:.9}
 .pg-topik{border:1px solid var(--pg-bd);background:var(--pg-bg);border-radius:16px;padding:22px 24px;margin-bottom:16px;scroll-margin-top:140px}
 .pg-topik>h4{margin:0 0 12px;font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px}
-.pg-topik>h4 .pg-link{margin-left:auto;font-size:12px;font-weight:600;border:1px solid var(--pg-bd);background:transparent;color:var(--pg-mu);border-radius:8px;padding:2px 9px;cursor:pointer;opacity:0;transition:.15s}
+.pg-topik>h4 .pg-link{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;font-weight:600;border:1px solid var(--pg-bd);background:transparent;color:var(--pg-mu);border-radius:8px;padding:2px 9px;cursor:pointer;opacity:0;transition:.15s}
 .pg-topik:hover>h4 .pg-link{opacity:1}
 .pg-topik p{margin:0 0 10px}.pg-topik ul{padding-left:20px;margin:0 0 10px}.pg-topik li{margin-bottom:4px}
 .pg-topik code{background:var(--control-bg,#f1f5f9);border:1px solid var(--pg-bd);border-radius:6px;padding:0 6px;font-size:12.5px}
@@ -919,7 +947,7 @@ const CSS = `
 .pg-steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin-bottom:9px}
 .pg-steps li:before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--c,var(--pg-b));color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .pg-call{display:flex;gap:12px;border-radius:12px;padding:12px 14px;margin:12px 0;border:1px solid;border-left-width:5px}
-.pg-call-i{font-size:19px;line-height:1.4}
+.pg-call-i{padding-top:1px;display:flex}.pg-call-i svg{flex:none}
 .pg-tip{background:#ecfdf5;border-color:#34d399;color:#065f46}
 .pg-warn{background:#fff7ed;border-color:#fb923c;color:#7c2d12}
 .pg-info{background:#eff6ff;border-color:#60a5fa;color:#1e3a8a}
@@ -930,7 +958,7 @@ const CSS = `
 .pg-t td{padding:9px 12px;border-top:1px solid var(--pg-bd);vertical-align:top}
 .pg-t tr:nth-child(even) td{background:color-mix(in srgb,var(--pg-b) 3%,transparent)}
 .pg-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--pg-bd)}
-.pg-btn{border:1px solid var(--c,var(--pg-b));background:color-mix(in srgb,var(--c,var(--pg-b)) 8%,transparent);color:var(--c,var(--pg-b));border-radius:10px;padding:6px 13px;font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+.pg-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--c,var(--pg-b));background:color-mix(in srgb,var(--c,var(--pg-b)) 8%,transparent);color:var(--c,var(--pg-b));border-radius:10px;padding:6px 13px;font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
 .pg-btn:hover{background:var(--c,var(--pg-b));color:#fff}
 .pg-cek{margin:8px 0}
 .pg-prog{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:13px;color:var(--pg-mu)}
@@ -941,17 +969,17 @@ const CSS = `
 .pg-ci input{display:none}
 .pg-ck{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid var(--pg-bd);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:.15s}
 .pg-ci.on{background:#ecfdf5;border-color:#6ee7b7}.pg-ci.on .pg-ck{background:#10b981;border-color:#10b981}
-.pg-ci.on .pg-ck:after{content:"✓";color:#fff;font-size:14px;font-weight:700}
+.pg-ck svg{opacity:0;color:#fff;stroke-width:3}.pg-ci.on .pg-ck svg{opacity:1}
 .pg-ci.on>span:last-child{text-decoration:line-through;opacity:.65}
 .pg-reset{border:0;background:none;color:var(--pg-mu);font-size:12px;cursor:pointer;text-decoration:underline;margin-top:2px}
 .pg-res{display:flex;flex-direction:column;gap:12px}
 .pg-r{border:1px solid var(--pg-bd);background:var(--pg-bg);border-radius:14px;padding:14px 18px;cursor:pointer;transition:.15s;border-left:5px solid var(--c)}
 .pg-r:hover{box-shadow:0 8px 20px rgba(0,0,0,.08);transform:translateX(2px)}
-.pg-r .pg-rm{font-size:12px;font-weight:700;color:var(--c);margin-bottom:2px}
+.pg-r .pg-rm{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--c);margin-bottom:2px}
 .pg-r h5{margin:0 0 4px;font-size:16px;font-weight:700}
 .pg-r p{margin:0;color:var(--pg-mu);font-size:13px}
 .pg mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 2px}
-.pg-empty{text-align:center;padding:50px 20px;color:var(--pg-mu)}.pg-empty .pg-e{font-size:46px}
+.pg-empty{text-align:center;padding:50px 20px;color:var(--pg-mu)}.pg-empty .pg-e{display:flex;justify-content:center;opacity:.5}
 @media(max-width:860px){.pg-wrap{grid-template-columns:1fr}.pg-side{position:static}.pg-hero{padding:24px 20px}.pg-hero h2{font-size:22px}.pg-topik{padding:18px}
 .pg-t thead{display:none}.pg-t tr{display:block;border-top:1px solid var(--pg-bd);padding:6px 0}.pg-t td{display:block;border:0;padding:3px 12px}.pg-t td:before{content:attr(data-l) ": ";font-weight:700;color:var(--pg-mu);font-size:12px}}
 `;
@@ -972,31 +1000,31 @@ frappe.pages["panduan-donasi"].on_page_load = function (wrapper) {
 	}
 
 	function hero() {
-		return `<div class="pg-hero${rute().m && !S.q.trim() ? " pg-mini" : ""}"><h2>📘 Panduan Pengelolaan</h2>
+		return `<div class="pg-hero${rute().m && !S.q.trim() ? " pg-mini" : ""}"><h2>${ic("book", 28)}Panduan Pengelolaan</h2>
 			<p>Semua yang perlu kamu tahu untuk mengelola donasi online, per modul. Ketik topik yang dicari.</p>
-			<div class="pg-sw"><span class="pg-si">🔍</span><input type="text" class="pg-in" placeholder="Cari topik… mis. fee, instal, wakaf, BNI" autocomplete="off" value="${esc(S.q)}"><kbd>/</kbd><button class="pg-x" title="Hapus">✕</button></div>
+			<div class="pg-sw"><span class="pg-si">${ic("search", 20)}</span><input type="text" class="pg-in" placeholder="Cari topik… mis. fee, instal, wakaf, BNI" autocomplete="off" value="${esc(S.q)}"><kbd>/</kbd><button class="pg-x" title="Hapus">${ic("x", 14)}</button></div>
 			<div class="pg-chips">${CHIPS.map((c) => `<button class="pg-chip">${esc(c)}</button>`).join("")}</div></div>`;
 	}
 
 	function viewBeranda() {
-		const kartu = MODUL.map((m) => `<div class="pg-card" data-m="${m.id}" style="--c:${m.warna}"><div class="pg-ico">${m.ikon}</div><h4>${m.judul}</h4><p>${m.ringkas}</p><span class="pg-n">${m.topik.length} topik →</span></div>`).join("");
+		const kartu = MODUL.map((m) => `<div class="pg-card" data-m="${m.id}" style="--c:${m.warna}"><div class="pg-ico">${ic(m.ikon, 24)}</div><h4>${m.judul}</h4><p>${m.ringkas}</p><span class="pg-n">${m.topik.length} topik →</span></div>`).join("");
 		const populer = [["mulai", "checklist"], ["kampanye", "buat-kampanye"], ["pembayaran", "pivot"], ["keuangan", "jurnal"], ["produksi", "sebelum-live"], ["masalah", "tabel"]]
-			.map(([mi, ti]) => { const m = MODUL.find((x) => x.id === mi); const t = m && m.topik.find((x) => x.id === ti); return t ? `<div class="pg-q" data-m="${mi}" data-t="${ti}"><b>${t.judul}</b><span>${m.ikon} ${m.judul}</span></div>` : ""; }).join("");
+			.map(([mi, ti]) => { const m = MODUL.find((x) => x.id === mi); const t = m && m.topik.find((x) => x.id === ti); return t ? `<div class="pg-q" data-m="${mi}" data-t="${ti}"><b>${t.judul}</b><span>${ic(m.ikon, 13)} ${m.judul}</span></div>` : ""; }).join("");
 		return `<div class="pg-sec">Populer</div><div class="pg-quick">${populer}</div><div class="pg-sec">Semua modul</div><div class="pg-grid">${kartu}</div>`;
 	}
 
 	function viewModul(mid, tid) {
 		const m = MODUL.find((x) => x.id === mid);
 		if (!m) return viewBeranda();
-		const side = `<div class="pg-side" style="--c:${m.warna}"><div class="pg-mh"><div class="pg-ico" style="--c:${m.warna}">${m.ikon}</div><b>${m.judul}</b></div>${m.topik.map((t) => `<a data-t="${t.id}">${t.judul}</a>`).join("")}<div class="pg-other"><a data-home="1">← Semua modul</a></div></div>`;
-		const isi = m.topik.map((t) => `<section class="pg-topik" id="t-${m.id}-${t.id}" data-t="${t.id}" style="--c:${m.warna}"><h4>${t.judul}<button class="pg-link" data-m="${m.id}" data-t="${t.id}" title="Salin tautan topik">🔗 Salin tautan</button></h4>${t.isi.map((b) => renderBlok(b, m.id, t.id)).join("")}</section>`).join("");
-		return `<div class="pg-crumb"><a data-home="1">Panduan</a> › <span>${m.judul}</span></div><div class="pg-wrap">${side}<div><div class="pg-top" style="--c:${m.warna}"><div class="pg-ico">${m.ikon}</div><div><h3>${m.judul}</h3><p>${m.ringkas}</p></div></div>${isi}</div></div>`;
+		const side = `<div class="pg-side" style="--c:${m.warna}"><div class="pg-mh"><div class="pg-ico" style="--c:${m.warna}">${ic(m.ikon, 20)}</div><b>${m.judul}</b></div>${m.topik.map((t) => `<a data-t="${t.id}">${t.judul}</a>`).join("")}<div class="pg-other"><a data-home="1">← Semua modul</a></div></div>`;
+		const isi = m.topik.map((t) => `<section class="pg-topik" id="t-${m.id}-${t.id}" data-t="${t.id}" style="--c:${m.warna}"><h4>${t.judul}<button class="pg-link" data-m="${m.id}" data-t="${t.id}" title="Salin tautan topik">${ic("link", 13)} Salin tautan</button></h4>${t.isi.map((b) => renderBlok(b, m.id, t.id)).join("")}</section>`).join("");
+		return `<div class="pg-crumb"><a data-home="1">Panduan</a> › <span>${m.judul}</span></div><div class="pg-wrap">${side}<div><div class="pg-top" style="--c:${m.warna}"><div class="pg-ico">${ic(m.ikon, 26)}</div><div><h3>${m.judul}</h3><p>${m.ringkas}</p></div></div>${isi}</div></div>`;
 	}
 
 	function viewCari(q) {
 		const { hasil, toks } = cari(q);
-		if (!hasil.length) return `<div class="pg-empty"><div class="pg-e">🔎</div><h4>Tidak ada hasil untuk "${esc(q)}"</h4><p>Coba kata lain, mis. <i>fee</i>, <i>jurnal</i>, <i>instal</i>, atau pilih dari modul.</p></div>`;
-		return `<div class="pg-sec">${hasil.length} topik cocok</div><div class="pg-res">${hasil.map(({ d }) => `<div class="pg-r" style="--c:${d.m.warna}" data-m="${d.m.id}" data-t="${d.t.id}"><div class="pg-rm">${d.m.ikon} ${d.m.judul}</div><h5>${tandai(plain(d.t.judul), toks)}</h5><p>${tandai(cuplik(d.teks, toks), toks)}</p></div>`).join("")}</div>`;
+		if (!hasil.length) return `<div class="pg-empty"><div class="pg-e">${ic("empty", 48)}</div><h4>Tidak ada hasil untuk "${esc(q)}"</h4><p>Coba kata lain, mis. <i>fee</i>, <i>jurnal</i>, <i>instal</i>, atau pilih dari modul.</p></div>`;
+		return `<div class="pg-sec">${hasil.length} topik cocok</div><div class="pg-res">${hasil.map(({ d }) => `<div class="pg-r" style="--c:${d.m.warna}" data-m="${d.m.id}" data-t="${d.t.id}"><div class="pg-rm">${ic(d.m.ikon, 13)} ${d.m.judul}</div><h5>${tandai(plain(d.t.judul), toks)}</h5><p>${tandai(cuplik(d.teks, toks), toks)}</p></div>`).join("")}</div>`;
 	}
 
 	function render() {
@@ -1007,7 +1035,7 @@ frappe.pages["panduan-donasi"].on_page_load = function (wrapper) {
 		if (q) konten = viewCari(q); else if (m) konten = viewModul(m, t); else konten = viewBeranda();
 		$root.html(hero() + `<div class="pg-body">${konten}</div>`);
 		if (fokus || q) { const el = $root.find(".pg-in")[0]; el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-		$root.find(".pg-x").toggle(!!q);
+		$root.find(".pg-x").css("display", q ? "flex" : "none");
 		pasang(m, t, q);
 	}
 
@@ -1017,7 +1045,7 @@ frappe.pages["panduan-donasi"].on_page_load = function (wrapper) {
 		const q = S.q.trim();
 		const konten = q ? viewCari(q) : m ? viewModul(m, t) : viewBeranda();
 		$root.find(".pg-body").html(konten);
-		$root.find(".pg-x").toggle(!!q);
+		$root.find(".pg-x").css("display", q ? "flex" : "none");
 		pasang(m, t, q);
 	}
 
