@@ -5,6 +5,16 @@ app_description = "Akuntansi dana ZIS (PSAK 409/109, 401/101) di ERPNext"
 app_email = "noreply@example.com"
 app_license = "mit"
 required_apps = ["erpnext"]
+# Kartu "Donasi Online" di layar aplikasi Desk (/desk), sejajar ERPNext dan Build. Tujuan = item pertama Dock (dock/donasionline).
+add_to_apps_screen = [
+	{
+		"name": "donasionline",
+		"logo": "/assets/donasionline/ui/logo-donasi.svg",
+		"title": "Donasi Online",
+		"sequence_id": 5,
+		"has_permission": "donasionline.check_app_permission",
+	}
+]
 
 after_install = "donasionline.setup.install.after_install"
 

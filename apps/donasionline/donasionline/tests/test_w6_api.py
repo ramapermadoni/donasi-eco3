@@ -738,6 +738,20 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(auth.google_status(), {"enabled": False})
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
+	def test_kartu_aplikasi_donasi_online_di_layar_desk(self):
+		"""Layar aplikasi /desk memuat kartu Donasi Online (hook add_to_apps_screen + Dock) untuk petugas; donor tidak melihatnya."""
+		from frappe.apps import get_apps
+
+		dock = frappe.get_doc("Dock", "donasionline")
+		self.assertEqual([(i.link_type, i.link_to) for i in dock.items], [("Sidebar", "Donasi Online")])
+		self.assertTrue(frappe.db.exists("Sidebar", "Donasi Online"))
+		frappe.set_user("Administrator")
+		kartu = [a for a in get_apps() if a["name"] == "donasionline"]
+		self.assertEqual([a["title"] for a in kartu], ["Donasi Online"])
+		self.assertTrue(frappe.get_attr("donasionline.check_app_permission")())
+		self.new_donor()
+		self.assertFalse(frappe.get_attr("donasionline.check_app_permission")())
+
 	def test_sidebar_desk_lengkap(self):
 		"""Sidebar Desk buatan sendiri harus memuat semua DocType dan laporan modul: yang tidak terdaftar jadi tidak terlihat."""
 		isi = {(i.link_type, i.link_to) for i in frappe.get_doc("Sidebar", "Donasi Online").items}
