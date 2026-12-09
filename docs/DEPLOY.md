@@ -27,7 +27,7 @@ bench restart
 UI Vue hasil build sudah ada di `apps/donasionline/donasionline/public/ui` (ikut repo). Rebuild hanya bila UI diubah: `cd ui && npm ci && npm run build:gabung`, lalu commit hasilnya.
 
 ## Opsi C: `bench get-app` (repo khusus app)
-Folder app diterbitkan ke repo sendiri (mis. `donasionline`, riwayat commit ikut) dengan `tools/rilis_app.sh URL_REPO` setiap kali ada versi baru. Di server:
+Folder app diterbitkan ke repo sendiri (mis. `donasionline`, riwayat commit ikut) dengan `tools/rilis_app.sh [URL_REPO]` (memakai kredensial git yang sudah tersimpan; URL boleh memuat token, atau isi variabel `RILIS_URL`) setiap kali ada versi baru. Di server:
 ```
 sudo apt-get install -y ffmpeg
 bench get-app https://github.com/AKUN/donasionline      # repo private: pakai kunci SSH/token di server
