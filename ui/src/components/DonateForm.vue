@@ -57,16 +57,21 @@ const L = computed(() => (isEn.value
 const ctaSheet = computed(() => (isEn.value ? `Donate Rp ${short(amount.value || 0)} now` : `Donasi Rp ${short(amount.value || 0)} Sekarang`))
 const amountEl = ref(null)
 const ctaText = computed(() => { const n = nf(amount.value || 0); return isEn.value ? `Donate Rp${n} now` : `Donasi Rp${n} Sekarang` })
-const valid = computed(() => amount.value >= 1000 && phone.value.replace(/\D/g, '').length >= 8)
+const namaOk = computed(() => hide.value || name.value.trim().length >= 2) // nama wajib, kecuali donatur memilih menyembunyikan nama
+const telOk = computed(() => phone.value.replace(/\D/g, '').length >= 8)
+const valid = computed(() => amount.value >= 1000 && namaOk.value && telOk.value)
 // Alasan tombol belum bisa dipakai (ditampilkan, bukan diam): nominal dulu, baru nomor WhatsApp
 const hint = computed(() => {
   if (amount.value < 1000) return isEn.value ? 'Minimum donation is Rp1,000.' : 'Nominal minimal Rp1.000.'
-  if (phone.value.replace(/\D/g, '').length < 8) return isEn.value ? 'Enter your WhatsApp number to continue.' : 'Isi nomor WhatsApp dulu untuk melanjutkan.'
+  if (!namaOk.value) return isEn.value ? 'Enter your name (or tick "Donate anonymously").' : 'Isi nama dulu (atau centang "Sembunyikan nama saya").'
+  if (!telOk.value) return isEn.value ? 'Enter your WhatsApp number to continue.' : 'Isi nomor WhatsApp dulu untuk melanjutkan.'
   return ''
 })
+const hintTel = computed(() => (isEn.value ? 'Enter your WhatsApp number to continue.' : 'Isi nomor WhatsApp dulu untuk melanjutkan.'))
 const tried = ref(false)
 const telEls = ref([])
-const salahTel = computed(() => tried.value && phone.value.replace(/\D/g, '').length < 8)
+const salahTel = computed(() => tried.value && !telOk.value)
+const salahNama = computed(() => tried.value && !namaOk.value)
 // minimal donasi per metode (sama dengan sedekah.id)
 const short = shortRb
 const rp = rpShort
@@ -78,7 +83,7 @@ function send() {
   if (!valid.value) {
     tried.value = true
     // tunjuk kolom yang kurang: fokus + gulir ke sana (pesan di bawah tombol bisa di luar layar)
-    const el = phone.value.replace(/\D/g, '').length < 8 ? document.querySelector('input[type=tel]') : amountEl.value
+    const el = amount.value < 1000 ? amountEl.value : !namaOk.value ? document.querySelector('input[data-t=nama]') : document.querySelector('input[type=tel]')
     el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.focus({ preventScroll: true })
     return
   }
@@ -117,7 +122,7 @@ function send() {
         <span class="text-[13px] font-bold text-[color:var(--lime-text)] flex-1 text-left">{{ method || L.select }}</span>
         <Icon name="chevronRight" class="w-4 h-4 flex-shrink-0" style="color: var(--lime-dark)" />
       </button>
-      <input class="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-50 focus:border-[color:var(--lime-dark)] transition-colors text-[14px] mb-2" type="text" :placeholder="isEn ? 'Full name *' : 'Nama donatur (opsional)'" v-model="name" />
+      <input class="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-50 focus:border-[color:var(--lime-dark)] transition-colors text-[14px] mb-2" type="text" data-t="nama" :class="salahNama ? '!border-red-500' : ''" :placeholder="isEn ? 'Full name *' : 'Nama donatur *'" v-model="name" />
       <label class="flex items-center gap-2 mb-3 cursor-pointer select-none w-fit"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span class="text-[11px] text-gray-500 font-medium">{{ isEn ? 'Donate anonymously' : 'Sembunyikan nama saya' }}</span></label>
       <div class="flex rounded-xl border overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors mb-3" :class="salahTel ? '!border-red-500' : 'border-gray-200'">
         <span class="pl-3 pr-1 bg-gray-100 border-r border-gray-200 flex items-center gap-1 text-[13px] text-gray-600 flex-shrink-0">
@@ -168,8 +173,8 @@ function send() {
           </div>
           <div class="space-y-3">
             <div>
-              <label style="font-size: 11px; color: #9ca3af; font-weight: 500" class="flex items-center gap-1">{{ L.name }}</label>
-              <input class="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 outline-none transition-colors" style="font-size: 14px; color: #111; background: #fafafa; cursor: text" type="text" :placeholder="L.namePh" v-model="name" />
+              <label style="font-size: 11px; color: #9ca3af; font-weight: 500" class="flex items-center gap-1">{{ L.name }} <span style="color: #2563eb">*</span></label>
+              <input class="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 outline-none transition-colors" :class="salahNama ? '!border-red-500' : ''" style="font-size: 14px; color: #111; background: #fafafa; cursor: text" type="text" data-t="nama" :placeholder="L.namePh" v-model="name" />
               <label class="flex items-center gap-2 mt-2 select-none w-fit cursor-pointer"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span style="font-size: 11px; color: #6b7280; font-weight: 500">{{ L.hide }}</span></label>
             </div>
             <div>
@@ -182,7 +187,7 @@ function send() {
                 </span>
                 <input type="tel" inputmode="numeric" class="flex-1 px-3 py-2.5 outline-none min-w-0" style="font-size: 14px; color: #111; background: #f9fafb; cursor: text" placeholder="812-xxxx-xxxx" v-model="phone" />
               </div>
-              <p v-if="salahTel" role="alert" style="font-size: 12px; color: #dc2626; font-weight: 600; margin-top: 4px">{{ hint }}</p>
+              <p v-if="salahTel" role="alert" style="font-size: 12px; color: #dc2626; font-weight: 600; margin-top: 4px">{{ hintTel }}</p>
               <p v-else style="font-size: 11px; color: #9ca3af; margin-top: 4px">{{ L.waHint }}</p>
             </div>
             <div>
