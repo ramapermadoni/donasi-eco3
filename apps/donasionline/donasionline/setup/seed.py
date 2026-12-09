@@ -202,11 +202,14 @@ def ensure_default_accounts(company):
 
 def ensure_settings(company):
 	s = frappe.get_single("Pengaturan Donasi")
-	if not s.company:
+	# Kolom Perusahaan bisa terisi otomatis dengan Company bawaan site (bukan yang diseed). Pakai yang diseed bila yang terisi
+	# tidak punya bagan akun donasi.
+	if not s.company or not frappe.db.exists("Account", {"company": s.company, "account_number": "1-0000"}):
 		s.company = company
-	if not s.cost_center_operasional:
+	cc = s.cost_center_operasional
+	if not cc or frappe.db.get_value("Cost Center", cc, "company") != s.company:
 		s.cost_center_operasional = frappe.db.get_value(
-			"Cost Center", {"company": company, "cost_center_name": "Operasional Amil"}
+			"Cost Center", {"company": s.company, "cost_center_name": "Operasional Amil"}
 		)
 	s.posting_enabled = 0  # gerbang H.1: mati bawaan
 	s.save(ignore_permissions=True)
