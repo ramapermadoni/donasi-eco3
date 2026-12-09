@@ -56,7 +56,11 @@
   "doa_disembunyikan",
   "doa_disembunyikan_alasan",
   "doa_disembunyikan_oleh",
-  "doa_disembunyikan_pada"
+  "doa_disembunyikan_pada",
+  "tanggung_biaya",
+  "biaya_layanan",
+  "total_bayar",
+  "split_amount"
  ],
  "fields": [
   {
@@ -373,6 +377,31 @@
    "label": "Disembunyikan pada",
    "fieldtype": "Datetime",
    "read_only": 1
+  },
+  {
+   "fieldname": "tanggung_biaya",
+   "fieldtype": "Check",
+   "label": "Donor menanggung biaya layanan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "biaya_layanan",
+   "fieldtype": "Currency",
+   "label": "Biaya layanan (ditanggung donor)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_bayar",
+   "fieldtype": "Currency",
+   "label": "Total dibayar donor",
+   "read_only": 1,
+   "description": "Nominal + biaya layanan. Kosong = sama dengan nominal."
+  },
+  {
+   "fieldname": "split_amount",
+   "fieldtype": "Currency",
+   "label": "Bagian split ke perusahaan",
+   "read_only": 1
   }
  ],
  "permissions": [
@@ -414,6 +443,6 @@
  "links": [],
  "autoname": "format:DON-{#####}",
  "title_field": "gateway_order_id",
- "modified": "2026-12-09 10:00:00.000000",
+ "modified": "2026-12-09 23:00:00.000000",
  "creation": "2026-11-22 10:00:00.000000"
 }

@@ -825,7 +825,7 @@ class TestApi(IntegrationTestCase):
 		from donasionline.api import captcha as api_captcha
 		from donasionline.api import content
 
-		semua = lambda v, b=None: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v, "jalanKebaikan": v, "internasional": v, "qurban": v, "videoMini": v if b is None else b, "ajakanDaftar": v if b is None else b, "popupAamiin": v if b is None else b}
+		semua = lambda v, b=None: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v, "jalanKebaikan": v, "internasional": v, "qurban": v, "videoMini": v if b is None else b, "ajakanDaftar": v if b is None else b, "popupAamiin": v if b is None else b, "biayaPilihan": 0}
 		kunci = ("quran_jar_aktif", "sedekah_rutin_aktif", "jejak_kebaikan_aktif", "jalan_kebaikan_aktif", "donasi_internasional_aktif", "qurban_aktif")
 		beranda = ("video_mini_aktif", "ajakan_daftar_aktif", "popup_aamiin_aktif")
 		frappe.set_user("Administrator")

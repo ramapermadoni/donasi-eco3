@@ -30,7 +30,7 @@ def _wakaf_dibuka(c):
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=60)
 def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_anonymous=0, message=None, ref=None, currency="IDR",
-	type="one_time", utm_source=None, utm_medium=None, utm_campaign=None, utm_content=None, utm_term=None, event_slug=None, cf_token=None, **_ignored):
+	type="one_time", utm_source=None, utm_medium=None, utm_campaign=None, utm_content=None, utm_term=None, event_slug=None, cf_token=None, tanggung_biaya=0, **_ignored):
 	from donasionline import captcha
 
 	captcha.require(cf_token)
@@ -63,7 +63,7 @@ def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_
 			"is_anonymous": 1 if str(is_anonymous).lower() in ("1", "true") else 0, "message": pesan,
 			"doa_disembunyikan": 1 if curiga else 0, "doa_disembunyikan_alasan": f"Otomatis: {curiga}" if curiga else None, "doa_disembunyikan_pada": now_datetime() if curiga else None,
 			"fund_type": c.fund_type, "program": c.program, "kampanye": c.name, "campaign_title": c.title or c.nama_kampanye,
-			"amount": amount, "currency": "IDR", "idr_equivalent": amount, "donation_type": "one_time" if type != "recurring" else "recurring",
+			"tanggung_biaya": 1 if str(tanggung_biaya).lower() in ("1", "true") else 0, "amount": amount, "currency": "IDR", "idr_equivalent": amount, "donation_type": "one_time" if type != "recurring" else "recurring",
 			"mitra": mitra, "ref": ref if mitra else None, "utm_source": lim(utm_source), "utm_medium": lim(utm_medium), "utm_campaign": lim(utm_campaign),
 			"utm_content": lim(utm_content), "utm_term": lim(utm_term), "event_slug": lim(event_slug),
 			"referrer_captured_at": now_datetime() if mitra or utm_source else None,
@@ -96,7 +96,7 @@ def _poll_midtrans(d, p):
 def status(id):
 	d = by_public_id(id)
 	pr = frappe.get_all("Permintaan Pembayaran", {"donation": d.name}, ["*"], order_by="creation desc", limit=1)
-	if d.status == "Pending" and pr and pr[0].gateway in ("midtrans", "xendit") and pr[0].status == "pending":
+	if d.status == "Pending" and pr and pr[0].gateway in ("midtrans", "xendit", "pivot") and pr[0].status == "pending":
 		_poll_midtrans(d, pr[0])  # cadangan webhook (mis. dev lokal tanpa URL publik)
 		d.reload()
 		pr = frappe.get_all("Permintaan Pembayaran", {"donation": d.name}, ["*"], order_by="creation desc", limit=1)
@@ -123,7 +123,7 @@ def status(id):
 			except ValueError:
 				pass
 	return {
-		"id": d.gateway_order_id, "status": (d.status or "").lower(), "amount": d.amount, "expired_at": d.expired_at,
+		"id": d.gateway_order_id, "status": (d.status or "").lower(), "amount": d.amount, "total_bayar": d.total_bayar or d.amount, "biaya_layanan": d.biaya_layanan or 0, "expired_at": d.expired_at,
 		"donor_name": d.donor_name, "is_anonymous": bool(d.is_anonymous), "campaign": {"title": d.campaign_title, "slug": frappe.db.get_value("Kampanye Donasi", d.kampanye, "slug")},
 		"metadata": meta,
 	}

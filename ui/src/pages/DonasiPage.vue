@@ -56,8 +56,8 @@ const left = computed(() => {
 const until = computed(() => Number.isFinite(expMs.value) ? new Date(expMs.value).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB' : '')
 const who = computed(() => (d.value?.is_anonymous ? 'Hamba Allah' : d.value?.donor_name))
 // Nominal: "Rp" + angka, tiga digit terakhir berwarna lime-text (P di asli).
-const amt = computed(() => { const n = nf(d.value?.amount || 0); return n.length <= 3 ? { head: 'Rp', tail: n } : { head: 'Rp' + n.slice(0, -3), tail: n.slice(-3) } })
-const fill = (h) => h.replace(/\{biller_code\}/g, m.value.billerCode ?? '-').replace(/\{va_number\}/g, va.value ?? '-').replace(/\{amount\}/g, rp(d.value?.amount || 0))
+const amt = computed(() => { const n = nf(d.value?.total_bayar || d.value?.amount || 0); return n.length <= 3 ? { head: 'Rp', tail: n } : { head: 'Rp' + n.slice(0, -3), tail: n.slice(-3) } })
+const fill = (h) => h.replace(/\{biller_code\}/g, m.value.billerCode ?? '-').replace(/\{va_number\}/g, va.value ?? '-').replace(/\{amount\}/g, rp(d.value?.total_bayar || d.value?.amount || 0))
 
 async function load(first) {
   try {
@@ -217,7 +217,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearTimeout(tCopy) })
               <p v-if="!d.upsell_breakdown" style="font-size: 10px; color: #9ca3af; margin-top: 2px">{{ t('instruksiBayar.payExactAmount') }}</p>
               <p v-else style="font-size: 10px; color: #9ca3af; margin-top: 2px">{{ rp(d.upsell_breakdown.main_amount) }} + {{ rp(d.upsell_breakdown.upsell_amount) }} {{ d.upsell_breakdown.upsell_label }}</p>
             </div>
-            <button class="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all active:scale-95" :style="{ background: copied === 'amount' ? '#dcfce7' : 'color-mix(in srgb, var(--lime) 8%, transparent)', border: '1px solid', borderColor: copied === 'amount' ? '#86efac' : 'color-mix(in srgb, var(--lime) 20%, transparent)' }" @click="copy(String(d.amount), 'amount')">
+            <button class="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all active:scale-95" :style="{ background: copied === 'amount' ? '#dcfce7' : 'color-mix(in srgb, var(--lime) 8%, transparent)', border: '1px solid', borderColor: copied === 'amount' ? '#86efac' : 'color-mix(in srgb, var(--lime) 20%, transparent)' }" @click="copy(String(d.total_bayar || d.amount), 'amount')">
               <Icon :name="copied === 'amount' ? 'check' : 'copy'" class="w-3.5 h-3.5" :style="{ color: copied === 'amount' ? '#16a34a' : '#005399' }" />
               <span :style="{ fontSize: '11px', fontWeight: 600, color: copied === 'amount' ? '#16a34a' : '#005399' }">{{ t(copied === 'amount' ? 'instruksiBayar.copied' : 'instruksiBayar.copy') }}</span>
             </button>

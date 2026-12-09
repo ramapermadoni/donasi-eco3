@@ -24,7 +24,9 @@ const codes = [['🇮🇩', '+62'], ['🇲🇾', '+60'], ['🇸🇬', '+65'], ['
 const currency = ref('idr')
 // Tab International hanya tampil bila saklar "Donasi internasional" di Pengaturan Fitur dinyalakan (bawaan mati; pembayaran baru Rupiah)
 const intl = ref(false)
-onMounted(async () => { intl.value = !!(await ambilFitur()).internasional; if (!intl.value) currency.value = 'idr' })
+const pilihBiaya = ref(false) // penyedia Pivot + "Donor memilih": donor boleh membantu menanggung biaya layanan
+const tanggungBiaya = ref(false)
+onMounted(async () => { const ft = await ambilFitur(); intl.value = !!ft.internasional; pilihBiaya.value = !!ft.biayaPilihan; if (!intl.value) currency.value = 'idr' })
 const amount = ref(25000)
 const methodOpen = ref(false)
 const focus = ref(false)
@@ -94,6 +96,7 @@ function send() {
     method_code: methodCode.value,
     donor_name: hide.value ? 'Donatur' : name.value,
     hide_name: hide.value,
+    tanggung_biaya: pilihBiaya.value && tanggungBiaya.value,
     whatsapp: cc.value + phone.value.replace(/\D/g, '').replace(/^0+/, ''),
     doa: doa.value,
   })
@@ -124,6 +127,7 @@ function send() {
       </button>
       <input class="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-50 focus:border-[color:var(--lime-dark)] transition-colors text-[14px] mb-2" type="text" data-t="nama" :class="salahNama ? '!border-red-500' : ''" :placeholder="isEn ? 'Full name *' : 'Nama donatur *'" v-model="name" />
       <label class="flex items-center gap-2 mb-3 cursor-pointer select-none w-fit"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span class="text-[11px] text-gray-500 font-medium">{{ isEn ? 'Donate anonymously' : 'Sembunyikan nama saya' }}</span></label>
+      <label v-if="pilihBiaya" class="flex items-center gap-2 mb-3 cursor-pointer select-none w-fit"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="tanggungBiaya" /><span class="text-[11px] text-gray-500 font-medium">{{ isEn ? 'Help cover the service fee so the full amount reaches the cause' : 'Bantu tanggung biaya layanan agar donasi diterima utuh' }}</span></label>
       <div class="flex rounded-xl border overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors mb-3" :class="salahTel ? '!border-red-500' : 'border-gray-200'">
         <span class="pl-3 pr-1 bg-gray-100 border-r border-gray-200 flex items-center gap-1 text-[13px] text-gray-600 flex-shrink-0">
           <select :aria-label="L.cc" class="bg-transparent outline-none cursor-pointer py-2.5" style="font-size: 13px; color: #374151" v-model="cc"><option v-for="c in codes" :key="c[1]" :value="c[1]">{{ c[0] }} {{ c[1] }}</option></select>

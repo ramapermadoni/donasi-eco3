@@ -22,6 +22,31 @@
   "sec_xendit",
   "xendit_secret_key",
   "xendit_callback_token",
+  "sec_pivot",
+  "pivot_client_id",
+  "pivot_client_secret",
+  "pivot_environment",
+  "pivot_split_merchant_id",
+  "col_pivot",
+  "pivot_va_channels",
+  "pivot_va_special_channels",
+  "pivot_va_name",
+  "pivot_va_expiry_days",
+  "sec_pivot_tarif",
+  "pivot_fee_qris_percent",
+  "pivot_fee_va_flat",
+  "pivot_fee_va_special",
+  "col_pivot_tarif",
+  "pivot_money_movement_percent",
+  "pivot_min_qris",
+  "pivot_min_va",
+  "sec_biaya",
+  "fee_penanggung",
+  "biaya_kelipatan",
+  "margin_minimum",
+  "col_biaya",
+  "platform_fee_flat",
+  "platform_fee_percent",
   "sec_otp",
   "otp_channel",
   "otp_message",
@@ -215,7 +240,7 @@
    "fieldname": "payment_gateway",
    "fieldtype": "Select",
    "label": "Penyedia pembayaran",
-   "options": "\nSimulator\nMidtrans\nXendit",
+   "options": "\nSimulator\nMidtrans\nXendit\nPivot",
    "description": "Pilih satu, lalu isi pengaturannya di bawah. Kosong = ikuti site_config (Midtrans bila midtrans_enabled, selain itu Simulator). Simulator tidak menerima uang sungguhan."
   },
   {
@@ -258,6 +283,159 @@
    "fieldtype": "Password",
    "label": "Callback verification token",
    "description": "Dashboard Xendit > Settings > Developers > Webhooks. Isi URL webhook invoice di dashboard dengan: https://<domain-anda>/api/method/donasionline.api.payment.webhook_xendit"
+  },
+  {
+   "fieldname": "sec_pivot",
+   "fieldtype": "Section Break",
+   "label": "Pivot Payment",
+   "depends_on": "eval:doc.payment_gateway=='Pivot'"
+  },
+  {
+   "fieldname": "pivot_client_id",
+   "fieldtype": "Data",
+   "label": "Client ID (X-MERCHANT-ID)"
+  },
+  {
+   "fieldname": "pivot_client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret (X-MERCHANT-SECRET)"
+  },
+  {
+   "fieldname": "pivot_environment",
+   "fieldtype": "Select",
+   "label": "Lingkungan",
+   "options": "Staging\nProduction",
+   "default": "Staging",
+   "description": "Staging = api-stg.pivot-payment.com (uji). Production = uang sungguhan."
+  },
+  {
+   "fieldname": "pivot_split_merchant_id",
+   "fieldtype": "Data",
+   "label": "Split Merchant ID (akun perusahaan penerima split)",
+   "description": "Merchant ID akun utama (perusahaan) yang menerima potongan split. Pivot memotong fee-nya dari akun ini, bukan dari lembaga. Kosong = tanpa split."
+  },
+  {
+   "fieldname": "col_pivot",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pivot_va_channels",
+   "fieldtype": "Small Text",
+   "label": "Bank Virtual Account yang dibuka",
+   "default": "BCA,BNI,BRI,BSI,CIMB,Mandiri,Permata",
+   "description": "Dipisah koma. Metode di halaman donasi mengikuti daftar ini."
+  },
+  {
+   "fieldname": "pivot_va_special_channels",
+   "fieldtype": "Data",
+   "label": "Bank bertarif khusus",
+   "default": "BCA,BSI",
+   "description": "Memakai tarif VA khusus di bawah."
+  },
+  {
+   "fieldname": "pivot_va_name",
+   "fieldtype": "Data",
+   "label": "Nama pada Virtual Account",
+   "description": "Kosong = nama penyelenggara."
+  },
+  {
+   "fieldname": "pivot_va_expiry_days",
+   "fieldtype": "Int",
+   "label": "Masa berlaku VA (hari)",
+   "default": "1"
+  },
+  {
+   "fieldname": "sec_pivot_tarif",
+   "fieldtype": "Section Break",
+   "label": "Tarif Pivot (untuk menghitung biaya)",
+   "depends_on": "eval:doc.payment_gateway=='Pivot'",
+   "description": "Angka ini disalin dari kesepakatan dengan Pivot; ubah bila tarif berubah."
+  },
+  {
+   "fieldname": "pivot_fee_qris_percent",
+   "fieldtype": "Float",
+   "label": "Fee QRIS (%)",
+   "default": "0.7"
+  },
+  {
+   "fieldname": "pivot_fee_va_flat",
+   "fieldtype": "Currency",
+   "label": "Fee VA umum (Rp tetap)",
+   "default": "3000"
+  },
+  {
+   "fieldname": "pivot_fee_va_special",
+   "fieldtype": "Currency",
+   "label": "Fee VA bank khusus (Rp tetap)",
+   "default": "3250"
+  },
+  {
+   "fieldname": "col_pivot_tarif",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pivot_money_movement_percent",
+   "fieldtype": "Float",
+   "label": "Money movement fee (%) dari nilai split",
+   "default": "0.5",
+   "description": "Biaya pemindahan dana saat split."
+  },
+  {
+   "fieldname": "pivot_min_qris",
+   "fieldtype": "Currency",
+   "label": "Minimum transaksi QRIS",
+   "default": "1000"
+  },
+  {
+   "fieldname": "pivot_min_va",
+   "fieldtype": "Currency",
+   "label": "Minimum transaksi VA",
+   "default": "10000"
+  },
+  {
+   "fieldname": "sec_biaya",
+   "fieldtype": "Section Break",
+   "label": "Siapa menanggung biaya transaksi (Pivot)",
+   "depends_on": "eval:doc.payment_gateway=='Pivot'"
+  },
+  {
+   "fieldname": "fee_penanggung",
+   "fieldtype": "Select",
+   "label": "Biaya transaksi ditanggung oleh",
+   "options": "Lembaga\nDonor\nDonor memilih",
+   "default": "Lembaga",
+   "description": "Lembaga: donor bayar sesuai nominal, biaya dipotong dari dana lembaga lewat split. Donor: donor membayar nominal + biaya layanan, lembaga menerima utuh. Donor memilih: bawaan lembaga; donor boleh mencentang \"bantu tanggung biaya\"."
+  },
+  {
+   "fieldname": "biaya_kelipatan",
+   "fieldtype": "Currency",
+   "label": "Biaya layanan donor dibulatkan naik ke kelipatan",
+   "default": "5000",
+   "description": "Berlaku bila donor yang menanggung."
+  },
+  {
+   "fieldname": "margin_minimum",
+   "fieldtype": "Currency",
+   "label": "Margin minimum perusahaan per transaksi",
+   "default": "1000",
+   "description": "Biaya layanan dinaikkan satu kelipatan sampai bagian perusahaan, setelah dipotong fee Pivot dan money movement, mencapai angka ini."
+  },
+  {
+   "fieldname": "col_biaya",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "platform_fee_flat",
+   "fieldtype": "Currency",
+   "label": "Biaya platform tetap per donasi (Rp)",
+   "default": "0",
+   "description": "Bagian perusahaan di luar fee Pivot. 0 = tidak ada."
+  },
+  {
+   "fieldname": "platform_fee_percent",
+   "fieldtype": "Float",
+   "label": "Biaya platform (% dari nominal)",
+   "default": "0"
   }
  ],
  "permissions": [
@@ -298,6 +476,6 @@
  "states": [],
  "links": [],
  "issingle": 1,
- "modified": "2026-12-09 20:00:00.000000",
+ "modified": "2026-12-09 23:00:00.000000",
  "creation": "2026-11-22 10:00:00.000000"
 }

@@ -73,7 +73,7 @@ Gambar PNG/JPG/BMP/TIFF yang diunggah ke DocType konten otomatis menjadi WebP (m
 ## Pembaruan
 Ambil perubahan app, `bench --site SITE migrate`, `bench restart` (Docker: rebuild image, `docker compose up -d`, `docker compose restart frontend`). Patch di `patches.txt` berjalan otomatis saat migrate. Cadangkan DB sebelum migrate.
 
-## Penyedia pembayaran (Midtrans / Xendit)
+## Penyedia pembayaran (Midtrans / Xendit / Pivot)
 
 Pilih di **Pengaturan Donasi > Pembayaran > Penyedia pembayaran**; bagian isian muncul sesuai pilihan.
 
@@ -84,3 +84,7 @@ Pilih di **Pengaturan Donasi > Pembayaran > Penyedia pembayaran**; bagian isian 
 - Tanpa URL publik, status tetap terbarui lewat pengecekan berkala saat donor membuka halaman donasi.
 - Xendit memakai halaman bayar Xendit (Invoice v2); kanal dibatasi sesuai metode yang dipilih donor bila ada padanannya (QRIS, BNI, BRI, Permata, BSI, Mandiri, ShopeePay), selain itu semua kanal tampil. GoPay tidak ada di Xendit.
 - Kode Xendit baru diuji dengan respons tiruan; belum dicoba ke sandbox nyata (menunggu key test).
+- **Pivot** (QRIS + Virtual Account, tanpa e-wallet): isi Client ID, Client Secret, lingkungan (Staging/Production) dan **ID merchant akun utama** (tujuan split = perusahaan) di Pengaturan Donasi. Tidak ada webhook: status lunas dicek berkala lewat API saat halaman donasi dibuka.
+  - **Siapa menanggung biaya** (`Biaya transaksi ditanggung oleh`): *Lembaga* (donor bayar nominal; biaya dipotong dari dana lewat split), *Donor* (donor bayar nominal + biaya layanan kelipatan Rp5.000, lembaga menerima utuh), *Donor memilih* (bawaan lembaga; muncul kotak centang "bantu tanggung biaya" di form donasi).
+  - Nilai split = biaya layanan/potongan yang masuk ke akun utama; fee Pivot dan money movement fee (0,5% dari nilai split) dipotong dari akun utama, jadi rumus memastikan bersih perusahaan >= margin minimum. Tarif (QRIS 0,7%, VA Rp3.000/Rp3.250 BCA & BSI) disalin dari kesepakatan Pivot; ubah di pengaturan bila berubah. Isian tarif yang 0 dianggap belum diisi dan memakai nilai bawaan ini.
+  - Belum dicoba ke API nyata (menunggu kunci); acuan: implementasi di proyek erp-dtinsani. **Jurnal akuntansi untuk biaya layanan/split belum dibuat** (perlu persetujuan akuntan; aturan jurnal masih PROVISIONAL).

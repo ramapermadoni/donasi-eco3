@@ -40,7 +40,7 @@ export async function donate(payload, slug, eventSlug = null, tetap = null) {
     const { donation_id } = await post('/donations', {
       campaign_id, currency: 'IDR', amount: payload.amount,
       donor_name: payload.donor_name || 'Hamba Allah', donor_phone: payload.whatsapp,
-      is_anonymous: !!payload.hide_name, type: 'one_time', ...(payload.doa && { message: payload.doa }), ...penandaDonasi(), ...(eventSlug ? { event_slug: eventSlug } : {}),
+      is_anonymous: !!payload.hide_name, tanggung_biaya: payload.tanggung_biaya ? 1 : 0, type: 'one_time', ...(payload.doa && { message: payload.doa }), ...penandaDonasi(), ...(eventSlug ? { event_slug: eventSlug } : {}),
     }, slug)
     await post('/payment/create', {
       donation_id, payment_method: payload.method_code, donor_name: payload.donor_name || 'Hamba Allah',

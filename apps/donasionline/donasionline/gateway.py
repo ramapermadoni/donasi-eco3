@@ -1,7 +1,7 @@
-"""Adapter gateway pembayaran. Admin memilih penyedia di Pengaturan Donasi > Pembayaran: Simulator, Midtrans, atau Xendit.
+"""Adapter gateway pembayaran. Admin memilih penyedia di Pengaturan Donasi > Pembayaran: Simulator, Midtrans, Xendit, atau Pivot.
 Pengaturan kosong = perilaku lama (Midtrans bila site_config midtrans_enabled=1 dan kuncinya ada, selain itu Simulator).
 Kunci: field Password Pengaturan Donasi; Midtrans juga boleh dari site_config (midtrans_server_key) sebagai cadangan.
-Midtrans (Core API + Snap) dan Xendit (Invoice) ditulis dari dokumentasi dan diuji dengan respons tiruan; BELUM dicoba ke sandbox nyata (tunggu kunci).
+Midtrans (Core API + Snap), Xendit (Invoice) dan Pivot (QRIS/VA + split) diuji dengan respons tiruan; Xendit sudah dicoba membuat invoice di sandbox, Midtrans pernah di sandbox, Pivot BELUM dicoba ke API nyata (tunggu kunci). Pivot mengacu ke implementasi yang berjalan di proyek erp-dtinsani.
 
 Aturan: kunci server tidak pernah dikirim ke klien dan tidak masuk log/pesan galat; klien hanya clientKey publik (Midtrans).
 """
@@ -45,9 +45,9 @@ def xendit_token():
 
 
 def provider():
-	"""'simulator' | 'midtrans' | 'xendit'. Pilihan eksplisit di Pengaturan Donasi menang; kosong = ikut site_config (perilaku lama)."""
+	"""'simulator' | 'midtrans' | 'xendit' | 'pivot'. Pilihan eksplisit di Pengaturan Donasi menang; kosong = ikut site_config (perilaku lama)."""
 	sel = (_ps().get("payment_gateway") or "").lower()
-	if sel in ("simulator", "midtrans", "xendit"):
+	if sel in ("simulator", "midtrans", "xendit", "pivot"):
 		return sel
 	return "midtrans" if frappe.local.conf.get("midtrans_enabled") and server_key() else "simulator"
 
@@ -56,6 +56,8 @@ def produksi():
 	"""True bila penyedia aktif berada di mode produksi (simulasi lunas dilarang)."""
 	if provider() == "xendit":
 		return (xendit_key() or "").startswith("xnd_production")
+	if provider() == "pivot":
+		return (_ps().get("pivot_environment") or "Staging") == "Production"
 	return midtrans_produksi()
 
 
@@ -103,8 +105,11 @@ def _customer(donor):
 	return {k: v for k, v in {"first_name": (d.get("name") or "")[:50] or None, "phone": d.get("phone")}.items() if v}
 
 
-def charge(order_id, method, amount, donor=None):
-	"""Kembalikan field Permintaan Pembayaran sesuai penyedia terpilih (Xendit, Midtrans, atau simulator)."""
+def charge(order_id, method, amount, donor=None, don=None):
+	"""Kembalikan field Permintaan Pembayaran sesuai penyedia terpilih (Pivot, Xendit, Midtrans, atau simulator).
+	`don` (doc Donation) hanya dipakai Pivot: ia menentukan siapa menanggung biaya dan menyimpan rincian split."""
+	if provider() == "pivot":
+		return _charge_pivot(order_id, method, int(amount), donor, don)
 	if provider() == "xendit":
 		return _charge_xendit(order_id, method, int(amount), donor)
 	if enabled():
@@ -157,6 +162,164 @@ def _charge_midtrans(order_id, method, amount, donor):
 	return out
 
 
+# --- Pivot (QRIS / Virtual Account, split ke akun perusahaan) --------------------------------------------------------------
+PIVOT_API = {"prod": "https://api.pivot-payment.com", "stg": "https://api-stg.pivot-payment.com"}
+PIVOT_CHANNEL = {"bni_va": "BNI", "bri_va": "BRI", "permata_va": "Permata", "bsi_va": "BSI", "cimb_va": "CIMB", "mandiri_va": "Mandiri", "bca_va": "BCA"}
+PIVOT_STATUS = {"PAID": "paid", "EXPIRED": "expired", "CANCELLED": "failed", "FAILED": "failed"}  # REQUIRE_ACTION/PENDING/PROCESSING = belum final
+
+
+def pivot_didukung(code):
+	"""Metode Pembayaran yang bisa dilayani Pivot: QRIS dan VA bank yang dikenal (bukan e-wallet/Snap)."""
+	return code == "qris" or code in PIVOT_CHANNEL
+
+
+_BOLEH_NOL = ("margin_minimum", "platform_fee_flat", "platform_fee_percent")
+
+
+def _pf(field, bawaan):
+	"""Nilai pengaturan Pivot; kosong atau 0 (belum pernah disimpan) -> bawaan, kecuali field yang memang boleh 0."""
+	v = _ps().get(field)
+	if v in (None, "") or (not v and field not in _BOLEH_NOL):
+		return bawaan
+	return v
+
+
+def pivot_biaya(nominal, kode_metode, donor_menanggung):
+	"""Hitung rincian biaya Pivot. Kembalikan dict: total (dibayar donor), split (diterima akun perusahaan), biaya_donor, fee_pivot, money_movement, perusahaan_bersih.
+
+	Fee Pivot dipotong dari akun utama (perusahaan), bukan dari lembaga, jadi nilai split harus menutupinya (+ money movement fee atas nilai split).
+	- Lembaga menanggung: donor bayar `nominal`; split = (fee_pivot + biaya_platform) / (1 - mm%) agar bersih perusahaan = biaya_platform; lembaga menerima nominal - split.
+	- Donor menanggung: lembaga menerima `nominal` utuh; biaya layanan = kelipatan terkecil yang membuat bersih perusahaan >= margin_minimum + biaya_platform."""
+	import math
+
+	nominal = int(nominal)
+	persen = float(_pf("pivot_fee_qris_percent", 0.7)) / 100.0 if kode_metode == "qris" else 0.0
+	if kode_metode == "qris":
+		tetap = 0
+	else:
+		ch = PIVOT_CHANNEL.get(kode_metode, "")
+		khusus = [x.strip().lower() for x in str(_pf("pivot_va_special_channels", "BCA,BSI")).split(",") if x.strip()]
+		tetap = int(float(_pf("pivot_fee_va_special", 3250))) if ch.lower() in khusus else int(float(_pf("pivot_fee_va_flat", 3000)))
+	mmp = float(_pf("pivot_money_movement_percent", 0.5)) / 100.0
+	platform = int(float(_pf("platform_fee_flat", 0))) + int(round(nominal * float(_pf("platform_fee_percent", 0)) / 100.0))
+
+	def fee(total):
+		return max(int(round(total * persen)), tetap)
+
+	if not donor_menanggung:
+		f = fee(nominal)
+		split = int(math.ceil((f + platform) / (1 - mmp))) if mmp < 1 else f + platform
+		mm = int(split * mmp + 0.5)
+		return {"total": nominal, "split": split, "biaya_donor": 0, "fee_pivot": f, "money_movement": mm, "perusahaan_bersih": split - mm - f}
+	langkah = int(float(_pf("biaya_kelipatan", 5000))) or 5000
+	margin = int(float(_pf("margin_minimum", 1000)))
+	b = langkah
+	for _ in range(400):
+		f = fee(nominal + b)
+		mm = int(b * mmp + 0.5)
+		if b - mm - f >= margin + platform:
+			break
+		b += langkah
+	return {"total": nominal + b, "split": b, "biaya_donor": b, "fee_pivot": f, "money_movement": mm, "perusahaan_bersih": b - mm - f}
+
+
+def pivot_donor_menanggung(don):
+	mode = _pf("fee_penanggung", "Lembaga")
+	return mode == "Donor" or (mode == "Donor memilih" and bool(don and don.get("tanggung_biaya")))
+
+
+def _pivot_base():
+	return PIVOT_API["prod"] if (_ps().get("pivot_environment") or "Staging") == "Production" else PIVOT_API["stg"]
+
+
+def _pcall(method, path, token=None, body=None):
+	import requests
+
+	h = {"Accept": "application/json"}
+	if token:
+		h["Authorization"] = "Bearer " + token
+	r = requests.request(method, _pivot_base() + path, json=body, headers=h, timeout=TIMEOUT)
+	try:
+		j = r.json()
+	except ValueError:
+		raise GatewayError(f"respons bukan JSON (HTTP {r.status_code})")
+	if r.status_code >= 400 or (isinstance(j, dict) and j.get("code") not in (None, "00")):
+		j = j if isinstance(j, dict) else {}
+		raise GatewayError(f"Pivot {r.status_code}/{str(j.get('code', ''))[:10]}: {str(j.get('message', ''))[:100]}")
+	return j
+
+
+def _pivot_token():
+	import requests
+
+	cid, secret = _ps().get("pivot_client_id"), _pw("pivot_client_secret")
+	if not cid or not secret:
+		raise GatewayError("kredensial Pivot belum lengkap")
+	r = requests.post(_pivot_base() + "/v1/access-token", json={"grantType": "client_credentials"}, headers={"X-MERCHANT-ID": cid, "X-MERCHANT-SECRET": secret, "Content-Type": "application/json"}, timeout=TIMEOUT)
+	try:
+		j = r.json()
+	except ValueError:
+		raise GatewayError(f"respons bukan JSON (HTTP {r.status_code})")
+	tok = (j or {}).get("accessToken") or ((j or {}).get("data") or {}).get("accessToken")
+	if r.status_code >= 400 or not tok:
+		raise GatewayError(f"Pivot token {r.status_code}")
+	return tok
+
+
+def _charge_pivot(order_id, method, amount, donor, don):
+	gagal = lambda: frappe.throw(_("Pembayaran belum bisa dibuat. Coba lagi atau pilih metode lain."), frappe.ValidationError)
+	if not pivot_didukung(method.code):
+		frappe.throw(_("Metode ini tidak tersedia. Pilih QRIS atau Virtual Account."), frappe.ValidationError)
+	va = method.code != "qris"
+	kanal = PIVOT_CHANNEL.get(method.code)
+	if va and kanal.lower() not in [x.strip().lower() for x in str(_pf("pivot_va_channels", "BCA,BNI,BRI,BSI,CIMB,Mandiri,Permata")).split(",")]:
+		frappe.throw(_("Bank ini sedang tidak tersedia."), frappe.ValidationError)
+	rinci = pivot_biaya(amount, method.code, pivot_donor_menanggung(don))
+	total, split = rinci["total"], rinci["split"]
+	minimum = int(float(_pf("pivot_min_va", 10000))) if va else int(float(_pf("pivot_min_qris", 1000)))
+	if total < minimum:
+		frappe.throw(_("Nominal di bawah minimum metode ini (Rp{0}).").format(f"{minimum:,}".replace(",", ".")), frappe.ValidationError)
+	if split >= total:
+		frappe.throw(_("Nominal terlalu kecil untuk metode ini. Naikkan nominal atau pilih metode lain."), frappe.ValidationError)
+	ps = _ps()
+	situs = frappe.utils.get_url().rstrip("/")
+	pub = order_id.rsplit("-", 1)[0]
+	d = donor or {}
+	body = {
+		"clientReferenceId": order_id, "amount": {"value": total, "currency": "IDR"}, "paymentType": "SINGLE", "mode": "API", "autoConfirm": True,
+		"paymentMethod": {"type": "VIRTUAL_ACCOUNT" if va else "QR"},
+		"redirectUrl": {"successReturnUrl": f"{situs}/donasi/{pub}", "failureReturnUrl": f"{situs}/donasi/{pub}", "expirationReturnUrl": f"{situs}/donasi/{pub}"},
+		"customer": {"givenName": (d.get("name") or "Donatur")[:50], "surname": "-", "email": ps.get("org_email") or "donatur@example.com"},
+		"orderInformation": {"productDetails": [{"type": "SERVICE", "category": "DONATION", "name": "Donasi", "quantity": 1, "price": {"value": total, "currency": "IDR"}}]},
+	}
+	if va:
+		hari = int(float(_pf("pivot_va_expiry_days", 1))) or 1
+		body["paymentMethodOptions"] = {"virtualAccount": {"channel": kanal, "virtualAccountName": (ps.get("pivot_va_name") or ps.get("org_name") or "Donasi")[:30],
+			"expiryAt": frappe.utils.add_days(frappe.utils.nowdate(), hari) + "T23:59:59Z"}}
+	mid = (ps.get("pivot_split_merchant_id") or "").strip()
+	if mid and split > 0:
+		body["splitRoutingConfigurations"] = [{"merchantId": mid, "type": "FIXED", "currency": "IDR", "fixedAmount": split, "remarks": "Biaya layanan platform + fee Pivot"}]
+	try:
+		tok = _pivot_token()
+		j = _pcall("POST", "/v2/payments", tok, body)
+	except (GatewayError, OSError) as e:
+		frappe.logger("donasionline").error("Pivot charge gagal (%s): %s", method.code, type(e).__name__ + ": " + str(e)[:150])
+		gagal()
+	data = j.get("data") or {}
+	cd = (data.get("chargeDetails") or [{}])[0]
+	out = {"gateway": "pivot", "simulated": 0, "payment_type": "virtual_account" if va else "qris", "raw_response": frappe.as_json({"id": data.get("id"), "status": data.get("status")})[:4000]}
+	if va:
+		v = cd.get("virtualAccount") or {}
+		out.update(va_bank=(v.get("channel") or kanal).lower(), va_number=v.get("virtualAccountNumber"))
+	else:
+		q = cd.get("qr") or {}
+		out.update(qr_string=q.get("qrContent"), qr_code_url=q.get("qrUrl") or f"/api/method/donasionline.api.payment.qr_png?id={pub}")
+	if not (out.get("va_number") or out.get("qr_string")) or not data.get("id"):
+		gagal()
+	out["_rincian"] = rinci
+	return out
+
+
 # --- Xendit (Invoice API v2: halaman bayar Xendit; pembayar memilih/diarahkan ke metode di sana) ---------------------------
 XENDIT_API = "https://api.xendit.co"
 XENDIT_STATUS = {"PAID": "paid", "SETTLED": "paid", "EXPIRED": "expired"}
@@ -204,6 +367,17 @@ def _charge_xendit(order_id, method, amount, donor):
 def fetch_status(order_id, gateway=None):
 	"""Status transaksi dari penyedia (terautentikasi kunci server, jadi dipercaya). `gateway` = penyedia permintaan itu ('midtrans'/'xendit').
 	Kembalikan (status_internal|None, jumlah) atau None."""
+	if (gateway or provider()) == "pivot":
+		try:
+			raw = frappe.db.get_value("Permintaan Pembayaran", {"order_id": order_id}, "raw_response")
+			sid = (frappe.parse_json(raw or "{}") or {}).get("id")
+			if not sid:
+				return None
+			data = (_pcall("GET", "/v2/payments/" + str(sid), _pivot_token()) or {}).get("data") or {}
+		except (GatewayError, OSError, ValueError):
+			return None
+		a = data.get("amount")
+		return PIVOT_STATUS.get(str(data.get("status", "")).upper()), (a.get("value") if isinstance(a, dict) else a)
 	if (gateway or provider()) == "xendit":
 		if not xendit_key():
 			return None

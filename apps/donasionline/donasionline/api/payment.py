@@ -18,6 +18,8 @@ def _method_json(m):
 @frappe.whitelist(allow_guest=True)
 def methods():
 	rows = frappe.get_all("Metode Pembayaran", {"enabled": 1}, ["*"], order_by="sort_order asc")
+	if gateway.provider() == "pivot":  # Pivot hanya melayani QRIS dan VA bank
+		rows = [m for m in rows if gateway.pivot_didukung(m.code)]
 	return {"methods": [_method_json(m) for m in rows]}
 
 
@@ -53,10 +55,14 @@ def create(donation_id, payment_method, **_ignored):
 		pr = frappe.get_doc("Permintaan Pembayaran", existing)
 	else:
 		oid = d.gateway_order_id + "-" + frappe.generate_hash(length=4)
-		data = gateway.charge(oid, m, d.amount, {"name": d.donor_name, "phone": d.donor_phone})
+		data = gateway.charge(oid, m, d.amount, {"name": d.donor_name, "phone": d.donor_phone}, d)
+		rinci = data.pop("_rincian", None)
+		if rinci:  # Pivot: simpan total yang harus dibayar + rincian split pada donasi
+			frappe.db.set_value("Donation", d.name, {"total_bayar": rinci["total"], "biaya_layanan": rinci["biaya_donor"], "split_amount": rinci["split"]})
 		pr = frappe.get_doc({"doctype": "Permintaan Pembayaran", "donation": d.name, "order_id": oid, "payment_method": m.name, "status": "pending", "expires_at": d.expired_at, **data}).insert(ignore_permissions=True)
 		frappe.db.set_value("Donation", d.name, "payment_method", m.name)
-	return {"orderId": pr.order_id, "qrString": pr.qr_string, "qrImageUrl": pr.qr_code_url, "expiresAt": pr.expires_at, "vaNumber": pr.va_number, "redirectUrl": pr.redirect_url}
+	total = frappe.db.get_value("Donation", d.name, "total_bayar") or d.amount
+	return {"totalBayar": total, "biayaLayanan": frappe.db.get_value("Donation", d.name, "biaya_layanan") or 0, "orderId": pr.order_id, "qrString": pr.qr_string, "qrImageUrl": pr.qr_code_url, "expiresAt": pr.expires_at, "vaNumber": pr.va_number, "redirectUrl": pr.redirect_url}
 
 
 @frappe.whitelist(allow_guest=True)
@@ -130,7 +136,7 @@ def webhook_xendit(external_id=None, status=None, amount=None, **_ignored):
 def _apply_status(pr, new, gross_amount=None):
 	"""Status hanya boleh maju: pending -> paid|failed|expired; paid final."""
 	d = frappe.get_doc("Donation", pr.donation)
-	if gross_amount is not None and float(gross_amount) != float(d.amount):
+	if gross_amount is not None and float(gross_amount) != float(d.total_bayar or d.amount):
 		frappe.throw(_("Jumlah tidak cocok"), frappe.ValidationError)
 	if pr.status == "paid":
 		return {"status": "paid", "noop": True}

@@ -174,13 +174,21 @@ def _bundle():
 	return {"banners": banners, "campaigns": campaigns, "details": details, "featured": featured, "totalCampaigns": len(campaigns), "terbaru": terbaru, "en": en, "mitra": mitra, "videos": video_list()}
 
 
+def _biaya_pilihan():
+	"""1 bila penyedia Pivot aktif dan donor boleh memilih membantu menanggung biaya layanan."""
+	from donasionline import gateway
+
+	return 1 if gateway.provider() == "pivot" and (frappe.db.get_single_value("Pengaturan Donasi", "fee_penanggung") or "Lembaga") == "Donor memilih" else 0
+
+
 @frappe.whitelist(allow_guest=True)
 def fitur():
 	"""Saklar fitur yang memengaruhi tampilan UI (Pengaturan Fitur)."""
 	from donasionline import fitur as f
 
 	return {"quranJar": f.aktif("quran_jar_aktif"), "sedekahRutin": f.aktif("sedekah_rutin_aktif"), "jejakKebaikan": f.aktif("jejak_kebaikan_aktif"), "jalanKebaikan": f.aktif("jalan_kebaikan_aktif"), "internasional": f.aktif("donasi_internasional_aktif"), "qurban": f.aktif("qurban_aktif"),
-		"videoMini": f.aktif("video_mini_aktif", 1), "ajakanDaftar": f.aktif("ajakan_daftar_aktif", 1), "popupAamiin": f.aktif("popup_aamiin_aktif", 1)}
+		"videoMini": f.aktif("video_mini_aktif", 1), "ajakanDaftar": f.aktif("ajakan_daftar_aktif", 1), "popupAamiin": f.aktif("popup_aamiin_aktif", 1),
+		"biayaPilihan": _biaya_pilihan()}
 
 
 @frappe.whitelist(allow_guest=True)
