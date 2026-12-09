@@ -3,7 +3,6 @@ import { dariServer } from '../contentLoader'
 import { ref, computed, watch } from 'vue'
 import AppHeader from '../components/AppHeader.vue'
 import BottomNav from '../components/BottomNav.vue'
-import HeroKartu from '../components/HeroKartu.vue'
 import Icon from '../components/Icon.vue'
 import data from '../data/sedekah'
 import { t, tr, lp, isEn } from '../i18n'
@@ -25,7 +24,6 @@ const catOf = Object.fromEntries(data.campaigns.map((c) => [c.slug, dariServer.v
 const q = ref('')
 const PER = 10
 const tampil = ref(PER)
-const semua = computed(() => data.campaigns.length)
 const list = computed(() => {
   const k = q.value.trim().toLowerCase()
   return rest.value.filter((c) => (cat.value === 'Semua' || catOf[c.slug] === cat.value) && (!k || ctitle(c).toLowerCase().includes(k)))
@@ -42,8 +40,6 @@ const excerpt = computed(() => cexcerpt(data.featured?.slug, data.featured?.exce
   <div class="frame" style="background: #f5f6f8; min-height: 100vh">
     <AppHeader />
     <main class="pb-28 max-w-[480px] mx-auto">
-      <HeroKartu ikon="layoutGrid" :label="t('campaignsList.heroLabel')" :angka="semua" :keterangan="t('campaignsList.heroSub')" />
-
       <!-- cari + kategori -->
       <div class="px-4 pt-4">
         <label class="flex items-center gap-2.5 rounded-2xl bg-white border border-gray-200 px-4 h-12 focus-within:border-[color:var(--lime-dark)] transition-colors" style="box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04)">
