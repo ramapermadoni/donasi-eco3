@@ -65,6 +65,8 @@ const hint = computed(() => {
   return ''
 })
 const tried = ref(false)
+const telEls = ref([])
+const salahTel = computed(() => tried.value && phone.value.replace(/\D/g, '').length < 8)
 // minimal donasi per metode (sama dengan sedekah.id)
 const short = shortRb
 const rp = rpShort
@@ -73,7 +75,13 @@ const expanded = ref({})
 
 function pick(m) { method.value = m.name; methodCode.value = m.code; methodOpen.value = false }
 function send() {
-  if (!valid.value) { tried.value = true; return }
+  if (!valid.value) {
+    tried.value = true
+    // tunjuk kolom yang kurang: fokus + gulir ke sana (pesan di bawah tombol bisa di luar layar)
+    const el = phone.value.replace(/\D/g, '').length < 8 ? document.querySelector('input[type=tel]') : amountEl.value
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.focus({ preventScroll: true })
+    return
+  }
   emit('submit', {
     currency: currency.value,
     amount: amount.value,
@@ -111,7 +119,7 @@ function send() {
       </button>
       <input class="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-50 focus:border-[color:var(--lime-dark)] transition-colors text-[14px] mb-2" type="text" :placeholder="isEn ? 'Full name *' : 'Nama donatur (opsional)'" v-model="name" />
       <label class="flex items-center gap-2 mb-3 cursor-pointer select-none w-fit"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span class="text-[11px] text-gray-500 font-medium">{{ isEn ? 'Donate anonymously' : 'Sembunyikan nama saya' }}</span></label>
-      <div class="flex rounded-xl border border-gray-200 overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors mb-3">
+      <div class="flex rounded-xl border overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors mb-3" :class="salahTel ? '!border-red-500' : 'border-gray-200'">
         <span class="pl-3 pr-1 bg-gray-100 border-r border-gray-200 flex items-center gap-1 text-[13px] text-gray-600 flex-shrink-0">
           <select :aria-label="L.cc" class="bg-transparent outline-none cursor-pointer py-2.5" style="font-size: 13px; color: #374151" v-model="cc"><option v-for="c in codes" :key="c[1]" :value="c[1]">{{ c[0] }} {{ c[1] }}</option></select>
         </span>
@@ -166,7 +174,7 @@ function send() {
             </div>
             <div>
               <label style="font-size: 11px; color: #9ca3af; font-weight: 500" class="flex items-center gap-1">{{ L.wa }} <span style="color: var(--lime)">*</span></label>
-              <div class="flex mt-1 rounded-xl border border-gray-200 overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors">
+              <div class="flex mt-1 rounded-xl border overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors" :class="salahTel ? '!border-red-500' : 'border-gray-200'">
                 <span class="pl-3 pr-1.5 bg-gray-100 flex items-center gap-1 border-r border-gray-200 flex-shrink-0" style="color: #374151">
                   <select :aria-label="L.cc" class="bg-transparent outline-none cursor-pointer py-2.5" style="font-size: 13px; color: #374151" v-model="cc">
                     <option v-for="c in codes" :key="c[1]" :value="c[1]">{{ c[0] }} {{ c[1] }}</option>
@@ -174,7 +182,8 @@ function send() {
                 </span>
                 <input type="tel" inputmode="numeric" class="flex-1 px-3 py-2.5 outline-none min-w-0" style="font-size: 14px; color: #111; background: #f9fafb; cursor: text" placeholder="812-xxxx-xxxx" v-model="phone" />
               </div>
-              <p style="font-size: 11px; color: #9ca3af; margin-top: 4px">{{ L.waHint }}</p>
+              <p v-if="salahTel" role="alert" style="font-size: 12px; color: #dc2626; font-weight: 600; margin-top: 4px">{{ hint }}</p>
+              <p v-else style="font-size: 11px; color: #9ca3af; margin-top: 4px">{{ L.waHint }}</p>
             </div>
             <div>
               <label style="font-size: 11px; color: #9ca3af; font-weight: 500">{{ L.msg }} <span style="color: #d1d5db">{{ L.opt }}</span></label>
