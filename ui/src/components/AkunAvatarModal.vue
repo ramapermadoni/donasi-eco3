@@ -84,8 +84,12 @@ onBeforeUnmount(() => bmp.value?.close())
 </script>
 
 <template>
-  <div class="fixed inset-0 z-[70] flex items-end justify-center bg-black/40" @click="emit('close')">
-    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-5 pb-8 max-h-[85vh] overflow-y-auto" @click.stop>
+  <!-- Teleport ke body: di dalam .frame sheet ini tertutup navbar bawah; Transition appear = naik dari bawah seperti sheet lain -->
+  <Teleport to="body">
+  <Transition name="sheet" appear :duration="320">
+  <div class="fixed inset-0 z-[70] flex items-end justify-center" @click="emit('close')">
+    <div class="sheet-fond absolute inset-0 bg-black/40"></div>
+    <div class="sheet-panel relative w-full max-w-[480px] bg-white rounded-t-3xl p-5 pb-8 max-h-[85vh] overflow-y-auto" @click.stop>
       <div class="flex items-center justify-between mb-4">
         <p class="font-bold text-gray-900">{{ t('akun.avatarTitle') }}</p>
         <button :aria-label="t('akun.avatarClose')" @click="emit('close')"><Icon name="x" class="text-gray-400" style="width: 20px; height: 20px" /></button>
@@ -93,7 +97,7 @@ onBeforeUnmount(() => bmp.value?.close())
       <div class="grid grid-cols-2 gap-2 mb-4">
         <button v-for="k in ['preset', 'upload']" :key="k" class="py-2 rounded-xl text-[13px] font-bold border" :class="tab === k ? 'bg-[color:var(--lime)] border-[color:var(--lime)] text-white' : 'bg-white border-gray-200 text-gray-500'" @click="tab = k">{{ t(k === 'preset' ? 'akun.avatarTabPreset' : 'akun.avatarTabUpload') }}</button>
       </div>
-      <div v-if="tab === 'preset'" class="grid grid-cols-3 gap-3">
+      <div v-if="tab === 'preset'" class="grid grid-cols-4 gap-3">
         <button v-for="u in presets" :key="u" :disabled="busy" class="relative" @click="pick(u)">
           <img :src="u" alt="" class="w-full aspect-square rounded-full object-cover border-4" :class="[cur === u ? 'border-[color:var(--lime)]' : 'border-transparent', busy && cur !== u ? 'opacity-50' : '']" />
           <span v-if="cur === u" class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[color:var(--lime)] flex items-center justify-center"><Icon v-if="busy" name="loader" class="text-white animate-spin" style="width: 13px; height: 13px" /><Icon v-else name="check" class="text-white" style="width: 14px; height: 14px" /></span>
@@ -126,4 +130,6 @@ onBeforeUnmount(() => bmp.value?.close())
       <button v-else :disabled="busy || !file || (!bmp && !noPrev)" class="mt-4 w-full py-3 rounded-xl bg-[color:var(--lime)] text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" @click="upload"><Icon v-if="busy" name="loader" class="w-4 h-4 animate-spin" /><template v-else>{{ t('akun.avatarSave') }}</template></button>
     </div>
   </div>
+  </Transition>
+  </Teleport>
 </template>

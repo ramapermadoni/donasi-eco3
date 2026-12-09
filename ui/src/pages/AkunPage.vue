@@ -58,10 +58,11 @@ function startEdit() { draft.name = auth.user.name; draft.email = auth.user.emai
 function cancelEdit() { editing.value = false; error.value = '' }
 const saveEdit = () => run(async () => { await saveProfile({ name: draft.name.trim(), email: draft.email.trim() }); editing.value = false })
 const since = computed(() => { try { return new Date(auth.user.donorSince).toLocaleDateString(bcp(), { day: 'numeric', month: 'long', year: 'numeric' }) } catch { return '' } })
-const PRESETS = Array.from({ length: 17 }, (_, i) => `/avatars/a${String(i + 1).padStart(2, '0')}.webp`) // salinan lokal di ui/public/avatars
-// avatar bawaan: hash dari telepon/email/nama (persis defaultAvatar di sedekah.id)
+// 32 avatar profesi buatan sendiri (ui/public/avatars/profesi); daftar harus sama dengan PRESET_URLS di api/auth.py
+const PRESETS = ['01-guru-laki', '02-guru-perempuan', '03-dokter-laki', '04-dokter-perempuan', '05-perawat-laki', '06-perawat-perempuan', '07-karyawan-kantor', '08-karyawati-kantor', '09-polisi-laki', '10-polwan', '11-tentara-laki', '12-tentara-perempuan', '13-pelajar-laki', '14-pelajar-perempuan', '15-ustadz', '16-ustadzah', '17-mahasiswa', '18-mahasiswi', '19-pekerja-konstruksi-laki', '20-pekerja-konstruksi-perempuan', '21-muslim-koko', '22-muslimah-syari', '23-satpam-laki', '24-satpam-perempuan', '25-kasual-laki', '26-kasual-perempuan', '27-pengusaha-laki', '28-pengusaha-perempuan', '29-kurir-laki', '30-kurir-perempuan', '31-atlet-laki', '32-atlet-perempuan'].map((n) => `/avatars/profesi/${n}.webp`)
+// avatar bawaan: hash dari telepon/email/nama
 function defaultAvatar(seed) { let a = 0; for (let i = 0; i < seed.length; i++) a = (31 * a + seed.charCodeAt(i)) | 0; return PRESETS[Math.abs(a) % PRESETS.length] }
-const avatar = computed(() => auth.user?.avatarUrl || defaultAvatar(String(auth.user?.phone || auth.user?.email || auth.user?.name || 'u')))
+const avatar = computed(() => (auth.user?.avatarUrl && !/^\/avatars\/a\d\d\.webp$/.test(auth.user.avatarUrl) ? auth.user.avatarUrl : '') || defaultAvatar(String(auth.user?.phone || auth.user?.email || auth.user?.name || 'u')))
 const doas = computed(() => auth.user?.doas || [])
 const doaShown = ref(5)
 

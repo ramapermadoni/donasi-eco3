@@ -365,9 +365,17 @@ class TestApi(IntegrationTestCase):
 		from types import SimpleNamespace
 
 		self.new_donor()
-		preset = "/avatars/a01.webp"
+		import os
+
+		# daftar server harus sama persis dengan berkas yang dikirim (tidak ada nama tanpa gambar, tidak ada gambar tanpa nama)
+		folder = frappe.get_app_path("donasionline", "public", "ui", "avatars", "profesi")
+		ada = {f"/avatars/profesi/{f}" for f in os.listdir(folder) if f.endswith(".webp")}
+		self.assertEqual(auth.PRESET_URLS, ada)
+		self.assertEqual(len(ada), 32)
+		self.assertEqual(auth._user_json(SimpleNamespace(name="D", full_name="x", phone="1", email=None, avatar_url="/avatars/a05.webp"))["avatarUrl"], None)  # avatar lama dianggap belum memilih
+		preset = "/avatars/profesi/01-guru-laki.webp"
 		self.assertEqual(auth.set_avatar(preset=preset)["avatarUrl"], preset)
-		for bad in ("https://evil.example/x.webp", "/avatars/a18.webp", "/avatars/../x.webp", "javascript:alert(1)", "", None):
+		for bad in ("https://evil.example/x.webp", "/avatars/a01.webp", "/avatars/profesi/99-lain.webp", "/avatars/profesi/../x.webp", "javascript:alert(1)", "", None):
 			with self.assertRaises(frappe.ValidationError):
 				auth.set_avatar(preset=bad)
 

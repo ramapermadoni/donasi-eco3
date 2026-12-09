@@ -33,7 +33,7 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 | POST /api/auth/register | auth.register_donor | tamu | name, phone, email, birthdate, city, job, goal, source, cf_token | Donor, User (tulis) | membuat User Website + Donor |
 | POST /api/auth/logout | auth.logout | login | - | - | |
 | POST /api/auth/delete-account | auth.delete_account | login | confirm="HAPUS" | Donor, Donation, Doa Amin, Jadwal Rutin, User | anonimkan, kosongkan pesan doa, batalkan jadwal, hapus avatar |
-| POST /api/donor/avatar | auth.set_avatar | login | preset atau berkas (FormData) | File, Donor | preset `/avatars/a01..a17.webp`; unggahan maks 2 MB, dicek magic byte |
+| POST /api/donor/avatar | auth.set_avatar | login | preset atau berkas (FormData) | File, Donor | preset `/avatars/profesi/*.webp` (32 gambar, daftar tertutup); unggahan maks 2 MB, dicek magic byte |
 | GET /api/auth/google/status | auth.google_status | tamu | - | - | selalu `enabled=false` |
 
 ### 1.2 Donor (`donor.py`, `gamification.py`, `notification.py`)

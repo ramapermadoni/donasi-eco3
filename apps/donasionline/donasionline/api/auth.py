@@ -35,7 +35,8 @@ def _csrf():
 
 
 def _user_json(d):
-	return {"id": d.name, "name": d.full_name, "phone": d.phone, "email": d.email, "avatarUrl": d.avatar_url}
+	avatar = d.avatar_url if d.avatar_url and not AVATAR_LAMA_RE.match(d.avatar_url) else None
+	return {"id": d.name, "name": d.full_name, "phone": d.phone, "email": d.email, "avatarUrl": avatar}
 
 
 @frappe.whitelist(allow_guest=True)
@@ -158,7 +159,42 @@ def delete_account(confirm=None):
 	return {"ok": True}
 
 
-PRESET_RE = re.compile(r"^/avatars/a(0[1-9]|1[0-7])\.webp$")  # salinan lokal di ui/public/avatars
+# Avatar bawaan: 32 gambar profesi buatan sendiri di ui/public/avatars/profesi (daftar tertutup, bukan pola bebas)
+PRESET_URLS = frozenset(f"/avatars/profesi/{n}.webp" for n in (
+	'01-guru-laki',
+	'02-guru-perempuan',
+	'03-dokter-laki',
+	'04-dokter-perempuan',
+	'05-perawat-laki',
+	'06-perawat-perempuan',
+	'07-karyawan-kantor',
+	'08-karyawati-kantor',
+	'09-polisi-laki',
+	'10-polwan',
+	'11-tentara-laki',
+	'12-tentara-perempuan',
+	'13-pelajar-laki',
+	'14-pelajar-perempuan',
+	'15-ustadz',
+	'16-ustadzah',
+	'17-mahasiswa',
+	'18-mahasiswi',
+	'19-pekerja-konstruksi-laki',
+	'20-pekerja-konstruksi-perempuan',
+	'21-muslim-koko',
+	'22-muslimah-syari',
+	'23-satpam-laki',
+	'24-satpam-perempuan',
+	'25-kasual-laki',
+	'26-kasual-perempuan',
+	'27-pengusaha-laki',
+	'28-pengusaha-perempuan',
+	'29-kurir-laki',
+	'30-kurir-perempuan',
+	'31-atlet-laki',
+	'32-atlet-perempuan',
+))
+AVATAR_LAMA_RE = re.compile(r"^/avatars/a\d\d\.webp$")  # 17 avatar lama (dihentikan): dianggap belum memilih
 AVATAR_MAX = 2 * 1024 * 1024
 AVATAR_TYPES = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png"}
 
@@ -196,7 +232,7 @@ def set_avatar(preset=None):
 		name = f"avatar-{secrets.token_urlsafe(12)}.{ext}"
 		doc = frappe.get_doc({"doctype": "File", "file_name": name, "content": data, "is_private": 0}).insert(ignore_permissions=True)
 		url = doc.file_url
-	elif preset and PRESET_RE.match(preset):
+	elif preset in PRESET_URLS:
 		url = preset
 	else:
 		frappe.throw(_("Foto tidak valid"), frappe.ValidationError)

@@ -16,7 +16,7 @@ Kolom Status: **TERUJI** (ada tes yang lulus), **KODE** (ada di kode, belum diuj
 | Izin | method baca publik `allow_guest`; method pribadi memerlukan login dan memeriksa kepemilikan (jadwal, sesi, klaim); `simulate_paid` hanya System Manager/Petugas Donasi | TERUJI |
 | HTML dari konten | disanitasi dengan `clean_html` Frappe pada keluaran (deskripsi kampanye, penyaluran, artikel, legal) | KODE; belum ada tes dengan payload `<script>` |
 | Penghapusan akun | anonimkan Donor, putus tautan donasi, **kosongkan pesan doa** (`Donation.message`) dan nama pelaku di Doa Amin, batalkan Jadwal Rutin, hapus berkas avatar, nonaktifkan User; catatan keuangan tetap (kewajiban pembukuan) | TERUJI. Kebijakan hukum retensi data keuangan perlu dikonfirmasi |
-| Avatar | preset hanya `/avatars/a01..a17.webp` (regex); unggahan maks 2 MB, jenis dicek dari byte awal (bukan ekstensi/Content-Type), berkas publik bernama acak | TERUJI |
+| Avatar | preset hanya 32 berkas `/avatars/profesi/*.webp` (daftar tertutup, bukan pola); unggahan maks 2 MB, jenis dicek dari byte awal (bukan ekstensi/Content-Type), berkas publik bernama acak | TERUJI |
 | Privasi doa | API publik selalu memasok doa dari server; nama donor disamarkan di server (`mask_name`); donasi anonim tidak membuka nama; amin maks 10 per pelaku | TERUJI |
 | Moderasi doa | `doa.sembunyikan/tampilkan` hanya Petugas Donasi/System Manager; alasan wajib; tercatat (oleh, pada); doa tersembunyi hilang dari semua API publik | TERUJI. Belum ada penyaringan otomatis (nomor telepon, tautan) dan donor tidak diberi tahu |
 | Gerbang wakaf (F4) | donasi wakaf ditolak di `donation.create` bila tidak ada nazhir (Titipan: Mitra bernomor BWI; Dikelola: lembaga terdaftar + nomor) | TERUJI |
