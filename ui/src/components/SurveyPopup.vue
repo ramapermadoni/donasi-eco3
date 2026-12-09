@@ -64,7 +64,7 @@ onBeforeUnmount(() => { cancelled = true; timers.forEach(clearTimeout) })
           <button type="button" :aria-label="t('survey.close')" class="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" @click="close"><Icon name="x" style="font-size: 18px" /></button>
 
           <div class="absolute left-1/2 -translate-x-1/2 z-10" style="top: -52px">
-            <img :src="data.imageUrl ? encodeURI(data.imageUrl) : '/review-kepuasan-pelanggan.png'" :alt="t('survey.imageAlt')" width="116" height="116" class="drop-shadow-lg" style="object-fit: contain" />
+            <img :src="data.imageUrl ? encodeURI(data.imageUrl) : '/review-kepuasan-biru.png'" :alt="t('survey.imageAlt')" width="116" height="116" class="drop-shadow-lg" style="object-fit: contain" />
           </div>
 
           <div v-if="done" class="py-8 text-center">
