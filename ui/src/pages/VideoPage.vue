@@ -25,7 +25,11 @@ let io = null
 function playOnly(i) { els.value.forEach((v, n) => { if (!v) return; if (n === i) { v.muted = muted.value; putar(n) } else v.pause() }) }
 // Autoplay bisa ditolak peramban (mis. Mode Daya Rendah iPhone): tampilkan tombol putar, bukan layar hitam saja.
 function putar(i) { els.value[i]?.play().catch((e) => { if (e.name === 'NotAllowedError' && items.value[i]) items.value[i].ditahan = true }) }
-function toggleMute() { muted.value = !muted.value; els.value.forEach((v) => v && (v.muted = muted.value)) }
+// Ikon kilat di tengah layar (seperti Reels/Shorts): muncul sebentar saat video diputar lagi atau suara diganti.
+const kilat = ref(null)
+let kilatTimer
+function tampilKilat(jenis) { kilat.value = { jenis, k: Date.now() }; clearTimeout(kilatTimer); kilatTimer = setTimeout(() => (kilat.value = null), 750) }
+function toggleMute() { muted.value = !muted.value; els.value.forEach((v) => v && (v.muted = muted.value)); tampilKilat(muted.value ? 'bisu' : 'suara') }
 const REAL = import.meta.env.VITE_REAL_API !== '0'
 const toast = ref('')
 function say(m) { toast.value = m; setTimeout(() => (toast.value = ''), 1800) }
@@ -122,7 +126,15 @@ async function layarPenuh(i) {
     el.play().catch(() => {})
   } catch (e) { /* peramban menolak: abaikan */ }
 }
-function tap(i) { const el = els.value[i]; el && (el.paused ? putar(i) : el.pause()) }
+// Video aktif dijeda (pengguna, atau peramban menolak memutar): tampilkan tombol putar. Video yang dijeda karena digulir pergi diabaikan.
+function jedaOleh(i) { const el = els.value[i]; if (i === aktif.value && el && !el.ended && items.value[i]) items.value[i].ditahan = true }
+// Ketuk video: jeda (tombol putar besar tetap tampil) atau putar lagi (ikon kilat sebentar).
+function tap(i) {
+  const el = els.value[i]
+  if (!el) return
+  if (el.paused) { putar(i); if (items.value[i]) items.value[i].ditahan = false; tampilKilat('putar') }
+  else { el.pause(); if (items.value[i]) items.value[i].ditahan = true }
+}
 
 onMounted(async () => {
   muatState()
@@ -139,7 +151,7 @@ onMounted(async () => {
   const target = q && root.value.querySelector('#video-' + CSS.escape(q))
   if (target) root.value.scrollTop = target.offsetTop
 })
-onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.pause()) })
+onBeforeUnmount(() => { clearTimeout(kilatTimer); io && io.disconnect(); els.value.forEach((v) => v && v.pause()) })
 </script>
 
 <template>
@@ -150,17 +162,19 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
         <section v-for="(v, i) in items" :id="'video-' + v.id" :key="v.id" :data-i="i" class="relative h-[100dvh] snap-start flex items-center justify-center max-w-[480px] mx-auto">
           <div class="h-full w-full flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none;overscroll-behavior-x:contain">
             <div class="min-w-full h-full snap-center flex justify-center bg-black" :class="v.mendatar ? 'flex-col items-center' : ''" :style="v.tegak ? '' : 'padding-bottom:calc(5.25rem + env(safe-area-inset-bottom))'">
-              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="w-full" :class="v.tegak ? 'h-full object-cover' : v.mendatar ? 'h-auto max-h-full object-contain' : 'h-full object-contain'" muted loop playsinline preload="metadata" @click="tap(i)" @loadedmetadata="ukur(v, $event)" @timeupdate="onTime(i, $event)" @playing="v.ditahan = false"></video>
+              <video :ref="(el) => (els[i] = el)" :src="v.src" :poster="v.poster || undefined" class="w-full" :class="v.tegak ? 'h-full object-cover' : v.mendatar ? 'h-auto max-h-full object-contain' : 'h-full object-contain'" muted loop playsinline preload="metadata" @click="tap(i)" @loadedmetadata="ukur(v, $event)" @timeupdate="onTime(i, $event)" @playing="v.ditahan = false" @pause="jedaOleh(i)"></video>
               <button v-if="v.mendatar" :aria-label="t('video.fullscreen')" class="self-start ml-3 mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/15 text-white font-semibold active:scale-95 transition-transform" style="font-size:11px;border-radius:9999px" @click="layarPenuh(i)">
                 <Icon name="maximize" style="width:13px;height:13px;stroke-width:2.5" /><span>{{ t('video.fullscreen') }}</span>
               </button>
             </div>
           </div>
-          <div v-if="v.ditahan" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <button data-t="putar" aria-label="Putar video" class="pointer-events-auto w-[72px] h-[72px] rounded-full flex items-center justify-center active:scale-90 transition-transform" style="background:rgba(0,0,0,0.55)" @click="tap(i)">
-              <svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-            </button>
-          </div>
+          <Transition name="jeda">
+            <div v-if="v.ditahan && aktif === i" class="absolute inset-0 flex items-center justify-center pointer-events-none" style="background: rgba(0, 0, 0, 0.18)">
+              <button data-t="putar" aria-label="Putar video" class="jeda-tombol pointer-events-auto w-[76px] h-[76px] rounded-full flex items-center justify-center active:scale-90 transition-transform" @click="tap(i)">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="#fff" aria-hidden="true" style="margin-left: 4px"><path d="M8 5v14l11-7z" /></svg>
+              </button>
+            </div>
+          </Transition>
         </section>
       </div>
       <div v-if="kini" class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] h-[100dvh] z-10 pointer-events-none">
@@ -179,10 +193,17 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
             </button>
           </div>
 
-          <button :aria-label="t('video.tapToUnmute')" class="pointer-events-auto absolute top-4 right-4 z-20 inline-flex items-center gap-1 px-2 py-1 bg-white active:scale-95 transition-transform" :class="{ 'animate-pulse': muted }" style="box-shadow:0 2px 10px rgba(0,0,0,0.3)" @click="toggleMute">
-            <Icon :name="muted ? 'micOff' : 'mic'" style="width:13px;height:13px;stroke-width:2.5" :style="{ color: muted ? '#dc2626' : '#16a34a' }" />
-            <span class="font-bold" :style="{ fontSize: '11px', color: muted ? '#dc2626' : '#16a34a' }">Audio: {{ muted ? 'OFF' : 'ON' }}</span>
+          <button data-t="audio" :aria-label="muted ? t('video.tapToUnmute') : 'Matikan suara'" :aria-pressed="!muted" class="suara-tombol pointer-events-auto absolute top-4 right-4 z-20 w-10 h-10 rounded-full flex items-center justify-center text-white active:scale-90 transition-transform" :class="{ 'suara-bisu': muted }" @click="toggleMute">
+            <Icon :name="muted ? 'volumeX' : 'volume2'" style="width: 20px; height: 20px; stroke-width: 2.2" />
           </button>
+
+          <!-- ikon kilat di tengah: putar / suara -->
+          <div v-if="kilat" :key="kilat.k" class="kilat absolute inset-0 flex items-center justify-center">
+            <span class="kilat-ikon w-[84px] h-[84px] rounded-full flex items-center justify-center text-white">
+              <svg v-if="kilat.jenis === 'putar'" viewBox="0 0 24 24" width="38" height="38" fill="#fff" aria-hidden="true" style="margin-left: 4px"><path d="M8 5v14l11-7z" /></svg>
+              <Icon v-else :name="kilat.jenis === 'bisu' ? 'volumeX' : 'volume2'" style="width: 38px; height: 38px; stroke-width: 2" />
+            </span>
+          </div>
 
           <div class="absolute inset-x-0 bottom-24 z-10 text-white">
             <div class="pl-4 pr-20">
@@ -244,3 +265,19 @@ onBeforeUnmount(() => { io && io.disconnect(); els.value.forEach((v) => v && v.p
   </div>
   <BottomNav hide-fab />
 </template>
+
+<style>
+.suara-tombol, .jeda-tombol, .kilat-ikon { background: rgba(20, 20, 24, 0.42); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); }
+.suara-tombol { position: absolute; }
+.suara-bisu::after { content: ''; position: absolute; inset: -4px; border-radius: 9999px; border: 2px solid rgba(255, 255, 255, 0.55); animation: suara-denyut 1.8s ease-out infinite; pointer-events: none; }
+@keyframes suara-denyut { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.45); opacity: 0; } }
+.kilat { pointer-events: none; }
+.kilat-ikon { animation: kilat-muncul 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+@keyframes kilat-muncul { 0% { opacity: 0; transform: scale(0.6); } 25% { opacity: 1; transform: scale(1.08); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.2); } }
+.jeda-enter-active { transition: opacity 0.18s ease; }
+.jeda-leave-active { transition: opacity 0.12s ease; }
+.jeda-enter-from, .jeda-leave-to { opacity: 0; }
+.jeda-enter-active .jeda-tombol { animation: kilat-pop 0.28s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes kilat-pop { from { transform: scale(0.7); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .suara-bisu::after, .kilat-ikon, .jeda-enter-active .jeda-tombol { animation: none; } .kilat-ikon { opacity: 1; } }
+</style>
