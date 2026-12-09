@@ -29,7 +29,7 @@ def methods():
 	if gateway.provider() in ("xendit", "pivot"):  # QRIS universal: beri tahu donatur e-wallet apa saja yang bisa memindainya
 		for x in out:
 			if x["code"] == "qris":
-				x["name"] = "QRIS (GoPay, OVO, DANA, ShopeePay, m-banking)"
+				x["note"] = "Bisa dari GoPay, OVO, DANA, ShopeePay, atau m-banking"
 	return {"methods": out}
 
 

@@ -126,7 +126,7 @@ function send() {
       <p class="text-[12px] font-semibold text-gray-700 mb-2">{{ L.method }}</p>
       <button type="button" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl mb-3 transition-all active:scale-[0.99]" style="border: 2px solid var(--lime-dark); background: #f0f6fc" @click="methodOpen = true">
         <img v-if="chosen" :src="logo(chosen)" :alt="chosen.name" class="w-7 h-7 object-contain rounded" />
-        <span class="text-[13px] font-bold text-[color:var(--lime-text)] flex-1 text-left">{{ method || L.select }}</span>
+        <span class="flex-1 text-left min-w-0"><span class="block text-[13px] font-bold text-[color:var(--lime-text)]">{{ method || L.select }}</span><span v-if="chosen?.note" class="block text-[10.5px] font-medium text-gray-500 leading-snug">{{ chosen.note }}</span></span>
         <Icon name="chevronRight" class="w-4 h-4 flex-shrink-0" style="color: var(--lime-dark)" />
       </button>
       <input class="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-50 focus:border-[color:var(--lime-dark)] transition-colors text-[14px] mb-2" type="text" data-t="nama" :class="salahNama ? '!border-red-500' : ''" :placeholder="isEn ? 'Full name *' : 'Nama donatur *'" v-model="name" />
@@ -170,7 +170,7 @@ function send() {
           <p style="font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 10px">{{ L.method }}</p>
           <button class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all active:scale-[0.99]" style="border: 2px solid var(--lime-dark); background: #f0f6fc" @click="methodOpen = true">
             <div v-if="chosen" class="relative w-10 h-7 flex-shrink-0"><img :src="logo(chosen)" :alt="chosen.name" class="absolute inset-0 w-full h-full object-contain" /></div>
-            <span style="font-size: 13px; font-weight: 700; color: var(--lime-text); flex: 1; text-align: left">{{ method || L.select }}</span>
+            <span style="flex: 1; text-align: left; min-width: 0"><span style="display: block; font-size: 13px; font-weight: 700; color: var(--lime-text)">{{ method || L.select }}</span><span v-if="chosen?.note" style="display: block; font-size: 10.5px; font-weight: 500; color: #6b7280; line-height: 1.3">{{ chosen.note }}</span></span>
             <Icon name="chevronRight" class="w-4 h-4 flex-shrink-0" style="color: var(--lime-dark)" />
           </button>
         </div>
@@ -230,6 +230,7 @@ function send() {
                 <div class="flex-1 min-w-0 text-left">
                   <span :style="'font-size:13px;font-weight:600;display:block;color:' + (diLuarBatas(m, amount) ? '#9ca3af' : methodCode === m.code ? 'var(--lime-text)' : '#374151')">{{ m.name }}</span>
                   <span v-if="diLuarBatas(m, amount)" style="font-size: 10px; color: #9ca3af">{{ amount < minFor(m) ? t('paymentModal.min', { amount: rp(minFor(m)) }) : (isEn ? 'Max ' : 'Maks. ') + rp(m.maxAmount) }}</span>
+                  <span v-else-if="m.note" style="display: block; font-size: 10.5px; color: #6b7280; line-height: 1.3">{{ m.note }}</span>
                 </div>
                 <span v-if="methodCode === m.code && !(diLuarBatas(m, amount))" class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--lime-dark)"><Icon name="check" class="w-3 h-3 text-white" /></span>
               </button>

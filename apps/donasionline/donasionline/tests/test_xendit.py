@@ -64,7 +64,8 @@ class TestXendit(IntegrationTestCase):
 			self.assertNotIn(tak, kode)
 		self.assertTrue(all(gateway.xendit_didukung(k) for k in kode))
 		qris = [m for m in payment.methods()["methods"] if m["code"] == "qris"][0]
-		self.assertIn("GoPay", qris["name"])  # QRIS bisa dipindai dari GoPay
+		self.assertEqual(qris["name"], "QRIS")
+		self.assertIn("GoPay", qris["note"])  # QRIS bisa dipindai dari GoPay
 		with self.assertRaises(frappe.ValidationError):
 			payment.create(self._donasi(), "gopay")
 
