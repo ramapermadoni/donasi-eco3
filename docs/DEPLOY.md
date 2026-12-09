@@ -73,6 +73,8 @@ Gambar PNG/JPG/BMP/TIFF yang diunggah ke DocType konten otomatis menjadi WebP (m
 ## Pembaruan
 Ambil perubahan app, `bench --site SITE migrate`, `bench restart` (Docker: rebuild image, `docker compose up -d`, `docker compose restart frontend`). Patch di `patches.txt` berjalan otomatis saat migrate. Cadangkan DB sebelum migrate.
 
+> Daftar lengkap isian yang harus diisi di server baru: [PENGISIAN-SERVER.md](PENGISIAN-SERVER.md).
+
 ## Penyedia pembayaran (Midtrans / Xendit / Pivot)
 
 Pilih di **Pengaturan Donasi > Pembayaran > Penyedia pembayaran**; bagian isian muncul sesuai pilihan.
