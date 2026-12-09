@@ -80,7 +80,6 @@
    "fieldname": "is_simulasi",
    "fieldtype": "Check",
    "label": "Transaksi Simulasi",
-   "default": "0",
    "read_only": 1,
    "no_copy": 1,
    "in_list_view": 1,
@@ -415,6 +414,6 @@
  "links": [],
  "autoname": "format:DON-{#####}",
  "title_field": "gateway_order_id",
- "modified": "2026-12-09 09:00:00.000000",
+ "modified": "2026-12-09 10:00:00.000000",
  "creation": "2026-11-22 10:00:00.000000"
 }

@@ -630,6 +630,8 @@ class TestApi(IntegrationTestCase):
 
 	def test_simulasi_lunas(self):
 		"""Tombol Simulasikan Lunas: hanya petugas, hanya di luar mode produksi; transaksinya bertanda, termasuk di jurnal."""
+		# "default" pada isian Check membuat daftar Desk otomatis memfilter = 0, sehingga transaksi simulasi tersembunyi
+		self.assertFalse(frappe.get_meta("Donation").get_field("is_simulasi").default)
 		try:
 			frappe.db.set_single_value("Pengaturan Donasi", {"posting_enabled": 1, "peran_platform": "A - Amil/PUB berizin"})
 			d = donation.by_public_id(self.make_donation(amount=25000))
