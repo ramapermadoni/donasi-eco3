@@ -165,7 +165,7 @@ async function submit() {
               <label class="block text-sm font-medium text-gray-700 mb-1.5">Metode Pembayaran</label>
               <button v-if="!mObj" type="button" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all active:scale-[0.99]" style="border: 1.5px solid #e5e7eb; background: #fafafa" @click="openModal"><span class="text-[13px] font-semibold text-gray-500 flex-1 text-left">Pilih metode pembayaran</span><Icon name="chevronRight" class="w-4 h-4 flex-shrink-0 text-gray-400" /></button>
               <button v-else type="button" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all active:scale-[0.99]" style="border: 2px solid var(--lime-dark); background: color-mix(in srgb, var(--lime) 8%, white)" @click="openModal"><img :src="logo(mObj)" :alt="mObj.name" class="w-7 h-7 object-contain rounded" /><span class="text-[13px] font-bold flex-1 text-left" style="color: var(--lime-text)">{{ mObj.name }}</span><Icon name="check" class="w-4 h-4 flex-shrink-0" style="color: var(--lime-dark)" /></button>
-              <p v-if="mObj && amount < min" class="mt-1.5 text-[11px] text-amber-600">Metode ini minimal {{ rpn(min) }}. Pilih QRIS/e-wallet untuk nominal kecil.</p>
+              <p v-if="mObj && amount < min" class="mt-1.5 text-[11px] text-[#005399]">Metode ini minimal {{ rpn(min) }}. Pilih QRIS/e-wallet untuk nominal kecil.</p>
             </div>
             <label class="flex items-center gap-2 text-sm text-gray-600"><input v-model="f.anon" class="accent-[var(--lime-dark)]" type="checkbox" /> Tampilkan sebagai anonim (Hamba Allah)</label>
             <div v-if="err" class="rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5">{{ err }}</div>

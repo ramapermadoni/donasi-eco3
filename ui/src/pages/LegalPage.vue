@@ -37,7 +37,7 @@ function onClick(e) {
       <div class="max-w-[640px] mx-auto">
         <header class="mb-6"><h1 class="text-2xl font-bold text-gray-900">{{ doc.title }}</h1><p class="mt-1 text-sm text-gray-500">{{ doc.subtitle }}</p></header>
         <article :class="['lg-art2', page === 'hapus-akun' && 'lg-bold']" class="rounded-2xl bg-white border border-gray-100 p-5 shadow-sm text-sm leading-relaxed text-gray-700" @click="onClick">
-          <div v-if="doc.note" data-note class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 mb-6"><p class="text-xs text-amber-800 leading-relaxed" v-html="doc.note"></p></div>
+          <div v-if="doc.note" data-note class="rounded-xl bg-[#f0f6fc] border border-[#bfd7ee] px-4 py-3 mb-6"><p class="text-xs text-[#003a6e] leading-relaxed" v-html="doc.note"></p></div>
           <div class="lgb" v-html="doc.html"></div>
           <p v-if="doc.updated" class="upd">{{ isEn ? 'Last updated' : 'Terakhir diperbarui' }}: {{ doc.updated }}</p>
         </article>

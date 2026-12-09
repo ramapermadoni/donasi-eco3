@@ -109,7 +109,7 @@ async function submit() {
         <span v-else class="text-[13px] font-semibold text-gray-500 flex-1 text-left">Pilih metode pembayaran</span>
         <Icon name="chevronRight" class="w-4 h-4 flex-shrink-0 text-gray-400" />
       </button>
-      <p v-if="sel && !okMin" class="mt-1.5 text-[11px] text-amber-600">Metode ini minimal {{ rp(minAmt) }}. Pilih QRIS/e-wallet untuk nominal kecil.</p>
+      <p v-if="sel && !okMin" class="mt-1.5 text-[11px] text-[#005399]">Metode ini minimal {{ rp(minAmt) }}. Pilih QRIS/e-wallet untuk nominal kecil.</p>
     </div>
     <label class="flex items-center gap-2 text-sm text-gray-600"><input v-model="anon" type="checkbox" class="accent-[color:var(--lime)]" /> Tampilkan sebagai anonim (Hamba Allah)</label>
     <div v-if="err" class="rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5">{{ err }}</div>

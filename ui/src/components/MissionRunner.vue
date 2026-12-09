@@ -114,10 +114,10 @@ async function share() {
 
   <!-- expired -->
   <div v-else-if="state === 'expired'" class="text-center py-10">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock3 w-12 h-12 mx-auto text-amber-500"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16.5 12" /></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock3 w-12 h-12 mx-auto text-[#2f7fc4]"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16.5 12" /></svg>
     <h2 class="mt-3 text-lg font-bold text-gray-900">Waktu misi sudah habis</h2>
     <p class="mt-2 text-sm text-gray-500 px-5">Voucher sudah otomatis dikembalikan agar dapat digunakan orang lain. Kamu bisa mulai lagi jika stok masih tersedia.</p>
-    <p v-if="err" class="mt-2 text-xs text-amber-700">{{ err }}</p>
+    <p v-if="err" class="mt-2 text-xs text-[#004680]">{{ err }}</p>
     <button class="mt-6 px-6 py-3 rounded-xl bg-[color:var(--lime)] text-white font-bold text-sm inline-flex items-center gap-2 disabled:opacity-50" :disabled="busy" @click="start"><Icon name="rotate" class="w-4 h-4" /> {{ busy ? 'Menyiapkan…' : 'Mulai Lagi' }}</button>
   </div>
 
@@ -150,7 +150,7 @@ async function share() {
         </div>
         <div class="text-right">
           <p class="text-[10px] uppercase tracking-wide text-gray-400 font-bold">Voucher ditahan</p>
-          <p class="mt-0.5 text-sm font-bold" :class="holdLeft <= 60 ? 'text-amber-600' : 'text-gray-800'">{{ mmss(holdLeft) }}</p>
+          <p class="mt-0.5 text-sm font-bold" :class="holdLeft <= 60 ? 'text-[#005399]' : 'text-gray-800'">{{ mmss(holdLeft) }}</p>
         </div>
       </div>
       <div class="mt-2.5 h-1.5 rounded-full bg-gray-200 overflow-hidden">
@@ -189,7 +189,7 @@ async function share() {
     </div>
 
     <button v-if="state === 'active' && m.type === 'TAP_COUNTER'" type="button" class="mb-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border" :class="rhythm ? 'border-[#b9d4ee] bg-[#f0f6fc] text-[#005399]' : 'border-gray-200 text-gray-400'" @click="rhythm = !rhythm"><Icon name="sparkles" class="w-3.5 h-3.5" /> {{ rhythm ? 'Ritme lembut aktif' : 'Aktifkan panduan ritme' }}</button>
-    <div v-if="err" class="mb-4 mx-auto max-w-xs rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-2.5">{{ err }}</div>
+    <div v-if="err" class="mb-4 mx-auto max-w-xs rounded-xl bg-[#f0f6fc] border border-[#bfd7ee] text-[#003a6e] text-sm px-4 py-2.5">{{ err }}</div>
 
     <template v-if="state === 'idle'">
       <div class="rounded-xl bg-[#f0f6fc] border border-[#c7dcf0] px-4 py-3 mb-5 mx-auto max-w-xs text-sm text-gray-600">Tuntaskan kebaikan ini → sedekah <b class="text-[color:var(--lime-text)]">{{ money(m.voucherAmount) }}</b> mengalir atas namamu ke <b>{{ m.campaignTitle }}</b>.</div>

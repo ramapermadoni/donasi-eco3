@@ -14,7 +14,7 @@ const emit = defineEmits(['close'])
 const router = useRouter()
 
 const AMIN_KEY = 'dtp_doa_amins'
-const COLORS = ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#ef4444']
+const COLORS = ['#0e8bf2', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#ef4444']
 const GRAD = 'linear-gradient(135deg, var(--lime) 0%, var(--lime-dark) 100%)'
 const GLOW = '0 4px 12px color-mix(in srgb, var(--lime) 30%, transparent)'
 

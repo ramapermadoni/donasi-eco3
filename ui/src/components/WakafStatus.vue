@@ -27,7 +27,7 @@ const day = (d) => new Date(d).toLocaleDateString(isEn.value ? 'en-GB' : 'id-ID'
   <section v-if="st" class="rounded-2xl bg-white border border-gray-200 p-4" aria-live="polite">
     <div class="flex items-center justify-between gap-3">
       <p class="text-[15px] font-bold text-gray-900">{{ t('wakafStatus.title') }}</p>
-      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" :style="st.open ? 'background:#e6f0fa;color:#005399' : 'background:#fef3c7;color:#92400e'">{{ st.open ? t('wakafStatus.open') : t('wakafStatus.closed') }}</span>
+      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" :style="st.open ? 'background:#e6f0fa;color:#005399' : 'background:#c9e5fc;color:#0e5792'">{{ st.open ? t('wakafStatus.open') : t('wakafStatus.closed') }}</span>
     </div>
 
     <p v-if="!st.open" class="mt-2 text-[13px] text-gray-600 leading-relaxed">{{ t('wakafStatus.closedNote') }}</p>

@@ -185,11 +185,11 @@ onBeforeUnmount(() => {
                 <svg viewBox="0 0 200 230" role="img" aria-label="Jar berisi gulungan ayat warna-warni" class="block w-full h-auto overflow-visible" data-jar-art>
                   <ellipse cx="100" cy="222" rx="70" ry="6" fill="#1a1a1a" opacity=".1" />
                   <g ref="cork" data-jar-cork style="transform-box: fill-box; transform-origin: 50% 100%">
-                    <rect x="58" y="6" width="84" height="34" rx="8" fill="#C99A63" />
+                    <rect x="58" y="6" width="84" height="34" rx="8" fill="#639bc9" />
                     <g fill="#000" opacity=".14"><circle cx="74" cy="18" r="2" /><circle cx="96" cy="27" r="2.5" /><circle cx="120" cy="15" r="2" /><circle cx="130" cy="30" r="1.8" /></g>
                   </g>
                   <rect x="52" y="38" width="96" height="18" rx="5" fill="#FFFFFF" stroke="#c7dcf0" stroke-width="2" />
-                  <path d="M50 50 C 80 57, 120 57, 150 50" fill="none" stroke="#B88A57" stroke-width="2.5" />
+                  <path d="M50 50 C 80 57, 120 57, 150 50" fill="none" stroke="#578cb8" stroke-width="2.5" />
                   <rect x="30" y="54" width="140" height="162" rx="26" fill="#FFFFFF" stroke="#c7dcf0" stroke-width="2" />
                   <template v-if="data">
                     <g v-for="(s, n) in STICKS" :key="n" :transform="`translate(${s[0]} ${s[1]}) rotate(${s[2]} 28 4)`">

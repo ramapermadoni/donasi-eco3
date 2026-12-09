@@ -77,12 +77,12 @@ watch([heroEl, cvEl, levels, () => lv.value.currentIndex], ([t, a, e, r], _o, on
   function j() {
     if (!u || !d || !l) return
     l.clearRect(0, 0, u, d)
-    for (const e2 of m) { l.globalAlpha = Math.max(.12, .85 * e2.a); l.fillStyle = '#fff6ea'; l.beginPath(); l.arc(e2.x, e2.y, e2.r, 0, 6.283); l.fill() }
+    for (const e2 of m) { l.globalAlpha = Math.max(.12, .85 * e2.a); l.fillStyle = '#ebf5fe'; l.beginPath(); l.arc(e2.x, e2.y, e2.r, 0, 6.283); l.fill() }
     l.globalAlpha = 1
     const t2 = gg(-150, 2), a2 = gg(150, 2), i2 = gg(-150, 2600), s2 = gg(150, 2600)
     l.fillStyle = '#221a30'; l.beginPath(); l.moveTo(t2.x, t2.y); l.lineTo(a2.x, a2.y); l.lineTo(s2.x, s2.y); l.lineTo(i2.x, i2.y); l.closePath(); l.fill()
-    l.strokeStyle = 'rgba(255,194,75,.25)'; l.lineWidth = 1.3; l.beginPath(); l.moveTo(t2.x, t2.y); l.lineTo(i2.x, i2.y); l.moveTo(a2.x, a2.y); l.lineTo(s2.x, s2.y); l.stroke()
-    l.fillStyle = '#FFC24B'
+    l.strokeStyle = 'rgba(84,173,246,.25)'; l.lineWidth = 1.3; l.beginPath(); l.moveTo(t2.x, t2.y); l.lineTo(i2.x, i2.y); l.moveTo(a2.x, a2.y); l.lineTo(s2.x, s2.y); l.stroke()
+    l.fillStyle = '#54adf6'
     for (let e2 = 0; e2 < 46; e2++) {
       const t3 = 90 * e2 - b % 90
       if (t3 > 2 && t3 < 2600) {
@@ -100,25 +100,25 @@ watch([heroEl, cvEl, levels, () => lv.value.currentIndex], ([t, a, e, r], _o, on
       l.fillStyle = 'rgba(0,0,0,.4)'; y(nn.x, s3, 40 * i3, 8 * i3)
       const u3 = 34 * i3, d3 = 19 * i3, f3 = s3 - d3
       l.fillStyle = '#241634'; l.fillRect(nn.x - u3, f3, 2 * u3, d3); l.fillStyle = '#3a2455'; y(nn.x, f3, u3, .32 * u3)
-      l.strokeStyle = 'rgba(255,194,75,.3)'; l.lineWidth = 1.1; l.beginPath(); l.ellipse(nn.x, f3, u3, Math.max(1, .32 * u3), 0, 0, 6.283); l.stroke()
+      l.strokeStyle = 'rgba(84,173,246,.3)'; l.lineWidth = 1.1; l.beginPath(); l.ellipse(nn.x, f3, u3, Math.max(1, .32 * u3), 0, 0, 6.283); l.stroke()
       const h3 = 23 * i3, p3 = 16 * i3, x3 = f3 - p3
       l.fillStyle = '#2e1c47'; l.fillRect(nn.x - h3, x3, 2 * h3, p3); l.fillStyle = '#4a2f6b'; y(nn.x, x3, h3, .32 * h3)
       const m3 = c[t3], b3 = Math.max(6, 58 * i3), v3 = nn.x - b3 / 2, j3 = x3 - .92 * b3
       if (m3 && m3.complete && m3.naturalWidth) {
         l.save()
-        if (o3) { l.shadowColor = '#FFC24B'; l.shadowBlur = 22 * i3 } else l.globalAlpha = .42
+        if (o3) { l.shadowColor = '#54adf6'; l.shadowBlur = 22 * i3 } else l.globalAlpha = .42
         l.drawImage(m3, v3, j3, b3, b3)
       } else {
         l.save()
-        if (o3) { l.shadowColor = '#FFC24B'; l.shadowBlur = 20 * i3 }
-        l.fillStyle = o3 ? '#FFC24B' : '#6d5a86'; l.beginPath(); l.arc(nn.x, j3 + b3 / 2, .36 * b3, 0, 6.283); l.fill()
+        if (o3) { l.shadowColor = '#54adf6'; l.shadowBlur = 20 * i3 }
+        l.fillStyle = o3 ? '#54adf6' : '#6d5a86'; l.beginPath(); l.arc(nn.x, j3 + b3 / 2, .36 * b3, 0, 6.283); l.fill()
       }
       l.restore()
       if (i3 > .26) {
         const a4 = Math.max(9, Math.min(15, 17 * i3))
         l.textAlign = 'center'; l.shadowColor = 'rgba(20,8,30,.85)'; l.shadowBlur = 6
-        if (t3 === r) { l.font = `700 ${Math.max(8, 9.5 * i3)}px system-ui,sans-serif`; l.fillStyle = '#FFC24B'; l.fillText('POSISI SAAT INI', nn.x, j3 - Math.max(11, 13 * i3)) }
-        l.font = `700 ${a4}px system-ui,sans-serif`; l.fillStyle = o3 ? '#fff3e0' : '#d9c7e2'; l.fillText(e[t3]?.name ?? '', nn.x, j3 - 2); l.shadowBlur = 0
+        if (t3 === r) { l.font = `700 ${Math.max(8, 9.5 * i3)}px system-ui,sans-serif`; l.fillStyle = '#54adf6'; l.fillText('POSISI SAAT INI', nn.x, j3 - Math.max(11, 13 * i3)) }
+        l.font = `700 ${a4}px system-ui,sans-serif`; l.fillStyle = o3 ? '#e2f1fd' : '#c7d6e2'; l.fillText(e[t3]?.name ?? '', nn.x, j3 - 2); l.shadowBlur = 0
       }
     }
   }
@@ -181,21 +181,21 @@ watch([heroEl, cvEl, levels, () => lv.value.currentIndex], ([t, a, e, r], _o, on
 
     <div v-else class="min-h-screen bg-[#f5f6f8] pb-28">
       <div class="max-w-[480px] mx-auto">
-        <div v-if="levels.length" ref="heroEl" class="relative overflow-hidden select-none" style="height: 290px; touch-action: none; cursor: grab; background: linear-gradient(180deg, #141038 0%, #2a1a5e 24%, #5f2585 45%, #a8317c 63%, #e85a54 81%, #ffb454 100%)">
-          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" class="absolute" style="top: 8%; left: 14%; width: 46px; height: 46px; filter: drop-shadow(0 0 16px rgba(255, 225, 180, 0.6))"><circle cx="50" cy="50" r="30" fill="#fff1d6" /><circle cx="63" cy="42" r="27" fill="#3a1f5e" /></svg>
+        <div v-if="levels.length" ref="heroEl" class="relative overflow-hidden select-none" style="height: 290px; touch-action: none; cursor: grab; background: linear-gradient(180deg, #141038 0%, #2a1a5e 24%, #5f2585 45%, #3172a8 63%, #54a5e8 81%, #5db1f6 100%)">
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" class="absolute" style="top: 8%; left: 14%; width: 46px; height: 46px; filter: drop-shadow(0 0 16px rgba(184, 221, 251, 0.6))"><circle cx="50" cy="50" r="30" fill="#d8ecfd" /><circle cx="63" cy="42" r="27" fill="#3a1f5e" /></svg>
           <svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true" class="absolute left-0 right-0 w-full" style="top: 40%; height: 17%"><path d="M0,80 L46,32 L86,64 L128,22 L182,68 L226,38 L280,70 L330,28 L400,72 L400,80 Z" fill="#2a1550" /><path d="M96,80 L150,18 L176,46 L206,12 L260,80 Z" fill="#1e0f3e" /></svg>
           <canvas ref="cvEl" class="absolute inset-0 w-full h-full"></canvas>
           <div class="absolute top-0 left-0 right-0 flex items-start justify-between px-4 pt-3.5 pointer-events-none">
             <div>
-              <p class="text-[25px] font-black leading-none" style="color: #ffc24b; text-shadow: 0 0 15px rgba(255, 194, 75, 0.5)">{{ idn(points) }}</p>
-              <p class="text-[9px] tracking-[0.18em] uppercase mt-1" style="color: #e6c7e6">jejak kebaikan</p>
+              <p class="text-[25px] font-black leading-none" style="color: #54adf6; text-shadow: 0 0 15px rgba(84, 173, 246, 0.5)">{{ idn(points) }}</p>
+              <p class="text-[9px] tracking-[0.18em] uppercase mt-1" style="color: #c7d8e6">jejak kebaikan</p>
             </div>
             <div v-if="lv.currentName" class="text-right">
-              <p class="text-[9px] tracking-[0.14em] uppercase" style="color: #e6c7e6">Level kamu</p>
-              <p class="text-sm font-extrabold" style="color: #ffe6b8">{{ lv.currentName }}</p>
+              <p class="text-[9px] tracking-[0.14em] uppercase" style="color: #c7d8e6">Level kamu</p>
+              <p class="text-sm font-extrabold" style="color: #bcdffb">{{ lv.currentName }}</p>
             </div>
           </div>
-          <p class="absolute bottom-2 left-0 right-0 text-center text-[9.5px] tracking-[0.15em] uppercase pointer-events-none" style="color: rgba(255, 243, 224, 0.55)">tarik jalan untuk lihat perjalanan levelmu</p>
+          <p class="absolute bottom-2 left-0 right-0 text-center text-[9.5px] tracking-[0.15em] uppercase pointer-events-none" style="color: rgba(226, 241, 253, 0.55)">tarik jalan untuk lihat perjalanan levelmu</p>
         </div>
         <div v-else class="px-5 pt-8 pb-14 relative" style="background: linear-gradient(180deg, #005399 0%, #003f75 100%)">
           <div class="flex items-center gap-2 text-[#1a1a1a]"><Icon name="trophy" style="width: 18px; height: 18px" /><span class="font-bold text-sm">Jejak Kebaikan</span></div>

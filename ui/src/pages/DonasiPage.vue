@@ -266,9 +266,9 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearTimeout(tCopy) })
             </template>
             <template v-else><Icon name="externalLink" class="w-4 h-4" />{{ t('instruksiBayar.continuePayment') }}</template>
           </button>
-          <div v-else-if="!(m.vaNumber || m.va_numbers || m.qrString || m.qr_code_url)" class="rounded-2xl px-5 py-4 text-center" style="background: #fef9c3; border: 1px solid #fde047">
-            <p style="font-size: 13px; font-weight: 700; color: #854d0e">{{ t('instruksiBayar.donationRecorded') }}</p>
-            <p style="font-size: 11px; color: #92400e; margin-top: 4px">{{ t('instruksiBayar.contactAdmin') }}</p>
+          <div v-else-if="!(m.vaNumber || m.va_numbers || m.qrString || m.qr_code_url)" class="rounded-2xl px-5 py-4 text-center" style="background: #c5e3fc; border: 1px solid #4eaaf6">
+            <p style="font-size: 13px; font-weight: 700; color: #0e4f85">{{ t('instruksiBayar.donationRecorded') }}</p>
+            <p style="font-size: 11px; color: #0e5792; margin-top: 4px">{{ t('instruksiBayar.contactAdmin') }}</p>
           </div>
         </template>
 

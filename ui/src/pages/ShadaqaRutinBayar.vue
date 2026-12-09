@@ -83,7 +83,7 @@ function simulate() {
       <div class="flex items-center gap-3 px-4 py-2 mb-2">
         <button class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors" :aria-label="t('shadaqaRutin.back')" @click="router.push(lp('/shadaqa-rutin'))"><Icon name="chevronLeft" class="w-5 h-5 text-gray-700" /></button>
         <span class="text-base font-bold text-[#1a1a1a]">{{ t('shadaqaRutin.bayarTitle') }}</span>
-        <span v-if="!REAL" data-t="demo-badge" class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-300">{{ t('shadaqaRutin.demoBadge') }}</span>
+        <span v-if="!REAL" data-t="demo-badge" class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e0edf9] text-[#004680] border border-[#99c0e4]">{{ t('shadaqaRutin.demoBadge') }}</span>
       </div>
 
       <div v-if="!occ" data-t="not-payable" class="mx-3 rounded-2xl bg-white p-5 text-center" style="box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06)">
@@ -92,7 +92,7 @@ function simulate() {
       </div>
 
       <template v-else>
-        <p v-if="!REAL" class="mx-3 mb-3 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{{ t('shadaqaRutin.demoNote') }}</p>
+        <p v-if="!REAL" class="mx-3 mb-3 text-[11px] text-[#003a6e] bg-[#f0f6fc] border border-[#bfd7ee] rounded-xl px-3 py-2">{{ t('shadaqaRutin.demoNote') }}</p>
 
         <div class="mx-3 rounded-2xl bg-white mb-3 overflow-hidden" style="box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06)">
           <div class="px-4 py-3 border-b border-gray-50 flex items-center justify-between">

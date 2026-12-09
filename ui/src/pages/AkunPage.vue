@@ -53,7 +53,7 @@ const google = () => { googleErr.value = t('akun.errGoogle') } // asli: tautan /
 const editing = ref(false)
 const draft = reactive({ name: '', email: '' })
 const rupiah = (n) => rpTight(n || 0, bcp()) // asli: formatRupiahTight(n, locale) -> "Rp3.000" / en "Rp3,000"
-const ST = { paid: ['#dcfce7', '#15803d'], pending: ['#fef3c7', '#a16207'], failed: ['#fee2e2', '#b91c1c'], expired: ['#f3f4f6', '#6b7280'], refunded: ['#ede9fe', '#6d28d9'] }
+const ST = { paid: ['#dcfce7', '#15803d'], pending: ['#c9e5fc', '#085ca0'], failed: ['#fee2e2', '#b91c1c'], expired: ['#f3f4f6', '#6b7280'], refunded: ['#ede9fe', '#6d28d9'] }
 function startEdit() { draft.name = auth.user.name; draft.email = auth.user.email || ''; editing.value = true }
 function cancelEdit() { editing.value = false; error.value = '' }
 const saveEdit = () => run(async () => { await saveProfile({ name: draft.name.trim(), email: draft.email.trim() }); editing.value = false })
