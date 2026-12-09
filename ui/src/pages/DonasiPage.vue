@@ -6,7 +6,7 @@ import AppHeader from '../components/AppHeader.vue'
 import BottomNav from '../components/BottomNav.vue'
 import SurveyPopup from '../components/SurveyPopup.vue'
 import instruksi from '../data/instruksi.json'
-import { t, tr, lp } from '../i18n'
+import { t, tr, lp, isEn } from '../i18n'
 import { pad2, nf } from '../utils/format'
 import { hapusPenandaMitra } from '../donate'
 
