@@ -7,3 +7,6 @@ docs/lpm/
 ui/node_modules/
 ui/dist/
 tools/__pycache__/
+
+# token GitHub lokal: jangan pernah di-commit
+.tokengit
