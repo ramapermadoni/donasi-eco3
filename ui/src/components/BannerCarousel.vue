@@ -19,7 +19,7 @@ onBeforeUnmount(() => clearInterval(timer))
     <div class="relative overflow-hidden">
       <div v-for="(b, n) in banners" :key="n" class="transition-opacity duration-500"
         :style="n === i ? 'position:relative;top:0;left:0;width:100%;opacity:1;pointer-events:auto' : 'position:absolute;top:0;left:0;width:100%;opacity:0;pointer-events:none'">
-        <a class="block w-full" :href="lp(b.href)"><img :src="b.src" :alt="b.alt" style="display: block; width: 100%; height: auto" /></a>
+        <a class="block w-full" :href="lp(b.href)"><img :src="b.src" :alt="b.alt" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover" /></a>
       </div>
       <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
         <button v-for="(b, n) in banners" :key="n" class="rounded-full transition-all" :aria-label="'Banner ' + (n + 1)"

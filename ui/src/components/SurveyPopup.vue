@@ -17,6 +17,7 @@ const store = {
 const data = ref(null)
 const open = ref(false)
 const rating = ref(null)
+const hover = ref(null)
 const comment = ref('')
 const submitting = ref(false)
 const done = ref(false)
@@ -60,12 +61,8 @@ onBeforeUnmount(() => { cancelled = true; timers.forEach(clearTimeout) })
   <Teleport to="body">
     <Transition name="sv-fade">
       <div v-if="data && open" class="fixed inset-0 z-[70] flex items-end justify-center sm:items-center" style="background: rgba(0,0,0,0.45)" @click="close">
-        <div class="sv-sheet relative w-full sm:max-w-[440px] bg-white rounded-t-[28px] sm:rounded-[28px] px-5 pb-7" style="padding-top: 70px; box-shadow: 0 -8px 40px rgba(0,0,0,0.18)" @click.stop>
+        <div class="sv-sheet relative w-full sm:max-w-[440px] bg-white rounded-t-[28px] sm:rounded-[28px] px-5 pb-7" style="padding-top: 36px; box-shadow: 0 -8px 40px rgba(0,0,0,0.18)" @click.stop>
           <button type="button" :aria-label="t('survey.close')" class="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" @click="close"><Icon name="x" style="font-size: 18px" /></button>
-
-          <div class="absolute left-1/2 -translate-x-1/2 z-10" style="top: -52px">
-            <img :src="data.imageUrl ? encodeURI(data.imageUrl) : '/review-kepuasan-biru.png'" :alt="t('survey.imageAlt')" width="116" height="116" class="drop-shadow-lg" style="object-fit: contain" />
-          </div>
 
           <div v-if="done" class="py-8 text-center">
             <div class="sv-pop w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3" style="background: var(--lime)"><Icon name="check" style="font-size: 32px; color: #fff; stroke-width: 3" /></div>
@@ -74,17 +71,15 @@ onBeforeUnmount(() => { cancelled = true; timers.forEach(clearTimeout) })
           </div>
           <template v-else>
             <h3 class="text-center text-[19px] font-extrabold text-gray-900 leading-tight">{{ data.title ?? t('survey.headline') }}</h3>
-            <p class="text-center text-[13.5px] text-gray-500 mt-1.5 mb-5 px-2 leading-snug">{{ data.question.text }}</p>
+            <p class="text-center text-[13.5px] text-gray-500 mt-1.5 mb-4 px-2 leading-snug">{{ data.question.text }}</p>
 
-            <div class="grid gap-2" :style="{ gridTemplateColumns: `repeat(${data.scale.length}, minmax(0, 1fr))` }">
-              <button v-for="(e, n) in data.scale" :key="n" type="button" class="flex flex-col items-center rounded-xl p-1.5 transition-all active:scale-95"
-                :style="{ background: rating === n + 1 ? 'color-mix(in srgb, var(--lime) 22%, transparent)' : '#f1f3f5', boxShadow: rating === n + 1 ? '0 0 0 2px var(--lime)' : 'none' }" @click="rating = n + 1">
-                <div class="w-full aspect-square flex items-center justify-center mb-1.5" style="background: white; border-radius: 0 0 0 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06)">
-                  <span style="font-size: 22px; line-height: 1">{{ e.emoji }}</span>
-                </div>
-                <span class="text-center leading-tight" :style="{ fontSize: data.scale.length >= 5 ? '9.5px' : '10.5px', fontWeight: rating === n + 1 ? 700 : 500, color: rating === n + 1 ? '#005399' : '#6b7280' }">{{ e.label }}</span>
+            <div class="flex justify-center gap-1.5" role="radiogroup" :aria-label="data.question.text">
+              <button v-for="(e, n) in data.scale" :key="n" type="button" role="radio" :aria-checked="rating === n + 1" :aria-label="e.label" class="sv-star p-1 transition-transform active:scale-90" :class="{ on: (hover ?? rating) >= n + 1 }"
+                @click="rating = n + 1" @mouseenter="hover = n + 1" @mouseleave="hover = null">
+                <svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 2.6l2.8 5.9 6.4.9-4.7 4.5 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.9z" stroke-linejoin="round" stroke-width="1.6" /></svg>
               </button>
             </div>
+            <p class="text-center text-[13px] font-bold mt-2 h-5" style="color: var(--lime-text)">{{ data.scale[(hover ?? rating ?? 0) - 1]?.label }}</p>
 
             <div class="sv-grow" :class="{ on: rating != null && data.commentEnabled }">
               <div class="overflow-hidden">
@@ -99,7 +94,7 @@ onBeforeUnmount(() => { cancelled = true; timers.forEach(clearTimeout) })
             </div>
 
             <button type="button" class="mt-5 w-full py-3.5 rounded-2xl text-center font-bold transition-all active:scale-[0.98] flex items-center justify-center gap-2" :disabled="rating == null || submitting"
-              :style="{ background: rating == null ? '#e5e7eb' : GRAD, color: rating == null ? '#9ca3af' : '#1a1a1a', fontSize: '14px', boxShadow: rating == null ? 'none' : '0 4px 16px color-mix(in srgb, var(--lime) 35%, transparent)' }" @click="submit">
+              :style="{ background: rating == null ? '#e5e7eb' : GRAD, color: rating == null ? '#9ca3af' : '#fff', fontSize: '14px', boxShadow: rating == null ? 'none' : '0 4px 16px color-mix(in srgb, var(--lime) 35%, transparent)' }" @click="submit">
               <Icon v-if="submitting" name="loader" class="animate-spin" style="font-size: 16px" />
               {{ submitting ? t('survey.submitting') : t('survey.submit') }}
             </button>
@@ -120,6 +115,9 @@ onBeforeUnmount(() => { cancelled = true; timers.forEach(clearTimeout) })
 .sv-grow { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .25s ease, opacity .25s ease; }
 .sv-grow.on { grid-template-rows: 1fr; opacity: 1; }
 .sv-grow > div { min-height: 0; }
+.sv-star svg { fill: #e5e7eb; stroke: #d1d5db; transition: fill .15s, stroke .15s; }
+.sv-star.on svg { fill: var(--lime); stroke: var(--lime-dark); }
+.sv-star.on { transform: scale(1.06); }
 .sv-pop { animation: sv-pop .5s cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes sv-pop { from { transform: scale(0); } to { transform: scale(1); } }
 </style>
