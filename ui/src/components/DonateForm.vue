@@ -56,8 +56,15 @@ const L = computed(() => (isEn.value
   : { amount: 'Pilih Nominal Sedekah', other: 'Nominal Lain', method: 'Metode Pembayaran', select: 'Pilih Metode', details: 'Data Donatur', name: 'Nama Donatur', namePh: 'Nama Lengkap', hide: 'Sembunyikan nama saya', wa: 'No. WhatsApp', cc: 'Kode negara', waHint: 'Tanpa angka 0 di depan (cukup 812xxxx). Pilih kode negara bila di luar Indonesia.', msg: 'Tulis Doa', opt: '(opsional)', msgPh: 'Ya Allah, terimalah sedekah ini...' }))
 const ctaSheet = computed(() => (isEn.value ? `Donate Rp ${short(amount.value || 0)} now` : `Donasi Rp ${short(amount.value || 0)} Sekarang`))
 const amountEl = ref(null)
-const ctaText = computed(() => { const n = nf(amount.value || 0); return isEn.value ? `Donate Rp${n} now` : `Sedekah Rp${n} Sekarang` })
+const ctaText = computed(() => { const n = nf(amount.value || 0); return isEn.value ? `Donate Rp${n} now` : `Donasi Rp${n} Sekarang` })
 const valid = computed(() => amount.value >= 1000 && phone.value.replace(/\D/g, '').length >= 8)
+// Alasan tombol belum bisa dipakai (ditampilkan, bukan diam): nominal dulu, baru nomor WhatsApp
+const hint = computed(() => {
+  if (amount.value < 1000) return isEn.value ? 'Minimum donation is Rp1,000.' : 'Nominal minimal Rp1.000.'
+  if (phone.value.replace(/\D/g, '').length < 8) return isEn.value ? 'Enter your WhatsApp number to continue.' : 'Isi nomor WhatsApp dulu untuk melanjutkan.'
+  return ''
+})
+const tried = ref(false)
 // minimal donasi per metode (sama dengan sedekah.id)
 const short = shortRb
 const rp = rpShort
@@ -66,7 +73,7 @@ const expanded = ref({})
 
 function pick(m) { method.value = m.name; methodCode.value = m.code; methodOpen.value = false }
 function send() {
-  if (!valid.value) return
+  if (!valid.value) { tried.value = true; return }
   emit('submit', {
     currency: currency.value,
     amount: amount.value,
@@ -114,6 +121,7 @@ function send() {
       <button class="donate-cta w-full py-4 rounded-2xl font-bold text-[15px] transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:cursor-not-allowed"
         :style="valid && !submitting ? 'background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%); color: #fff; box-shadow: 0 6px 24px color-mix(in srgb, var(--lime) 40%, transparent)' : 'background: #d1d5db; color: #fff; box-shadow: none'"
         :disabled="!valid || submitting" @click="send" :aria-busy="submitting"><Icon v-if="submitting" name="loader" class="w-5 h-5 animate-spin flex-shrink-0" />{{ submitting ? (isEn ? 'Processing...' : 'Memproses...') : ctaSheet }}</button>
+      <p v-if="hint" role="status" class="text-center mt-2" style="font-size: 12px; color: #6b7280">{{ hint }}</p>
     </div>
     <div v-else class="bg-white rounded-2xl overflow-hidden" style="box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07)">
       <div class="p-4 space-y-5">
@@ -175,6 +183,7 @@ function send() {
             <button class="w-full py-4 rounded-2xl font-bold transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               style="background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 6px 24px color-mix(in srgb, var(--lime) 40%, transparent)"
               :disabled="submitting" @click="send" :aria-busy="submitting"><Icon v-if="submitting" name="loader" class="w-5 h-5 animate-spin flex-shrink-0" />{{ submitting ? (isEn ? 'Processing...' : 'Memproses...') : ctaText }}</button>
+            <p v-if="tried && hint" role="alert" class="text-center" style="font-size: 12px; color: #dc2626; font-weight: 600">{{ hint }}</p>
           </div>
         </div>
       </div>
