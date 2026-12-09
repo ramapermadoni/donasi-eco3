@@ -5,11 +5,15 @@ app_description = "Akuntansi dana ZIS (PSAK 409/109, 401/101) di ERPNext"
 app_email = "noreply@example.com"
 app_license = "mit"
 required_apps = ["erpnext"]
+# Ikon kartu disematkan (data URI): di setup Docker, /assets/donasionline tidak disajikan nginx (hanya erpnext/frappe), sehingga gambar rusak.
+LOGO_APP = (
+	"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMgNSAyNiAyNiIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48Y2lyY2xlIGN4PSIxNiIgY3k9IjE4IiByPSIxMyIgZmlsbD0iIzAwNTM5OSIvPjxwYXRoIGQ9Ik0xNiAyNnMtOC01LTgtMTAuNUE0LjUgNC41IDAgMCAxIDE2IDEzYTQuNSA0LjUgMCAwIDEgOCAyLjVDMjQgMjEgMTYgMjYgMTYgMjZ6IiBmaWxsPSIjZmZmIi8+PC9zdmc+"
+)
 # Kartu "Donasi Online" di layar aplikasi Desk (/desk), sejajar ERPNext dan Build. Tujuan = item pertama Dock (dock/donasionline).
 add_to_apps_screen = [
 	{
 		"name": "donasionline",
-		"logo": "/assets/donasionline/ui/logo-donasi.svg",
+		"logo": LOGO_APP,
 		"title": "Donasi Online",
 		"sequence_id": 5,
 		"has_permission": "donasionline.check_app_permission",
