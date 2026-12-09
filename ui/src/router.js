@@ -30,7 +30,7 @@ import KalkulatorZakat from './pages/KalkulatorZakat.vue'
 import MitraDetail from './pages/MitraDetail.vue'
 
 const base = [
-    { path: '/', component: HomePage },
+    { path: '/donasi', component: HomePage },
     { path: '/jalankebaikan', component: JalanKebaikan },
     { path: '/akun', component: AkunPage },
     { path: '/auth/register', component: RegisterPage },
@@ -66,7 +66,9 @@ const base = [
 
 // Setiap rute juga tersedia di /en (aslinya /en/donasi/* keluar dari prefiks -> redirect ke '/'). Slug mitra tetap paling akhir.
 const en = base.filter((r) => !r.path.startsWith('/donasi/')).map((r) => ({ ...r, path: pathFor(r.path, 'en') }))
-const routes = [...base.slice(0, -1), { path: '/en/donasi/:id', redirect: '/' }, ...en.slice(0, -1), en.at(-1), base.at(-1)]
+const routes = [...base.slice(0, -1), { path: '/en/donasi/:id', redirect: '/donasi' },
+  // Tautan lama ke "/" atau "/en" di dalam aplikasi diteruskan ke Beranda (query seperti ?ref= dipertahankan).
+  { path: '/', redirect: (to) => ({ path: '/donasi', query: to.query, hash: to.hash }) }, { path: '/en', redirect: (to) => ({ path: '/en/donasi', query: to.query, hash: to.hash }) }, ...en.slice(0, -1), en.at(-1), base.at(-1)]
 
 const router = createRouter({ history: createWebHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 router.beforeEach((to) => { setLocaleFromPath(to.path) })

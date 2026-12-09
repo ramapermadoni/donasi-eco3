@@ -18,19 +18,23 @@ export function setLocaleFromPath(path) {
 }
 setLocaleFromPath(typeof location !== 'undefined' ? location.pathname : '/')
 
-/** '/en/akun' -> '/akun'; '/en' -> '/' (path tanpa prefiks). */
-export const stripLocale = (p) => p.replace(EN_RE, '') || '/'
-/** Path untuk lokale tertentu ('/akun' + 'en' -> '/en/akun'; '/' -> '/en'). */
-export const pathFor = (p, loc) => { const b = stripLocale(p); return loc === 'en' ? (b === '/' ? '/en' : '/en' + b) : b }
+// Beranda donasi berada di /donasi (alamat "/" milik Frappe). Di dalam kode, "/" tetap berarti Beranda.
+export const BERANDA = '/donasi'
+/** '/en/akun' -> '/akun'; '/donasi', '/en/donasi', '/en' -> '/' (path tanpa prefiks). */
+export const stripLocale = (p) => { const b = p.replace(EN_RE, '') || '/'; return b === BERANDA ? '/' : b }
+/** Path untuk lokale tertentu ('/akun' + 'en' -> '/en/akun'; '/' -> '/donasi' atau '/en/donasi'). */
+export const pathFor = (p, loc) => { const b = stripLocale(p); const nyata = b === '/' ? BERANDA : b; return loc === 'en' ? '/en' + nyata : nyata }
 
 /** Tautan internal: di /en beri prefiks. Hash, mailto, http(s) host lain, dan '//x' dibiarkan; sedekah.id absolut -> relatif. */
 export function lp(href) {
-  if (typeof href !== 'string' || locale.value !== 'en') return href
+  if (typeof href !== 'string') return href
+  if (href === '/' || href.startsWith('/?') || href.startsWith('/#')) href = BERANDA + href.slice(1)
+  if (locale.value !== 'en') return href
   const m = href.match(/^(?:https?:)?\/\/(?:www\.)?sedekah\.id(\/.*)?$/)
   if (m) href = m[1] || '/'
   if (!href.startsWith('/') || href.startsWith('//')) return href
   if (EN_RE.test(href) || href.startsWith('/donasi/') || href.startsWith('/api/')) return href // /donasi di luar prefiks seperti aslinya
-  return href === '/' ? '/en' : '/en' + href
+  return '/en' + (href === '/' ? BERANDA : href)
 }
 
 /** Ganti bahasa seperti LocaleSwitcher asli. Mengembalikan path tujuan (+query, tanpa hash) atau null bila sudah aktif. */

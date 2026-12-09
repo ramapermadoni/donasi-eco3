@@ -1,6 +1,6 @@
 # Panduan Demo
 
-Aplikasi: http://localhost:8082 (stack Docker `donasi-eco3` harus menyala: `docker compose up -d`, lalu `docker compose restart frontend` bila 502).
+Aplikasi: http://localhost:8082/donasi (stack Docker `donasi-eco3` harus menyala: `docker compose up -d`, lalu `docker compose restart frontend` bila 502).
 Desk petugas: http://localhost:8082/desk (login Administrator).
 
 ## 1. Siapkan data demo (opsional, bisa dilepas)

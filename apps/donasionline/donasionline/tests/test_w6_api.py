@@ -664,6 +664,21 @@ class TestApi(IntegrationTestCase):
 		finally:
 			frappe.local.conf.pop("midtrans_production", None)
 
+	def test_beranda_di_donasi_akar_milik_frappe(self):
+		"""Keputusan pemilik 2026-12-09: Beranda donasi di /donasi; alamat / tidak diambil alih UI (halaman bawaan Frappe)."""
+		from unittest import mock
+
+		from donasionline import ui
+
+		lama = getattr(frappe.local, "request", None)
+		try:
+			with mock.patch("donasionline.ui._enabled", return_value=True):
+				for path, diambil in (("/", False), ("/donasi", True), ("/donasi/abc123", True), ("/video", True), ("/en/donasi", True), ("/desk", False), ("/login", False)):
+					frappe.local.request = frappe._dict(path=path, method="GET")
+					self.assertEqual(ui.UiRenderer(path.strip("/")).can_render(), diambil, path)
+		finally:
+			frappe.local.request = lama
+
 	def test_video_interaksi(self):
 		"""Rincian ada di tests/test_video.py."""
 		from donasionline.tests.test_video import TestVideo

@@ -59,7 +59,7 @@ class UiRenderer(BaseRenderer):
 		if rel and _safe_file(rel):
 			return "file"
 		first = rel.split("/")[0]
-		if rel == "" or first in SPA_ROOTS:
+		if first in SPA_ROOTS:  # "/" sengaja dibiarkan milik Frappe; Beranda donasi di /donasi
 			return "spa"
 		if "/" not in rel and frappe.db.exists("Mitra", {"slug": rel}):
 			return "spa"

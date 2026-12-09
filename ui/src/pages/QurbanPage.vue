@@ -81,7 +81,7 @@ const reset = () => { region.value = ''; animal.value = ''; sort.value = 'defaul
 
       <template v-else>
         <div class="qb-head"><div><h2>Sedekah Daging</h2><p>Berbagi daging untuk saudara-saudara yang membutuhkan. Donasi bebas nominal.</p></div></div>
-        <div class="qb-grid"><router-link to="/" class="qb-card"><div class="im"><span class="em">🥩</span></div><div class="bd"><p class="t">Sedekah Daging Qurban</p><p class="s">Donasi bebas nominal</p><span class="btn">Donasi</span></div></router-link></div>
+        <div class="qb-grid"><router-link to="/donasi" class="qb-card"><div class="im"><span class="em">🥩</span></div><div class="bd"><p class="t">Sedekah Daging Qurban</p><p class="s">Donasi bebas nominal</p><span class="btn">Donasi</span></div></router-link></div>
       </template>
 
       <div class="qb-about"><b>Tentang Qurban di donasi</b><p>Hewan qurban disalurkan langsung ke daerah yang membutuhkan oleh tim kami. Laporan pelaksanaan dikirim ke donatur via WhatsApp setelah 10 Dzulhijjah.</p></div>

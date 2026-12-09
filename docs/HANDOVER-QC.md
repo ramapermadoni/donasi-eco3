@@ -10,7 +10,7 @@ Perbaikan cacat kecil boleh langsung dikerjakan (izin commit + push tetap berlak
 
 - Frappe 16 + ERPNext di Docker, app kustom `donasionline` (`apps/donasionline/`), UI Vue di `ui/`.
 - Dibangun menyatu: `cd ui && npm run build:gabung` menulis ke `apps/donasionline/donasionline/public/ui`.
-- Web: http://localhost:8082 (hanya localhost). Desk petugas: http://localhost:8082/desk (Frappe 16, bukan `/app`).
+- Web: Beranda donasi http://localhost:8082/donasi (sejak 2026-12-09; `/` milik Frappe). Hanya localhost. Desk petugas: http://localhost:8082/desk (Frappe 16, bukan `/app`).
 - Site utama `donasi.localhost`, site uji otomatis `uji.localhost`. Repo: github.com/ramapermadoni/donasi-eco3 (cabang `main`).
 - Merek "donasi", warna utama biru `#005399`. Bahasa kerja Indonesia.
 - UI memanggil `/api/...` lama; `ui/src/apiShim.js` menerjemahkannya ke `/api/method/donasionline.api.*`. Katalog lengkap: [sistem/09-katalog-api-ui.md](sistem/09-katalog-api-ui.md) (74 method).

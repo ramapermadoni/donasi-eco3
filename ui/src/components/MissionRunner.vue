@@ -96,7 +96,7 @@ async function claim() {
   } catch { err.value = 'Koneksi bermasalah.' } finally { busy.value = false }
 }
 async function share() {
-  const url = m.value.shareUrl || location.origin
+  const url = m.value.shareUrl || location.origin + '/donasi'
   const text = m.value.shareText || 'Yuk berbuat baik bareng di donasi'
   try { navigator.share ? await navigator.share({ text, url }) : window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank'); shared.value = true } catch { /* cancelled */ }
 }
