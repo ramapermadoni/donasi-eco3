@@ -52,13 +52,15 @@ const sources = {
 }
 
 onMounted(async () => {
-  const jarAktif = (await ambilFitur()).quranJar === true
+  const fitur = await ambilFitur()
+  const jarAktif = fitur.quranJar === true
+  const boleh = (n) => (n === 'doa' ? fitur.popupAamiin !== false : n === 'video' ? fitur.videoMini !== false : true) // saklar Pengaturan Fitur
   let mix = false, jar = false
   try { mix = localStorage.getItem(MIX_KEY) !== today(); jar = localStorage.getItem(JAR_KEY) !== today() } catch { return }
   if (!jarAktif) jar = false
   if (!mix && !jar) return
   let winner = null
-  for (const name of mix ? shuffle().filter((n) => jarAktif || n !== 'quranjar') : jar ? ['quranjar'] : []) {
+  for (const name of mix ? shuffle().filter((n) => (jarAktif || n !== 'quranjar') && boleh(n)) : jar ? ['quranjar'] : []) {
     if (await sources[name]()) { winner = name; break }
   }
   if (mix) lsSet(MIX_KEY, today())

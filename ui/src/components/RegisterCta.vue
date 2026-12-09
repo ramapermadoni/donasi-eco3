@@ -3,14 +3,16 @@ import { lsGet, lsSet } from '../utils/storage'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { auth } from '../auth'
 import Icon from './Icon.vue'
+import { ambilFitur } from '../composables/useFitur'
 import { t, lp } from '../i18n'
 // Ajakan daftar untuk pengunjung yang belum login (muncul 1,5 dtk setelah buka beranda; seperti sedekah.id)
 const KEY = 'sedekah_register_cta_dismissed_v1'
 const mounted = ref(false)
 const shown = ref(false)
 let timer = null
-onMounted(() => {
+onMounted(async () => {
   if (lsGet(KEY) === '1') return
+  if ((await ambilFitur()).ajakanDaftar === false) return // saklar Pengaturan Fitur
   mounted.value = true
   timer = setTimeout(() => { shown.value = true }, 1500)
 })

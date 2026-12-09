@@ -17,7 +17,11 @@
   "sec_donasi",
   "donasi_internasional_aktif",
   "sec_layanan",
-  "qurban_aktif"
+  "qurban_aktif",
+  "sec_popup",
+  "video_mini_aktif",
+  "ajakan_daftar_aktif",
+  "popup_aamiin_aktif"
  ],
  "fields": [
   {
@@ -93,11 +97,37 @@
    "label": "Qurban aktif",
    "default": "0",
    "description": "Halaman /qurban, kategori Qurban di daftar program, dan menu yang menautkannya. Bawaan mati: layanan qurban belum berjalan."
+  },
+  {
+   "fieldname": "sec_popup",
+   "fieldtype": "Section Break",
+   "label": "Elemen melayang & popup di beranda"
+  },
+  {
+   "fieldname": "video_mini_aktif",
+   "fieldtype": "Check",
+   "label": "Video mini melayang & popup video harian",
+   "default": "1",
+   "description": "Kotak video kecil di kanan bawah dan popup \"Video Kebaikan Hari Ini\"."
+  },
+  {
+   "fieldname": "ajakan_daftar_aktif",
+   "fieldtype": "Check",
+   "label": "Ajakan \"Daftar\" untuk pengunjung",
+   "default": "1",
+   "description": "Kartu \"Daftar di ...\" yang muncul bagi yang belum masuk."
+  },
+  {
+   "fieldname": "popup_aamiin_aktif",
+   "fieldtype": "Check",
+   "label": "Popup Aamiin-kan doa",
+   "default": "1",
+   "description": "Popup harian untuk meng-aamiin-kan doa donatur."
   }
  ],
  "states": [],
  "links": [],
- "modified": "2026-12-09 17:00:00.000000",
+ "modified": "2026-12-09 21:00:00.000000",
  "creation": "2026-12-08 09:00:00.000000",
  "permissions": [
   {

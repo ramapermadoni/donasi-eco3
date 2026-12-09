@@ -820,27 +820,32 @@ class TestApi(IntegrationTestCase):
 		self.assertIn(("DocType", "Halaman Legal"), isi)
 
 	def test_fitur_saklar(self):
-		"""Bawaan: semua saklar mati (Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan, Jalan Kebaikan, Donasi Internasional, Qurban). Saklar berlaku di server."""
+		"""Bawaan: fitur belum jalan mati (Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan, Jalan Kebaikan, Donasi Internasional, Qurban); elemen beranda (video mini, ajakan daftar, popup Aamiin) HIDUP. Saklar berlaku di server."""
 		from donasionline import captcha
 		from donasionline.api import captcha as api_captcha
 		from donasionline.api import content
 
-		semua = lambda v: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v, "jalanKebaikan": v, "internasional": v, "qurban": v}
+		semua = lambda v, b=None: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v, "jalanKebaikan": v, "internasional": v, "qurban": v, "videoMini": v if b is None else b, "ajakanDaftar": v if b is None else b, "popupAamiin": v if b is None else b}
 		kunci = ("quran_jar_aktif", "sedekah_rutin_aktif", "jejak_kebaikan_aktif", "jalan_kebaikan_aktif", "donasi_internasional_aktif", "qurban_aktif")
+		beranda = ("video_mini_aktif", "ajakan_daftar_aktif", "popup_aamiin_aktif")
 		frappe.set_user("Administrator")
 		frappe.local.conf.turnstile_secret_key, frappe.local.conf.turnstile_site_key = "RAHASIA-UJI", "KUNCI-UJI"
 		try:
 			frappe.db.delete("Singles", {"doctype": "Pengaturan Fitur"})  # belum pernah disimpan
 			frappe.clear_document_cache("Pengaturan Fitur", "Pengaturan Fitur")
 			frappe.db.value_cache.clear()
-			self.assertEqual(content.fitur(), semua(False))
+			self.assertEqual(content.fitur(), semua(False, True))  # bawaan: elemen beranda hidup
 			self.assertFalse(captcha.enabled())
 			meta = frappe.get_meta("Pengaturan Fitur")
 			self.assertEqual([meta.get_field(k).default for k in ("turnstile_aktif", *kunci)], ["0"] * 7)
+			self.assertEqual([meta.get_field(k).default for k in beranda], ["1"] * 3)
 			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 1)
 			self.assertTrue(captcha.enabled())
 			frappe.db.set_single_value("Pengaturan Fitur", {k: 1 for k in kunci})
 			self.assertEqual(content.fitur(), semua(True))
+			frappe.db.set_single_value("Pengaturan Fitur", {k: 0 for k in beranda})  # saklar elemen beranda bisa dimatikan satu per satu
+			self.assertEqual({k: v for k, v in content.fitur().items() if k in ("videoMini", "ajakanDaftar", "popupAamiin")}, {"videoMini": False, "ajakanDaftar": False, "popupAamiin": False})
+			frappe.db.set_single_value("Pengaturan Fitur", {k: 1 for k in beranda})
 			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 0)
 			self.assertFalse(captcha.enabled())
 			self.assertEqual(api_captcha.config(), {"enabled": False, "siteKey": ""})

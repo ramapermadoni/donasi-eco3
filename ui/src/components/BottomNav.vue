@@ -2,6 +2,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { lsGet, lsSet } from '../utils/storage'
 import { milikSendiri } from '../utils/milikSendiri'
+import { ambilFitur } from '../composables/useFitur'
 import { useRoute } from 'vue-router'
 import { useRouter } from 'vue-router'
 import Icon from './Icon.vue'
@@ -29,6 +30,7 @@ const tutup = ref(lsGet(TUTUP) === hariIni())
 function tutupVideo() { tutup.value = true; lsSet(TUTUP, hariIni()) }
 onMounted(async () => {
   if (tutup.value) return
+  if ((await ambilFitur()).videoMini === false) return // saklar Pengaturan Fitur
   try {
     const r = await fetch('/api/video/latest')
     const v = r.ok ? (await r.json()).video : null
