@@ -13,5 +13,8 @@ def after_install():
 
 	seed.run()
 	import_snapshot.run_dasar()
+	from donasionline.setup import pivot_bawaan
+
+	pivot_bawaan.isi()  # tarif/opsi Pivot tampil sama dengan yang dipakai
 	frappe.db.set_single_value("Pengaturan Donasi", "konten_contoh_dibersihkan", 1)
 	frappe.db.commit()

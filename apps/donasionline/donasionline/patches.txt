@@ -8,3 +8,4 @@ donasionline.patches.tandai_konten_contoh
 donasionline.patches.sedekah_kampanye_umum
 donasionline.patches.fitur_bawaan_mati
 donasionline.patches.notifikasi_awal
+donasionline.patches.tarif_pivot_bawaan

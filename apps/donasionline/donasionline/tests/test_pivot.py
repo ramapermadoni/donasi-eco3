@@ -21,6 +21,19 @@ class TestPivot(IntegrationTestCase):
 		frappe.clear_document_cache(PS, PS)
 		frappe.db.value_cache.clear()
 
+	def test_isi_bawaan_tarif_tidak_menimpa_isian_pemilik(self):
+		from donasionline.setup import pivot_bawaan
+
+		frappe.db.set_single_value(PS, {"pivot_fee_qris_percent": 0, "pivot_fee_va_flat": 4100, "biaya_kelipatan": 0})
+		frappe.clear_document_cache(PS, PS)
+		diisi = pivot_bawaan.isi()
+		self.assertIn("pivot_fee_qris_percent", diisi)
+		self.assertNotIn("pivot_fee_va_flat", diisi)  # isian pemilik dihormati
+		self.assertEqual(float(frappe.db.get_single_value(PS, "pivot_fee_qris_percent")), 0.7)
+		self.assertEqual(float(frappe.db.get_single_value(PS, "pivot_fee_va_flat")), 4100)
+		self.assertEqual(pivot_bawaan.isi(), [])  # idempoten
+		frappe.db.set_single_value(PS, "pivot_fee_va_flat", 3000)
+
 	def test_provider_dan_produksi(self):
 		self.assertEqual(gateway.provider(), "pivot")
 		self.assertFalse(gateway.produksi())
