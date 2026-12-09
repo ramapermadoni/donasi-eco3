@@ -259,14 +259,10 @@ const doLogout = () => { logout(); view.value = 'login'; phone.value = ''; code.
 
     <!-- ============ LOGIN / OTP ============ -->
     <div v-else class="min-h-screen flex flex-col relative overflow-hidden" style="background: linear-gradient(180deg, #f0f6fc 0%, #f0f6fc 30%, #ffffff 70%)">
-      <div class="absolute top-10 left-6 text-3xl opacity-30 select-none animate-pulse">✨</div>
-      <div class="absolute top-32 right-8 text-2xl opacity-20 select-none">💚</div>
-      <div class="absolute bottom-32 left-10 text-2xl opacity-25 select-none">🌿</div>
-      <div class="absolute top-52 left-1/2 text-xl opacity-20 select-none">⭐</div>
       <div class="flex-1 flex flex-col items-center justify-center px-4 py-6 relative z-10" style="padding-bottom:24px">
         <div class="w-full max-w-[400px]">
           <div class="text-center mb-6">
-            <div class="inline-block mb-5"><BrandLogo besar /></div>
+            <div class="flex justify-center mb-5"><BrandLogo besar /></div>
             <h1 style="font-size: 24px; font-weight: 900; color: #1a1a1a; letter-spacing: -0.5px">{{ t('akun.welcome') }}</h1>
             <p style="font-size: 13px; color: #6b7280; margin-top: 6px; line-height: 1.5">{{ t('akun.welcomeSub') }}</p>
           </div>

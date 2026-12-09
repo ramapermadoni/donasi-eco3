@@ -101,8 +101,6 @@ function next() { step.value < 3 ? (step.value++, step.value === 3 && loadCities
 
     <!-- hero -->
     <div class="rg-hero">
-      <span class="star" style="top: 16px; right: 32px; font-size: 24px; opacity: .3">✦</span>
-      <span class="star" style="top: 40px; left: 24px; font-size: 14px; opacity: .2">✦</span>
       <div class="rg-hero-in">
         <h1 v-if="step === 1"><template v-for="(l, n) in hero.h" :key="n"><span :class="n % 2 ? 'k' : 'g'">{{ l }}</span><br /></template></h1>
         <div v-else class="rg-copy"><h2>{{ hero.t }}</h2><p v-if="hero.s">{{ hero.s }}</p></div>

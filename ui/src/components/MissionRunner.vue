@@ -105,10 +105,9 @@ async function share() {
 <template>
   <!-- done -->
   <div v-if="state === 'done'" class="text-center py-8">
-    <div class="text-5xl mb-3">✨</div>
     <h2 class="text-xl font-bold text-gray-900">Alhamdulillah!</h2>
     <p class="mt-2 text-gray-600 leading-relaxed px-4">Kebaikanmu telah mengalirkan sedekah <span class="font-bold text-[color:var(--lime-text)]">{{ money((result || m).voucherAmount || 0) }}</span> ke <span class="font-semibold">{{ (result || m).campaignTitle }}</span>, berkat kedermawanan <span class="font-semibold">{{ (result || m).sponsorName }}</span>.</p>
-    <p class="mt-3 text-sm text-gray-400">Semoga menjadi amal jariyah untukmu dan sang dermawan 🌙</p>
+    <p class="mt-3 text-sm text-gray-400">Semoga menjadi amal jariyah untukmu dan sang dermawan.</p>
     <router-link :to="lp('/jalankebaikan')" class="inline-block mt-6 px-6 py-3 rounded-xl bg-[color:var(--lime)] text-white font-bold text-sm">Kembali</router-link>
   </div>
 
@@ -123,7 +122,6 @@ async function share() {
 
   <!-- already done today -->
   <div v-else-if="alreadyDone && state === 'idle'" class="text-center py-10">
-    <div class="text-4xl mb-3">🌙</div>
     <h2 class="text-lg font-bold text-gray-900">Kamu sudah menuntaskan kebaikan hari ini</h2>
     <p class="mt-2 text-sm text-gray-500">Kembali lagi besok untuk melanjutkan kebaikan.</p>
     <router-link :to="lp('/jalankebaikan')" class="inline-block mt-6 px-6 py-3 rounded-xl border border-gray-200 font-semibold text-sm text-gray-700">Lihat kebaikan lain</router-link>

@@ -84,7 +84,6 @@ body { font-family: "Rubik", system-ui, sans-serif; color: #111827; background: 
 .rg-brand b { color: #fff; font-weight: 800; }
 .rg-brand b.dim { color: rgba(255,255,255,.7); }
 .rg-hero { position: relative; overflow: hidden; background: linear-gradient(160deg, #e8f0fe 0%, #dbeafe 50%, #bfdbfe 100%); }
-.rg-hero .star { position: absolute; color: var(--lime-text); user-select: none; }
 .rg-hero-in { display: flex; flex-direction: column; align-items: center; padding: 32px 24px 16px; }
 .rg-hero h1 { text-align: center; margin-bottom: 16px; font-size: 30px; font-weight: 900; line-height: 1.15; text-transform: uppercase; }
 .rg-hero h1 .g { color: var(--lime-text); } .rg-hero h1 .k { color: var(--ink); }

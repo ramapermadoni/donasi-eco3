@@ -215,7 +215,7 @@ watch([heroEl, cvEl, levels, () => lv.value.currentIndex], ([t, a, e, r], _o, on
               <div class="h-2.5 rounded-full bg-gray-100 overflow-hidden"><div class="h-full rounded-full bg-[#005399]" :style="{ width: Math.round(100 * lv.progress) + '%' }"></div></div>
               <p class="text-xs text-gray-500 mt-2 text-center"><b class="text-[#005399]">{{ idn(left) }} Jejak Kebaikan lagi</b> menuju {{ lv.nextName }}</p>
             </template>
-            <p v-else class="text-sm text-center text-gray-600 font-medium py-1">🎉 Kamu sudah di level tertinggi!</p>
+            <p v-else class="text-sm text-center text-gray-600 font-medium py-1">Kamu sudah di level tertinggi!</p>
           </div>
         </div>
 

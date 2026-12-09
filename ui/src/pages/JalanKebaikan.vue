@@ -245,8 +245,7 @@ const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
 
     <div v-if="confirm" class="fixed inset-0 z-[80] flex items-end sm:items-center justify-center" style="background: rgba(8, 15, 44, 0.6); backdrop-filter: blur(2px)" role="dialog" aria-modal="true" @click="confirm = false">
       <div class="w-full sm:w-auto sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl" @click.stop>
-        <div class="text-3xl text-center">🌿</div>
-        <h3 class="mt-2 text-center text-base font-bold text-gray-900">Sebelum melanjutkan</h3>
+        <h3 class="text-center text-base font-bold text-gray-900">Sebelum melanjutkan</h3>
         <p class="mt-2 text-sm text-gray-600 leading-relaxed text-center">Sedekah ini akan <b class="text-gray-800">tercatat atas nama orang yang menyelesaikan misi kebaikan</b>. Kamu berperan membuka jalannya. Insya Allah pahala tetap mengalir untukmu sebagai yang memudahkan kebaikan. 🤍</p>
         <div class="mt-5 grid grid-cols-2 gap-2.5">
           <button type="button" class="py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold text-sm" @click="confirm = false">Tidak</button>

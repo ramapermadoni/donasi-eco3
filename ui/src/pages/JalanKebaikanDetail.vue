@@ -24,7 +24,6 @@ const mission = computed(() => missions.find((x) => x.slug === route.params.id))
           <template v-else>
             <h1 class="text-center text-base font-bold text-gray-900">{{ mission.title }}</h1>
             <div v-if="!auth.user" class="text-center py-8">
-              <div class="text-4xl mb-3">🔑</div>
               <p class="text-sm text-gray-600">Masuk dulu untuk mulai berbuat baik.</p>
               <router-link :to="lp('/akun?next=' + encodeURIComponent('/jalankebaikan/' + mission.slug))" class="inline-block mt-4 px-6 py-3 rounded-xl bg-[color:var(--lime)] text-white font-bold text-sm">Masuk / Daftar</router-link>
             </div>
