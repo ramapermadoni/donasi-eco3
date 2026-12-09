@@ -1,7 +1,7 @@
 <script setup>
 // Donasi cepat: panel dari bawah yang bisa dibuka dari halaman mana pun lewat tombol Donasi di navbar.
 // Isinya pilihan program + formulir donasi yang sama dengan beranda (DonateForm mode sheet); alur bayar tidak diubah.
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from './Icon.vue'
 import DonateForm from './DonateForm.vue'
@@ -29,6 +29,25 @@ const jenisZakat = ref(JENIS_ZAKAT[0].id)
 const daftar = ref([])
 const termuat = ref(false)
 
+// Petunjuk geser: label + panah, pudar di tepi kanan selama masih ada kartu di luar layar, dan satu kali 'colek' saat panel dibuka
+const baris = ref(null)
+const masihAda = ref(true) // masih ada kartu di sebelah kanan
+const sudahGeser = ref(false) // donatur sudah menggeser sendiri -> label petunjuk hilang
+let coleknya = false
+function cekGulir() {
+  const el = baris.value
+  if (!el) return
+  masihAda.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 8
+  if (el.scrollLeft > 12) sudahGeser.value = true
+}
+function colek() {
+  const el = baris.value
+  if (coleknya || !el || window.matchMedia('(prefers-reduced-motion: reduce)').matches || el.scrollWidth <= el.clientWidth + 8) return
+  coleknya = true
+  el.scrollTo({ left: 64, behavior: 'smooth' })
+  setTimeout(() => { if (el.scrollLeft < 100 && !sudahGeser.value) el.scrollTo({ left: 0, behavior: 'smooth' }) }, 650)
+}
+
 // Di halaman detail program, program itu langsung terpilih
 const slugHalaman = computed(() => {
   const m = stripLocale(route.path).match(/^\/campaigns\/([^/]+)/)
@@ -47,14 +66,15 @@ async function muat() {
 function keProgram() { open.value = false; router.push(lp('/campaigns')) }
 const pct = (c) => (c.target_amount ? Math.min(100, Math.round(((c.raised_amount || 0) / c.target_amount) * 100)) : 0)
 const L = computed(() => (isEn.value
-  ? { title: 'Quick donation', sub: 'Pick a program, set the amount, then pay.', umum: 'General Sedekah', umumSub: 'Distributed where it is needed most', zakat: 'Zakat', zakatSub: 'Fulfil your obligation', wakaf: 'Waqf', wakafSub: 'Gifts that keep giving', jenis: 'Type of zakat', hitung: 'Not sure of the amount? Calculate zakat', semua: 'See all programs', program: 'Program', close: 'Close', raised: 'raised' }
-  : { title: 'Donasi Cepat', sub: 'Pilih program, atur nominal, lalu bayar.', umum: 'Sedekah Umum', umumSub: 'Disalurkan ke yang paling membutuhkan', zakat: 'Zakat', zakatSub: 'Tunaikan kewajiban', wakaf: 'Wakaf', wakafSub: 'Amal yang terus mengalir', jenis: 'Jenis zakat', hitung: 'Belum tahu nominalnya? Hitung zakat', semua: 'Lihat semua program', program: 'Program', close: 'Tutup', raised: 'terkumpul' }))
+  ? { title: 'Quick donation', sub: 'Pick a program, set the amount, then pay.', umum: 'General Sedekah', umumSub: 'Distributed where it is needed most', zakat: 'Zakat', zakatSub: 'Fulfil your obligation', wakaf: 'Waqf', wakafSub: 'Gifts that keep giving', jenis: 'Type of zakat', hitung: 'Not sure of the amount? Calculate zakat', semua: 'See all programs', geser: 'Swipe for more', program: 'Program', close: 'Close', raised: 'raised' }
+  : { title: 'Donasi Cepat', sub: 'Pilih program, atur nominal, lalu bayar.', umum: 'Sedekah Umum', umumSub: 'Disalurkan ke yang paling membutuhkan', zakat: 'Zakat', zakatSub: 'Tunaikan kewajiban', wakaf: 'Wakaf', wakafSub: 'Amal yang terus mengalir', jenis: 'Jenis zakat', hitung: 'Belum tahu nominalnya? Hitung zakat', semua: 'Lihat semua program', geser: 'Geser untuk lainnya', program: 'Program', close: 'Tutup', raised: 'terkumpul' }))
 
 watch(open, (v) => {
   document.documentElement.style.overflow = v ? 'hidden' : ''
   if (v) {
     pilih.value = slugHalaman.value || UMUM
-    muat()
+    sudahGeser.value = false
+    muat().then(() => nextTick(() => { cekGulir(); setTimeout(colek, 500) }))
     window.addEventListener('keydown', onKey)
   } else window.removeEventListener('keydown', onKey)
 })
@@ -89,8 +109,12 @@ async function kirim(payload) {
           </div>
 
           <div class="overflow-y-auto flex-1 px-4 pt-4 pb-6" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain">
-            <p class="text-[12px] font-semibold text-gray-700 mb-2">{{ L.program }}</p>
-            <div class="cepat-baris flex gap-2.5 -mx-4 px-4 pb-2 mb-3 overflow-x-auto" style="scroll-snap-type: x proximity">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[12px] font-semibold text-gray-700">{{ L.program }}</p>
+              <p v-if="masihAda && !sudahGeser" class="cepat-petunjuk text-[11px] font-semibold flex items-center gap-0.5" aria-hidden="true">{{ L.geser }} <Icon name="arrowRight" class="w-3.5 h-3.5 cepat-panah" /></p>
+            </div>
+            <div class="relative">
+            <div ref="baris" @scroll.passive="cekGulir" class="cepat-baris flex gap-2.5 -mx-4 px-4 pb-2 mb-3 overflow-x-auto" style="scroll-snap-type: x proximity">
               <button type="button" class="cepat-kartu" :class="{ aktif: pilih === UMUM }" :aria-pressed="pilih === UMUM" @click="pilih = UMUM">
                 <span class="block w-full h-[68px] rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--lime-dark), var(--lime))"><Icon name="heart" class="w-7 h-7 text-white" /></span>
                 <span class="cepat-judul">{{ L.umum }}</span>
@@ -127,6 +151,8 @@ async function kirim(payload) {
                 <Icon name="arrowRight" class="w-4 h-4" />
               </button>
             </div>
+            <div v-if="masihAda" class="cepat-pudar" aria-hidden="true"></div>
+            </div>
 
             <div v-if="pilih === ZAKAT" class="cepat-jenis mb-3">
               <p class="text-[12px] font-semibold text-gray-700 mb-2">{{ L.jenis }}</p>
@@ -158,10 +184,15 @@ async function kirim(payload) {
 .cepat-chip.aktif { border-color: var(--lime-dark); background: #f0f6fc; color: var(--lime-text); font-weight: 700; }
 /* tombol bayar menempel di bawah panel supaya selalu terlihat */
 .cepat .donate-cta { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 8px #fff, 0 28px 0 8px #fff, 0 -10px 18px 4px #fff !important; }
+/* margin negatif -mx-4 ada di baris; pembungkus relatif menahan pudar di tepi kanan */
+.cepat-pudar { position: absolute; top: 0; right: -16px; bottom: 8px; width: 44px; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 85%); border-top-right-radius: 16px; }
+.cepat-petunjuk { color: var(--lime-text); }
+.cepat-panah { animation: cepat-goyang 1.3s ease-in-out infinite; }
+@keyframes cepat-goyang { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 .cepat-baris { scrollbar-width: none; scroll-padding-inline: 16px; }
 .cepat-baris::-webkit-scrollbar { display: none; }
 .cepat-kartu {
-  position: relative; flex: 0 0 132px; scroll-snap-align: start; text-align: left;
+  position: relative; flex: 0 0 124px; scroll-snap-align: start; text-align: left;
   display: flex; flex-direction: column; gap: 4px; padding: 6px 6px 9px;
   border: 1.5px solid #e5e7eb; border-radius: 16px; background: #fafafa;
   transition: border-color 0.2s, background 0.2s, transform 0.15s, box-shadow 0.2s;
@@ -177,6 +208,6 @@ async function kirim(payload) {
 @keyframes cepat-kilau { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .cepat-enter-active .cepat-fond, .cepat-leave-active .cepat-fond, .cepat-enter-active .cepat-panel, .cepat-leave-active .cepat-panel, .cepat-kartu { transition: none; }
-  .cepat-kerangka { animation: none; }
+  .cepat-kerangka, .cepat-panah { animation: none; }
 }
 </style>
