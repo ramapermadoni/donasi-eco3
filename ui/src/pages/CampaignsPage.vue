@@ -48,7 +48,7 @@ const excerpt = computed(() => cexcerpt(data.featured?.slug, data.featured?.exce
           <button v-if="q" type="button" aria-label="Hapus" class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center shrink-0" @click="q = ''"><Icon name="x" class="w-3.5 h-3.5 text-gray-500" /></button>
         </label>
       </div>
-      <div class="flex gap-2 overflow-x-auto px-4 pt-3 pb-1" style="scrollbar-width: none; -ms-overflow-style: none">
+      <div class="flex gap-2 overflow-x-auto px-4 pt-3 pb-6 -mb-3" style="scrollbar-width: none; -ms-overflow-style: none">
         <button v-for="c in cats" :key="c" class="flex-shrink-0 px-4 py-2 rounded-full text-[12px] font-bold transition-all active:scale-95"
           :style="{ background: cat === c ? 'linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%)' : '#fff', color: cat === c ? '#fff' : '#6b7280', border: cat === c ? '1.5px solid transparent' : '1.5px solid #e5e7eb', boxShadow: cat === c ? '0 4px 12px color-mix(in srgb, var(--lime) 30%, transparent)' : 'none' }"
           @click="c === 'Qurban' ? $router.push(lp('/qurban')) : (cat = c)">{{ catLabel(c) }}</button>
