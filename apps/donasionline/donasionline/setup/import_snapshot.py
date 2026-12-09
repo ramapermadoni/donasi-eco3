@@ -69,27 +69,6 @@ def fund_type_of(slug):
 	return "infak_bebas"  # PROVISIONAL: pengelola harus menetapkan infak_terikat per kampanye (F, E7)
 
 
-def campaigns(program):
-	d = load("sedekah.json")
-	en = load("campaigns-en.json")
-	kabar = load("kabar.json")
-	pilihan = ["peduli-banjir-aceh", "bantu-pakpandi-bertahan", "petani-ubi-cilembu", "tpq-al-ihsan-bogor", "tebar-10000-mushaf", "dukung-mimpi-yaziz", "rtq-lubuk-linggau", "bantu-khalisa-sembuh", "bantu-gilang-sembuh"]
-	n = 0
-	for c in d["campaigns"]:
-		s = c["slug"]
-		det = d["details"].get(s, {})
-		feat = d["featured"] if d["featured"]["slug"] == s else None
-		ok = make("Kampanye Donasi", s, {
-			"kode_kampanye": s, "nama_kampanye": c["title"], "slug": s, "title": c["title"], "image_url": c["image"], "fund_type": fund_type_of(s), "wakaf_mode": "Titipan ke nazhir mitra" if fund_type_of(s) == "wakaf" else None, "program": program,
-			"target_amount": det.get("target"), "description": brand(det.get("description")), "organizer_name": (det.get("organizer") or {}).get("name"),
-			"organizer_avatar": (det.get("organizer") or {}).get("avatar"), "is_featured": 1 if feat else 0, "featured_excerpt": feat["excerpt"] if feat else None,
-			"home_rank": pilihan.index(s) + 1 if s in pilihan else None, "status": "aktif", "is_active": 1, "title_en": (en.get(s) or {}).get("title"),
-		})
-		n += ok
-	n += kampanye_sistem(program)
-	return n
-
-
 def kampanye_sistem(program):
 	"""Kampanye inti (sedekah umum, zakat, wakaf umum, fidyah): is_system, tak tampil di daftar, tetap menerima donasi. Bukan konten contoh."""
 	n = 0
@@ -165,36 +144,14 @@ def run_fitur():
 	return cnt
 
 
-def run_konten():
-	"""Konten contoh hasil salinan situs asal (mitra, kampanye, banner, video, penyaluran, artikel). Hanya untuk demo/uji; bertanda is_sample."""
-	program = _program()
-	cnt = {}
-	cnt["Mitra"] = sum(make("Mitra", m["slug"], {"slug": m["slug"], "mitra_name": m["name"], "mitra_type": m["type"], "avatar_url": m.get("img"), "instagram": m.get("ig"), "verified": 1}) for m in load("mitra.json"))
-	cnt["Kampanye Donasi"] = campaigns(program)
-	cnt["Banner"] = 0
-	if not frappe.db.count("Banner") and not cleaned():
-		for i, b in enumerate(load("sedekah.json")["banners"]):
-			frappe.get_doc({"doctype": "Banner", "is_sample": 1, "src": b["src"], "href": b["href"].replace("https://sedekah.id", ""), "alt": b["alt"], "sort_order": i, "enabled": 1}).insert(ignore_permissions=True)
-			cnt["Banner"] += 1
-	cnt["Video"] = 0
-	if not frappe.db.count("Video Donasi") and not cleaned():
-		for i, v in enumerate(load("videos.json")):
-			slug = v.get("campaignSlug")
-			frappe.get_doc({"doctype": "Video Donasi", "is_sample": 1, "src": v["src"], "poster": v.get("poster"), "likes": v.get("likes"), "comments": v.get("comments"), "kampanye": slug if slug and frappe.db.exists("Kampanye Donasi", slug) else None, "caption": brand(v.get("caption")), "is_latest": 1 if i == 0 else 0, "sort_order": i}).insert(ignore_permissions=True)
-			cnt["Video"] += 1
-	pen = load("penyaluran.json")["items"]
-	cnt["Penyaluran"] = sum(make("Penyaluran", p["slug"], {"slug": p["slug"], "title": p["title"], "subtitle": p.get("subtitle"), "tanggal": parse_date(p.get("date")), "category": p.get("category"), "image_url": p.get("image"), "location": p.get("location"), "program": p.get("program"), "description": brand(p.get("description"))}) for p in pen)
-	art = load("artikel.json")["items"]
-	cnt["Artikel"] = sum(make("Artikel", a["slug"], {"slug": a["slug"], "title": a["title"], "excerpt": a.get("excerpt"), "category": a.get("category"), "image_url": a.get("image"), "tanggal": parse_date(a.get("date")), "author": a.get("author"), "body_html": brand(a.get("body")), "related": "\n".join(a.get("related") or [])}) for a in art)
-	frappe.db.commit()
-	return cnt
-
-
 def run():
-	"""Semuanya (dipakai tes dan lingkungan uji)."""
+	"""Dasar + fitur + katalog contoh tanpa donasi (dipakai tes dan lingkungan uji). Paket contoh lengkap: setup.demo.pasang."""
+	from donasionline.setup import demo
+
 	cnt = run_dasar()
 	cnt.update(run_fitur())
-	cnt.update(run_konten())
+	cnt.update(demo.pasang(commit=0, donasi=False))
+	frappe.db.commit()
 	return cnt
 
 

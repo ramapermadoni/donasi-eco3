@@ -1,5 +1,4 @@
-// Konten halaman depan dari server (kampanye, banner, mitra, video) bila pemilik sudah membersihkan konten contoh.
-// Selama belum (replace=false) atau server tak tersedia, UI memakai berkas statis bawaan di ui/src/data.
+// Konten halaman depan dari server (kampanye, banner, mitra, video). Berkas ui/src/data hanya kerangka kosong.
 // Objek statis diubah di tempat (in place) sebelum aplikasi dipasang, jadi halaman tidak perlu diubah.
 import { ref } from 'vue'
 import sedekah from './data/sedekah'
@@ -29,7 +28,7 @@ export async function muatKontenServer() {
     const r = await fetch('/api/content/bundle')
     if (!r.ok) return false
     const b = await r.json()
-    if (!b || !b.replace) return false
+    if (!b) return false
     swap(sedekah.banners, b.banners || [])
     swap(sedekah.campaigns, b.campaigns || [])
     for (const k of Object.keys(sedekah.details)) delete sedekah.details[k]

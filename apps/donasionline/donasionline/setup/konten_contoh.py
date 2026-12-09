@@ -1,4 +1,4 @@
-"""Konten contoh (snapshot dari situs asal): tandai, ringkas, bersihkan.
+"""Konten contoh (paket setup.demo): ringkas, bersihkan.
 
   bench --site <site> execute donasionline.setup.konten_contoh.ringkasan
   bench --site <site> execute donasionline.setup.konten_contoh.bersihkan                       # simulasi (tidak mengubah apa pun)
@@ -30,26 +30,9 @@ def lindungi():
 
 
 def tandai():
-	"""Beri tanda is_sample pada baris lama yang berasal dari snapshot (dipakai patch; idempoten)."""
-	snap = imp.load("sedekah.json")
-	keys = {
-		"Kampanye Donasi": ("slug", {c["slug"] for c in snap["campaigns"]}),
-		"Mitra": ("slug", {m["slug"] for m in imp.load("mitra.json")}),
-		"Penyaluran": ("slug", {p["slug"] for p in imp.load("penyaluran.json")["items"]}),
-		"Artikel": ("slug", {a["slug"] for a in imp.load("artikel.json")["items"]}),
-		"Video Donasi": ("src", {v["src"] for v in imp.load("videos.json")}),
-		"Banner": ("src", {b["src"] for b in snap["banners"]}),
-	}
-	n = 0
-	for dt, (field, vals) in keys.items():
-		for name, val, ya, sistem in frappe.db.sql(
-			f"select name, `{field}`, is_sample, {'is_system' if dt == 'Kampanye Donasi' else '0'} from `tab{dt}`"
-		):
-			if val in vals and not ya and not sistem:
-				frappe.db.set_value(dt, name, "is_sample", 1, update_modified=False)
-				n += 1
+	"""Dulu menandai baris snapshot situs asal (sudah dihapus dari repo). Kini tak ada yang perlu ditandai: paket contoh langsung is_sample=1."""
 	lindungi()
-	return n
+	return 0
 
 
 def _dipakai_kampanye(name):

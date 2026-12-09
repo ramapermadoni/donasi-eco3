@@ -233,7 +233,7 @@ class TestApi(IntegrationTestCase):
 			if frappe.db.exists("Kampanye Donasi", slug):
 				self.assertEqual(frappe.db.get_value("Kampanye Donasi", slug, "is_sample"), 0, slug)
 		self.assertTrue(frappe.db.count("Kampanye Donasi", {"is_sample": 1}))
-		self.assertEqual(content.bundle(), {"replace": False})  # belum dibersihkan: UI tetap statis
+		self.assertTrue(content.bundle()["replace"])  # UI selalu membaca konten dari server
 		milik = frappe.get_doc({"doctype": "Kampanye Donasi", "kode_kampanye": "MILIK-1", "nama_kampanye": "Kampanye Milik Sendiri", "slug": "milik-sendiri", "fund_type": "infak_bebas",
 			"program": frappe.db.get_value("Kampanye Donasi", {"is_system": 1}, "program"), "target_amount": 2000000, "status": "aktif", "is_active": 1, "is_sample": 0}).insert(ignore_permissions=True)
 		# satu kampanye contoh sudah menerima donasi -> tidak boleh dihapus
@@ -242,7 +242,6 @@ class TestApi(IntegrationTestCase):
 		sim = konten_contoh.bersihkan(dry_run=1)  # simulasi: tidak mengubah apa pun
 		self.assertTrue(sim["dry_run"] and ber in sim["dinonaktifkan"])
 		self.assertTrue(frappe.db.exists("Kampanye Donasi", ber))
-		self.assertEqual(content.bundle(), {"replace": False})
 		konten_contoh.bersihkan(dry_run=0, commit=0)  # tes tidak boleh meng-commit
 		self.assertEqual(frappe.db.count("Kampanye Donasi", {"is_sample": 1, "is_active": 1}), 0)
 		self.assertTrue(frappe.db.exists("Kampanye Donasi", ber))  # catatan keuangan terjaga (nonaktif)
@@ -709,7 +708,7 @@ class TestApi(IntegrationTestCase):
 		g = zakat.gold_price()
 		self.assertGreater(g["pricePerGram"], 0)
 		p = content.penyaluran_list(limit=5)
-		self.assertEqual((len(p["items"]), p["total"]), (5, 24))
+		self.assertEqual((len(p["items"]), p["total"]), (5, frappe.db.count("Penyaluran")))
 		self.assertTrue(content.penyaluran_list(sort="a-z")["items"])
 		self.assertIn("categories", content.penyaluran_meta())
 		self.assertEqual(content.laporan_list(), {"items": [], "total": 0})
@@ -722,15 +721,15 @@ class TestApi(IntegrationTestCase):
 		for r in hal1["items"] + hal2["items"]:
 			frappe.delete_doc("Laporan Donasi", r["id"], force=True, ignore_permissions=True)
 		self.assertTrue(content.video_latest()["video"])
-		self.assertEqual(len(content.video_list()), 12)
+		self.assertGreaterEqual(len(content.video_list()), 3)  # paket contoh memuat 3 video
 		self.assertFalse(content.popup_menu()["enabled"])
 		a = content.artikel_list(limit=3)
-		self.assertEqual((len(a["items"]), a["total"]), (3, 30))
+		self.assertEqual((len(a["items"]), a["total"]), (3, frappe.db.count("Artikel")))
 		self.assertTrue(content.artikel_detail(a["items"][0]["slug"])["body"])
 		self.assertTrue(content.wilayah(q="Bandung"))
-		self.assertEqual(len(content.banners()), 5)
+		self.assertGreaterEqual(len(content.banners()), 3)
 		self.assertEqual(len(content.quran_jar()), 6)
-		self.assertEqual(len(content.mitra_list()), 22)
+		self.assertEqual(len(content.mitra_list()), frappe.db.count("Mitra"))
 		self.assertTrue(content.mitra_detail(content.mitra_list()[0]["slug"])["name"])
 		for slug in ("syarat-ketentuan", "kebijakan-privasi", "hapus-akun"):
 			for lang in ("id", "en"):
@@ -797,7 +796,6 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(frappe.db.count("Halaman Legal"), 6)
 		self.assertEqual(frappe.db.get_single_value("Pengaturan Donasi", "konten_contoh_dibersihkan"), 1)
 		self.assertTrue({"Level", "Quran Jar"} <= set(import_snapshot.run_fitur()))
-		self.assertTrue({"Banner", "Video", "Penyaluran", "Artikel"} <= set(import_snapshot.run_konten()))
 
 	def test_kartu_aplikasi_donasi_online_di_layar_desk(self):
 		"""Layar aplikasi /desk memuat kartu Donasi Online (hook add_to_apps_screen + Dock) untuk petugas; donor tidak melihatnya."""
@@ -1191,4 +1189,3 @@ class TestApi(IntegrationTestCase):
 		before = {t: frappe.db.count(t) for t in ("Kampanye Donasi", "Mitra", "Penyaluran", "Artikel", "Wilayah", "Ayat Quran Jar", "Halaman Legal")}
 		import_snapshot.run()
 		self.assertEqual(before, {t: frappe.db.count(t) for t in before})
-		self.assertEqual(before["Kampanye Donasi"], 63)

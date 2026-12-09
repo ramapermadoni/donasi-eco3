@@ -184,7 +184,5 @@ def fitur():
 
 @frappe.whitelist(allow_guest=True)
 def bundle():
-	"""replace=False selama konten contoh belum dibersihkan: UI tetap memakai berkas statis bawaan."""
-	if not frappe.db.get_single_value("Pengaturan Donasi", "konten_contoh_dibersihkan"):
-		return {"replace": False}
+	"""Konten halaman depan selalu dari server (berkas statis situs asal sudah dihapus dari UI)."""
 	return {"replace": True, **_bundle()}
