@@ -18,9 +18,10 @@ const setProgram = (x) => { program.value = x }
   <!-- Ke body: wadah halaman (.frame, z-index 1) menjebak lapisan, sehingga sheet tertutup navbar bawah -->
   <Teleport to="body">
   <!-- Filter -->
+  <Transition name="sheet" :duration="320">
   <div v-if="filterOpen" class="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true">
-    <div class="absolute inset-0 bg-black/40" @click="filterOpen = false"></div>
-    <div class="relative w-full max-w-[448px] bg-white rounded-t-3xl shadow-2xl pb-4 max-h-[85vh] flex flex-col">
+    <div class="sheet-fond absolute inset-0 bg-black/40" @click="filterOpen = false"></div>
+    <div class="sheet-panel relative w-full max-w-[448px] bg-white rounded-t-3xl shadow-2xl pb-4 max-h-[85vh] flex flex-col">
       <div class="pt-3 flex justify-center"><div class="w-10 h-1 rounded-full bg-gray-300"></div></div>
       <div class="px-5 py-3 flex items-center justify-between">
         <h3 style="font-size: 15px; font-weight: 700; color: #1a1a1a">{{ t('penyaluran.filter') }}</h3>
@@ -43,11 +44,13 @@ const setProgram = (x) => { program.value = x }
       </div>
     </div>
   </div>
+  </Transition>
 
   <!-- Urutkan -->
+  <Transition name="sheet" :duration="320">
   <div v-if="sortOpen" class="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true">
-    <div class="absolute inset-0 bg-black/40" @click="sortOpen = false"></div>
-    <div class="relative w-full max-w-[448px] bg-white rounded-t-3xl shadow-2xl pb-4 max-h-[85vh] flex flex-col">
+    <div class="sheet-fond absolute inset-0 bg-black/40" @click="sortOpen = false"></div>
+    <div class="sheet-panel relative w-full max-w-[448px] bg-white rounded-t-3xl shadow-2xl pb-4 max-h-[85vh] flex flex-col">
       <div class="pt-3 flex justify-center"><div class="w-10 h-1 rounded-full bg-gray-300"></div></div>
       <div class="px-5 py-3 flex items-center justify-between">
         <h3 style="font-size: 15px; font-weight: 700; color: #1a1a1a">{{ t('penyaluran.sort') }}</h3>
@@ -61,5 +64,18 @@ const setProgram = (x) => { program.value = x }
       </div></div>
     </div>
   </div>
+  </Transition>
   </Teleport>
 </template>
+
+<style>
+/* Sheet naik dari bawah, latar gelap memudar; tidak dianimasikan bila pengguna meminta gerak dikurangi */
+.sheet-enter-active .sheet-fond, .sheet-leave-active .sheet-fond { transition: opacity 0.28s ease; }
+.sheet-enter-active .sheet-panel { transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+.sheet-leave-active .sheet-panel { transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1); }
+.sheet-enter-from .sheet-fond, .sheet-leave-to .sheet-fond { opacity: 0; }
+.sheet-enter-from .sheet-panel, .sheet-leave-to .sheet-panel { transform: translateY(100%); }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-enter-active .sheet-fond, .sheet-leave-active .sheet-fond, .sheet-enter-active .sheet-panel, .sheet-leave-active .sheet-panel { transition: none; }
+}
+</style>
