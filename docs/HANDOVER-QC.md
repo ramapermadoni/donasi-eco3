@@ -139,6 +139,8 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Halaman Donatur dan Laporan baru, disclaimer seragam | T | Chrome headless; Laporan berisi diuji dengan data tiruan di peramban. Versi /en belum dilihat. Kalimat biaya operasional menunggu persetujuan lembaga |
 | Sidebar Desk berkelompok (35 DocType + 3 laporan) | T | Chrome headless; tes `test_sidebar_desk_lengkap` |
 | Tombol halaman 1, 2, 3 di Donatur (>10 donasi) tidak berfungsi | X | cacat lama, belum diperbaiki |
+| Pagination Donatur (10 per halaman, kolom nomor, `?hal=`) | T | 2026-12-09, Chrome headless, data asli 12 donasi dan 74 tiruan |
+| Data contoh di `donasi.localhost` (hapus sebelum produksi, minta izin pemilik) | X | 6 donasi `gateway_order_id` `CONTOH-01..06` (Paid, simulasi, tanpa kampanye dan jurnal; muncul di laporan "Donasi Belum Dijurnal"); 3 Laporan Donasi dan 3 Penyaluran berjudul `[CONTOH]` (+ berkas `contoh-*.pdf/.jpg`) |
 | Tautan ke `/mitra` | X | dihapus dari Donatur atas permintaan pemilik; halaman tidak tercapai dari menu |
 
 ## 6. Cacat dan keputusan yang sudah diketahui
