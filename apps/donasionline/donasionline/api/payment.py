@@ -20,7 +20,14 @@ def methods():
 	rows = frappe.get_all("Metode Pembayaran", {"enabled": 1}, ["*"], order_by="sort_order asc")
 	if gateway.provider() == "pivot":  # Pivot hanya melayani QRIS dan VA bank
 		rows = [m for m in rows if gateway.pivot_didukung(m.code)]
-	return {"methods": [_method_json(m) for m in rows]}
+	if gateway.provider() == "xendit":  # tampilkan hanya yang benar-benar bisa dilayani Xendit
+		rows = [m for m in rows if gateway.xendit_didukung(m.code)]
+	out = [_method_json(m) for m in rows]
+	if gateway.provider() in ("xendit", "pivot"):  # QRIS universal: beri tahu donatur e-wallet apa saja yang bisa memindainya
+		for x in out:
+			if x["code"] == "qris":
+				x["name"] = "QRIS (GoPay, OVO, DANA, ShopeePay, m-banking)"
+	return {"methods": out}
 
 
 @frappe.whitelist(allow_guest=True)
@@ -48,6 +55,8 @@ def create(donation_id, payment_method, **_ignored):
 	m = frappe.get_doc("Metode Pembayaran", payment_method)
 	if not m.enabled:
 		frappe.throw(_("Metode pembayaran nonaktif"), frappe.ValidationError)
+	if gateway.provider() == "xendit" and not gateway.xendit_didukung(m.code):
+		frappe.throw(_("Metode ini tidak tersedia. Pilih QRIS, Virtual Account, atau ShopeePay."), frappe.ValidationError)
 	if d.amount < (m.min_amount or 0) or (m.max_amount and d.amount > m.max_amount):
 		frappe.throw(_("Nominal di luar batas metode ini"), frappe.ValidationError)
 	existing = frappe.db.get_value("Permintaan Pembayaran", {"donation": d.name, "payment_method": m.name, "status": "pending"})

@@ -324,7 +324,7 @@ def _charge_pivot(order_id, method, amount, donor, don):
 XENDIT_API = "https://api.xendit.co"
 XENDIT_STATUS = {"PAID": "paid", "SETTLED": "paid", "EXPIRED": "expired"}
 # kode Metode Pembayaran -> kanal invoice Xendit. Tanpa pemetaan (mis. gopay) = semua kanal ditampilkan.
-XENDIT_CHANNEL = {"qris": ["QRIS"], "bni_va": ["BNI"], "bri_va": ["BRI"], "permata_va": ["PERMATA"], "bsi_va": ["BSI"], "mandiri_va": ["MANDIRI"], "shopeepay": ["SHOPEEPAY"]}
+XENDIT_CHANNEL = {"qris": ["QRIS"], "bni_va": ["BNI"], "bri_va": ["BRI"], "permata_va": ["PERMATA"], "bsi_va": ["BSI"], "mandiri_va": ["MANDIRI"], "other_va": ["MANDIRI"], "shopeepay": ["SHOPEEPAY"]}
 
 
 def _xcall(method, path, body=None, params=None):
@@ -339,6 +339,11 @@ def _xcall(method, path, body=None, params=None):
 		j = j if isinstance(j, dict) else {}
 		raise GatewayError(f"Xendit {r.status_code}: {str(j.get('error_code', ''))[:40]} {str(j.get('message', ''))[:100]}")
 	return j
+
+
+def xendit_didukung(code):
+	"""Hanya metode yang punya padanan kanal Xendit yang ditawarkan (GoPay/DANA/OVO langsung tidak ada di Xendit)."""
+	return code in XENDIT_CHANNEL
 
 
 def _charge_xendit(order_id, method, amount, donor):

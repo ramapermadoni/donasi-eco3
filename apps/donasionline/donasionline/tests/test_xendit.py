@@ -57,6 +57,17 @@ class TestXendit(IntegrationTestCase):
 		pr = frappe.get_all("Permintaan Pembayaran", fields=["gateway", "simulated"], order_by="creation desc", limit=1)[0]
 		self.assertEqual((pr.gateway, pr.simulated), ("xendit", 0))
 
+	def test_xendit_hanya_tampilkan_metode_yang_didukung(self):
+		kode = [m["code"] for m in payment.methods()["methods"]]
+		self.assertIn("qris", kode)
+		for tak in ("gopay", "dana", "ovo"):
+			self.assertNotIn(tak, kode)
+		self.assertTrue(all(gateway.xendit_didukung(k) for k in kode))
+		qris = [m for m in payment.methods()["methods"] if m["code"] == "qris"][0]
+		self.assertIn("GoPay", qris["name"])  # QRIS bisa dipindai dari GoPay
+		with self.assertRaises(frappe.ValidationError):
+			payment.create(self._donasi(), "gopay")
+
 	def test_xendit_kanal_ditolak_diulang_tanpa_kanal(self):
 		ok = R({"id": "i", "invoice_url": "https://checkout-staging.xendit.co/web/i"})
 		with mock.patch("requests.request", side_effect=[R({"error_code": "API_VALIDATION_ERROR", "message": "payment_methods"}, 400), ok]) as m:
