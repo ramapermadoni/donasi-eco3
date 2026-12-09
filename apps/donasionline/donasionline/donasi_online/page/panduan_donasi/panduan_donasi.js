@@ -894,31 +894,28 @@ function renderBlok(b, mid, tid) {
 const CSS = `
 .pg{--pg-b:#005399;--pg-bg:var(--card-bg,#fff);--pg-tx:var(--text-color,#1f272e);--pg-mu:var(--text-muted,#6b7280);--pg-bd:var(--border-color,#e5e7eb);max-width:1200px;margin:0 auto;padding:0 4px 60px;color:var(--pg-tx);font-size:14.5px;line-height:1.65}
 .pg *{box-sizing:border-box}
-.pg-hero{border:1px solid var(--pg-bd);background:var(--pg-bg);border-radius:14px;padding:26px 28px 22px;margin:6px 0 22px}
-.pg-hero h2{margin:0 0 4px;font-size:22px;font-weight:700;color:var(--pg-tx);letter-spacing:-.2px}
-.pg-hero p{margin:0 0 16px;color:var(--pg-mu);max-width:620px}
-.pg-sw{position:relative;max-width:620px}
-.pg-sw input{width:100%;height:46px;border:1px solid var(--pg-bd);border-radius:10px;padding:0 56px 0 44px;font-size:15px;color:var(--pg-tx);background:var(--control-bg,#f6f7f9);outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
-.pg-sw input::placeholder{color:var(--pg-mu)}
-.pg-sw input:focus{border-color:var(--pg-b);background:var(--pg-bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--pg-b) 18%,transparent)}
-.pg-sw .pg-si{position:absolute;left:14px;top:13px;color:var(--pg-mu);display:flex;pointer-events:none}
-.pg-sw kbd{position:absolute;right:11px;top:12px;min-width:22px;height:22px;padding:0 6px;display:flex;align-items:center;justify-content:center;border:1px solid var(--pg-bd);border-radius:6px;background:var(--pg-bg);color:var(--pg-mu);font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;transition:opacity .15s}
+.pg-hero{position:relative;overflow:hidden;border-radius:20px;padding:34px 34px 28px;color:#fff;background:linear-gradient(135deg,#003b73 0%,#005399 45%,#0e8bd1 100%);margin:6px 0 22px;box-shadow:0 10px 30px rgba(0,83,153,.25)}
+.pg-hero:before,.pg-hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.pg-hero:before{width:260px;height:260px;right:-60px;top:-90px}
+.pg-hero:after{width:170px;height:170px;right:130px;bottom:-100px;background:rgba(255,255,255,.06)}
+.pg-hero h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:26px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.pg-hero p{margin:0 0 18px;opacity:.9;max-width:620px}
+.pg-sw{position:relative;max-width:640px;z-index:1}
+.pg-sw input{width:100%;height:52px;border:0;border-radius:14px;padding:0 90px 0 48px;font-size:16px;color:#1f272e;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);outline:none}
+.pg-sw input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.18)}
+.pg-sw .pg-si{position:absolute;left:16px;top:16px;color:#64748b;display:flex}
+.pg-sw kbd{position:absolute;right:13px;top:15px;min-width:22px;height:22px;padding:0 6px;display:flex;align-items:center;justify-content:center;border:1px solid #d6dde6;border-radius:6px;background:#fff;color:#8a96a5;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;transition:opacity .15s}
 .pg-sw input:focus~kbd,.pg-sw input:not(:placeholder-shown)~kbd{opacity:0}
-.pg-sw .pg-x{align-items:center;justify-content:center;position:absolute;right:9px;top:9px;border:0;background:transparent;border-radius:6px;width:28px;height:28px;cursor:pointer;color:var(--pg-mu);display:none}
-.pg-sw .pg-x:hover{background:var(--control-bg,#eef1f4);color:var(--pg-tx)}
-.pg-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
-.pg-chips>span{font-size:12.5px;color:var(--pg-mu);margin-right:2px}
-.pg-chip{border:1px solid var(--pg-bd);background:transparent;color:var(--pg-tx);border-radius:7px;padding:2px 10px;font-size:12.5px;cursor:pointer;transition:.15s}
-.pg-chip:hover{border-color:var(--pg-b);color:var(--pg-b);background:color-mix(in srgb,var(--pg-b) 6%,transparent)}
-.pg-hero.pg-mini{padding:14px 18px;display:flex;align-items:center;gap:18px}
-.pg-hero.pg-mini h2{font-size:16px;margin:0;white-space:nowrap}
-.pg-hero.pg-mini p,.pg-hero.pg-mini .pg-chips{display:none}
-.pg-hero.pg-mini .pg-sw{flex:1;max-width:none}
-.pg-hero.pg-mini .pg-sw input{height:40px}.pg-hero.pg-mini .pg-si{top:10px}.pg-hero.pg-mini kbd{top:9px}.pg-hero.pg-mini .pg-x{top:6px}
+.pg-sw .pg-x{align-items:center;justify-content:center;position:absolute;right:10px;top:11px;border:0;background:#e6ebf1;border-radius:50%;width:30px;height:30px;cursor:pointer;color:#475569;display:none}
+.pg-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
+.pg-chip{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 13px;font-size:13px;cursor:pointer;transition:.15s}
+.pg-chip:hover{background:#fff;color:#005399}
+.pg-hero.pg-mini{padding:16px 24px}.pg-hero.pg-mini h2{font-size:18px;margin-bottom:10px}.pg-hero.pg-mini p,.pg-hero.pg-mini .pg-chips{display:none}.pg-hero.pg-mini .pg-sw input{height:44px}.pg-hero.pg-mini .pg-si{top:12px}.pg-hero.pg-mini kbd{top:11px}
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .pg-card{position:relative;text-align:left;border:1px solid var(--pg-bd);background:var(--pg-bg);border-radius:16px;padding:18px 18px 16px;cursor:pointer;transition:.18s;overflow:hidden}
-.pg-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.07);border-color:var(--c)}
-.pg-ico svg{color:var(--c)}.pg-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,var(--c) 14%,transparent);margin-bottom:10px}
+.pg-card:before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.pg-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.1);border-color:var(--c)}
+.pg-ico svg{color:var(--c)}.pg-top .pg-ico svg{color:#fff}.pg-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,var(--c) 14%,transparent);margin-bottom:10px}
 .pg-card h4{margin:0 0 3px;font-size:16px;font-weight:700}
 .pg-card p{margin:0 0 10px;color:var(--pg-mu);font-size:13px;line-height:1.45}
 .pg-card .pg-n{font-size:12px;font-weight:600;color:var(--c)}
@@ -938,9 +935,9 @@ const CSS = `
 .pg-side a:hover{background:var(--control-bg,#f3f4f6)}
 .pg-side a.on{background:color-mix(in srgb,var(--c) 12%,transparent);border-left-color:var(--c);font-weight:700;color:var(--c)}
 .pg-side .pg-other{margin-top:10px;padding-top:10px;border-top:1px solid var(--pg-bd);font-size:12px;color:var(--pg-mu)}
-.pg-top{border:1px solid var(--pg-bd);border-left:4px solid var(--c);border-radius:14px;padding:18px 22px;margin-bottom:16px;background:color-mix(in srgb,var(--c) 6%,var(--pg-bg));display:flex;gap:16px;align-items:center}
-.pg-top .pg-ico{margin:0}
-.pg-top h3{margin:0;font-size:20px;font-weight:700;color:var(--pg-tx)}.pg-top p{margin:2px 0 0;color:var(--pg-mu)}
+.pg-top{border-radius:16px;padding:22px 24px;margin-bottom:18px;color:#fff;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 60%,#000));display:flex;gap:16px;align-items:center}
+.pg-top .pg-ico{background:rgba(255,255,255,.2);margin:0}
+.pg-top h3{margin:0;font-size:22px;font-weight:800;color:#fff}.pg-top p{margin:2px 0 0;opacity:.9}
 .pg-topik{border:1px solid var(--pg-bd);background:var(--pg-bg);border-radius:16px;padding:22px 24px;margin-bottom:16px;scroll-margin-top:140px}
 .pg-topik>h4{margin:0 0 12px;font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px}
 .pg-topik>h4 .pg-link{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;font-weight:600;border:1px solid var(--pg-bd);background:transparent;color:var(--pg-mu);border-radius:8px;padding:2px 9px;cursor:pointer;opacity:0;transition:.15s}
@@ -1004,10 +1001,10 @@ frappe.pages["panduan-donasi"].on_page_load = function (wrapper) {
 	}
 
 	function hero() {
-		return `<div class="pg-hero${rute().m && !S.q.trim() ? " pg-mini" : ""}"><h2>Panduan pengelolaan</h2>
-			<p>Cara mengelola sistem donasi online, per modul. Cari topik atau pilih modul di bawah.</p>
-			<div class="pg-sw"><span class="pg-si">${ic("search", 20)}</span><input type="text" class="pg-in" placeholder="Cari topik, mis. fee, instal, wakaf"  autocomplete="off" value="${esc(S.q)}"><kbd>/</kbd><button class="pg-x" title="Hapus">${ic("x", 14)}</button></div>
-			<div class="pg-chips"><span>Coba:</span>${CHIPS.map((c) => `<button class="pg-chip">${esc(c)}</button>`).join("")}</div></div>`;
+		return `<div class="pg-hero${rute().m && !S.q.trim() ? " pg-mini" : ""}"><h2>${ic("book", 28)}Panduan Pengelolaan</h2>
+			<p>Semua yang perlu kamu tahu untuk mengelola donasi online, per modul. Ketik topik yang dicari.</p>
+			<div class="pg-sw"><span class="pg-si">${ic("search", 20)}</span><input type="text" class="pg-in" placeholder="Cari topik… mis. fee, instal, wakaf, BNI" autocomplete="off" value="${esc(S.q)}"><kbd>/</kbd><button class="pg-x" title="Hapus">${ic("x", 14)}</button></div>
+			<div class="pg-chips">${CHIPS.map((c) => `<button class="pg-chip">${esc(c)}</button>`).join("")}</div></div>`;
 	}
 
 	function viewBeranda() {
