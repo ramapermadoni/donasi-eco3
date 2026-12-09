@@ -55,11 +55,10 @@ const excerpt = computed(() => cexcerpt(data.featured?.slug, data.featured?.exce
       </div>
 
       <section v-if="feat && !menyaring" class="px-4 pt-4">
-        <router-link :to="lp('/campaigns/' + feat.slug)" class="block rounded-3xl overflow-hidden bg-white border border-gray-100 active:scale-[0.99] transition-transform" style="box-shadow: 0 6px 22px rgba(8, 15, 44, 0.08)">
+        <router-link :to="lp('/campaigns/' + feat.slug)" class="block rounded-2xl overflow-hidden bg-white border border-gray-100 active:scale-[0.99] transition-transform" style="box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06)">
           <div class="relative w-full" style="aspect-ratio: 16/9; background: #f3f4f6">
             <img :src="feat.image" :alt="ctitle(feat)" class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-x-0 bottom-0 h-1/2" style="background: linear-gradient(to top, rgba(8, 15, 44, 0.55), transparent)"></div>
-            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide" style="background: rgba(255, 255, 255, 0.92); color: var(--lime-text)">{{ t('campaignsList.latestCampaign') }}</div>
+            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide" style="background: linear-gradient(135deg, var(--lime) 0%, var(--lime-dark) 100%); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15)">{{ t('campaignsList.latestCampaign') }}</div>
           </div>
           <div class="p-4">
             <h2 class="text-[16px] font-bold text-gray-900 leading-snug mb-2">{{ ctitle(feat) }}</h2>
@@ -71,7 +70,7 @@ const excerpt = computed(() => cexcerpt(data.featured?.slug, data.featured?.exce
             </div>
             <div class="mt-3 flex items-center justify-between">
               <span class="text-[11px] text-gray-500">{{ t('campaignsList.viewDetail') }}</span>
-              <span class="flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[12px] font-bold text-white" style="background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%)">{{ t('campaignsList.donate') }} <Icon name="arrowRight" class="w-3 h-3" /></span>
+              <span class="flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-bold" style="background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%); color: #fff">{{ t('campaignsList.donate') }} <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
             </div>
           </div>
         </router-link>
@@ -84,26 +83,22 @@ const excerpt = computed(() => cexcerpt(data.featured?.slug, data.featured?.exce
           <p v-else class="text-sm text-gray-500 mb-1" v-html="tr('campaignsList.emptyCategory', { cat: catLabel(cat) })"></p>
           <button class="mt-2 text-[12px] font-bold inline-flex items-center gap-1" style="color: var(--lime-text)" @click="cat = 'Semua'; q = ''">{{ t('campaignsList.viewAll') }} <Icon name="chevronRight" class="w-3 h-3" /></button>
         </div>
-        <ul v-else class="space-y-3">
-          <li v-for="c in terlihat" :key="c.slug">
-            <router-link :to="lp('/campaigns/' + c.slug)" class="prog flex gap-3 p-2.5 rounded-3xl bg-white border border-gray-100 active:scale-[0.99] transition-transform">
-              <div class="relative shrink-0 w-[104px] h-[104px] rounded-2xl overflow-hidden bg-gray-100">
-                <img :src="c.image" :alt="ctitle(c)" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+        <div v-else class="grid grid-cols-2 gap-3">
+          <router-link v-for="c in terlihat" :key="c.slug" :to="lp('/campaigns/' + c.slug)" class="bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-[color:var(--lime)] transition-colors active:scale-[0.98]" style="box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04)">
+            <div class="relative w-full" style="aspect-ratio: 4/3; background: #f3f4f6">
+              <img :src="c.image" :alt="ctitle(c)" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+              <span v-if="catOf[c.slug]" class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide" style="background: rgba(255, 255, 255, 0.92); color: var(--lime-text)">{{ catLabel(catOf[c.slug]) }}</span>
+            </div>
+            <div class="p-3">
+              <p class="text-[12.5px] font-bold text-gray-900 leading-snug mb-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px">{{ ctitle(c) }}</p>
+              <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden mb-1.5"><div class="h-full rounded-full" :style="{ width: Math.min(c.percent, 100) + '%', background: 'linear-gradient(90deg, var(--lime-dark) 0%, var(--lime) 100%)' }"></div></div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10.5px] font-semibold text-[color:var(--lime-text)]">{{ compact(c.raised) }}</span>
+                <span class="text-[10px] text-gray-400">{{ c.percent }}%</span>
               </div>
-              <div class="flex-1 min-w-0 py-0.5 pr-1 flex flex-col">
-                <span v-if="catOf[c.slug]" class="text-[10px] font-bold uppercase tracking-wide text-[color:var(--lime-text)]">{{ catLabel(catOf[c.slug]) }}</span>
-                <p class="text-[14px] font-bold text-gray-900 leading-snug" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ ctitle(c) }}</p>
-                <div class="mt-auto">
-                  <div class="h-1.5 rounded-full bg-gray-100 overflow-hidden mb-1.5"><div class="h-full rounded-full" :style="{ width: Math.min(c.percent, 100) + '%', background: 'linear-gradient(90deg, var(--lime-dark) 0%, var(--lime) 100%)' }"></div></div>
-                  <div class="flex items-baseline justify-between gap-2">
-                    <span class="text-[12px] font-bold text-[color:var(--lime-text)] truncate">{{ compact(c.raised) }} <span class="font-medium text-gray-400">{{ t('campaignsList.raised') }}</span></span>
-                    <span class="text-[11px] font-semibold text-gray-400 shrink-0">{{ c.percent }}%</span>
-                  </div>
-                </div>
-              </div>
-            </router-link>
-          </li>
-        </ul>
+            </div>
+          </router-link>
+        </div>
         <button v-if="sisa" type="button" class="mt-4 w-full py-3 rounded-2xl text-[13px] font-bold border border-gray-200 bg-white text-[color:var(--lime-text)] transition-transform active:scale-[0.98]" @click="tampil += PER">{{ t('campaignsList.loadMore') }} ({{ sisa }})</button>
       </section>
     </main>
