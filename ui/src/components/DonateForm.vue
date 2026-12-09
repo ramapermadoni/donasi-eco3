@@ -212,8 +212,10 @@ function send() {
     </div>
 
     <!-- Bottom sheet metode pembayaran (sama dengan PaymentMethodModal sedekah.id) -->
-    <div v-if="methodOpen" class="fixed inset-0 z-50 flex items-end justify-center" style="background: rgba(0, 0, 0, 0.45)" @click="methodOpen = false">
-      <div class="w-full max-w-[480px] bg-white rounded-3xl overflow-hidden" style="max-height: calc(85vh - 76px); margin-bottom: 76px; display: flex; flex-direction: column" @click.stop>
+    <!-- Dipindah ke <body>: di dalam panel Donasi Cepat (yang bertransformasi) posisi fixed ikut panel sehingga keluar layar -->
+    <Teleport to="body">
+    <div v-if="methodOpen" class="fixed inset-0 flex items-end justify-center" style="z-index: 90; background: rgba(0, 0, 0, 0.45)" @click="methodOpen = false">
+      <div class="w-full max-w-[480px] bg-white overflow-hidden" style="max-height: 85vh; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); display: flex; flex-direction: column; box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.2)" @click.stop>
         <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
           <span style="font-size: 15px; font-weight: 700; color: #111">{{ t('paymentModal.title') }}</span>
           <button class="w-8 h-8 rounded-full flex items-center justify-center" style="background: #f3f4f6" @click="methodOpen = false"><Icon name="x" class="w-4 h-4 text-gray-500" /></button>
@@ -244,5 +246,6 @@ function send() {
         </div>
       </div>
     </div>
+    </Teleport>
   </div>
 </template>
