@@ -223,8 +223,8 @@ onBeforeUnmount(() => { clearTimeout(kilatTimer); io && io.disconnect(); els.val
 
           <div class="absolute inset-x-0 bottom-24 z-10 text-white">
             <div class="pl-4 pr-20">
-              <router-link v-if="kini.campaignSlug" class="pointer-events-auto mb-3 inline-flex items-center gap-1.5 px-3 py-2 font-bold bg-white text-[#1a1a1a] active:scale-95 transition-transform" style="font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,0.25);border-left:4px solid var(--lime)" :to="lp('/campaigns/' + kini.campaignSlug)">
-                <Icon name="shoppingBasket" class="w-4 h-4" style="color:#005399;stroke-width:2.5" /><span class="truncate max-w-[200px]">{{ kini.campaignTitle || t('video.donate') }}</span>
+              <router-link v-if="kini.campaignSlug" data-t="video-donasi" class="pointer-events-auto mb-3 flex w-full items-center gap-2 px-3 py-2.5 font-bold bg-white text-[#1a1a1a] active:scale-[0.98] transition-transform" style="font-size:13px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,0.25)" :to="lp('/campaigns/' + kini.campaignSlug)">
+                <Icon name="handHeart" class="w-[18px] h-[18px] flex-shrink-0" style="color:#005399;stroke-width:2.4" /><span class="truncate flex-1 min-w-0">{{ kini.campaignTitle || t('video.donate') }}</span><Icon name="chevronRight" class="w-4 h-4 flex-shrink-0" style="color:#005399;stroke-width:2.6" />
               </router-link>
               <div class="flex items-center gap-2">
                 <img :src="pembuat(kini).avatar" alt="" class="w-9 h-9 rounded-full flex-shrink-0 object-cover" style="border:2px solid white;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.3)" data-t="pembuat-avatar" />
