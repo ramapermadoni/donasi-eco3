@@ -3,7 +3,8 @@
 //  - tab preset: POST /api/donor/avatar {preset:url} -> {ok, avatarUrl}
 //  - tab unggah: pilih berkas -> pratinjau kanvas 480x480 (seret + zoom 1-3x) -> kanvas 512x512 webp q.85 (fallback jpeg) -> POST multipart field "file" -> {ok, avatarUrl}
 // BELUM terverifikasi terhadap asli: tombol ini menulis data, jadi tidak pernah diklik di sedekah.id (hanya dibaca kodenya).
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useAnimasiTinggi } from '../composables/useHalaman'
 import Icon from './Icon.vue'
 import { t } from '../i18n'
 
@@ -38,7 +39,7 @@ async function pick(url) {
   try {
     const [r, a] = await post({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ preset: url }) })
     if (!r.ok || !a.ok || !a.avatarUrl) { err.value = a.error ?? t('akun.avatarError'); return }
-    emit('saved', a.avatarUrl)
+    emit('saved', a.avatarUrl); tutup()
   } catch { err.value = t('akun.avatarError') } finally { busy.value = false }
 }
 async function upload() {
@@ -56,7 +57,7 @@ async function upload() {
     } else fd.append('file', file.value)
     const [r, a] = await post({ body: fd })
     if (!r.ok || !a.ok || !a.avatarUrl) { err.value = a.error ?? t('akun.avatarError'); return }
-    emit('saved', a.avatarUrl)
+    emit('saved', a.avatarUrl); tutup()
   } catch { err.value = t('akun.avatarError') } finally { busy.value = false }
 }
 function onFile(e) {
@@ -80,23 +81,39 @@ function move(e) {
   drag = { x: e.clientX, y: e.clientY }; pos.value = { x: pos.value.x + dx, y: pos.value.y + dy }
 }
 const up = () => { drag = null }
-onBeforeUnmount(() => bmp.value?.close())
+onBeforeUnmount(() => { bmp.value?.close(); window.removeEventListener('keydown', onKey) })
+
+// Buka/tutup dengan animasi: sheet naik saat muncul dan turun saat ditutup (induk baru melepas komponen setelah animasi selesai, lewat 'close')
+const tampil = ref(false)
+function tutup() { tampil.value = false }
+function onKey(e) { if (e.key === 'Escape') tutup() }
+onMounted(() => { tampil.value = true; window.addEventListener('keydown', onKey) })
+
+// Pindah tab: isi baru menggeser masuk sesuai arah, dan tinggi sheet berubah mulus
+const ganti = ref(false)
+const kartu = ref(null)
+const isi = ref(null)
+function pilihTab(k) { if (k === tab.value) return; ganti.value = true; tab.value = k }
+useAnimasiTinggi(kartu, isi, computed(() => [tab.value, file.value ? 1 : 0, bmp.value ? 1 : 0]))
 </script>
 
 <template>
   <!-- Teleport ke body: di dalam .frame sheet ini tertutup navbar bawah; Transition appear = naik dari bawah seperti sheet lain -->
   <Teleport to="body">
-  <Transition name="sheet" appear :duration="320">
-  <div class="fixed inset-0 z-[70] flex items-end justify-center" @click="emit('close')">
+  <Transition name="sheet" appear :duration="320" @after-leave="emit('close')">
+  <div v-if="tampil" class="fixed inset-0 z-[70] flex items-end justify-center" @click="tutup">
     <div class="sheet-fond absolute inset-0 bg-black/40"></div>
     <div class="sheet-panel relative w-full max-w-[480px] bg-white rounded-t-3xl p-5 pb-8 max-h-[85vh] overflow-y-auto" @click.stop>
       <div class="flex items-center justify-between mb-4">
         <p class="font-bold text-gray-900">{{ t('akun.avatarTitle') }}</p>
-        <button :aria-label="t('akun.avatarClose')" @click="emit('close')"><Icon name="x" class="text-gray-400" style="width: 20px; height: 20px" /></button>
+        <button :aria-label="t('akun.avatarClose')" @click="tutup"><Icon name="x" class="text-gray-400" style="width: 20px; height: 20px" /></button>
       </div>
-      <div class="grid grid-cols-2 gap-2 mb-4">
-        <button v-for="k in ['preset', 'upload']" :key="k" class="py-2 rounded-xl text-[13px] font-bold border" :class="tab === k ? 'bg-[color:var(--lime)] border-[color:var(--lime)] text-white' : 'bg-white border-gray-200 text-gray-500'" @click="tab = k">{{ t(k === 'preset' ? 'akun.avatarTabPreset' : 'akun.avatarTabUpload') }}</button>
+      <!-- pilihan tab: sorotan hijau meluncur ke tab yang dipilih -->
+      <div class="relative grid grid-cols-2 p-1 mb-4 rounded-2xl bg-gray-100" role="tablist">
+        <span class="tab-sorot absolute top-1 bottom-1 left-1 rounded-xl bg-[color:var(--lime)]" :style="{ width: 'calc(50% - 4px)', transform: tab === 'upload' ? 'translateX(100%)' : 'translateX(0)' }" aria-hidden="true"></span>
+        <button v-for="k in ['preset', 'upload']" :key="k" role="tab" :aria-selected="tab === k" class="tab-label relative z-10 py-2 rounded-xl text-[13px] font-bold" :class="tab === k ? 'text-white' : 'text-gray-500'" @click="pilihTab(k)">{{ t(k === 'preset' ? 'akun.avatarTabPreset' : 'akun.avatarTabUpload') }}</button>
       </div>
+      <div ref="kartu" class="overflow-hidden -mx-1 px-1 -my-1 py-1"><div ref="isi"><div :key="tab" :class="ganti ? (tab === 'upload' ? 'tab-masuk-kanan' : 'tab-masuk-kiri') : ''">
       <div v-if="tab === 'preset'" class="grid grid-cols-4 gap-3">
         <button v-for="u in presets" :key="u" :disabled="busy" class="relative" @click="pick(u)">
           <img :src="u" alt="" class="w-full aspect-square rounded-full object-cover border-4" :class="[cur === u ? 'border-[color:var(--lime)]' : 'border-transparent', busy && cur !== u ? 'opacity-50' : '']" />
@@ -125,6 +142,7 @@ onBeforeUnmount(() => bmp.value?.close())
           <button class="mt-2 text-[12px] font-semibold text-[color:var(--lime-text)]" @click="input.click()">{{ t('akun.avatarChangePhoto') }}</button>
         </div>
       </div>
+      </div></div></div>
       <p v-if="err" class="text-xs text-red-600 mt-3">{{ err }}</p>
       <p v-if="tab === 'preset'" class="mt-4 text-center text-[11px] text-gray-400">{{ t('akun.avatarTapHint') }}</p>
       <button v-else :disabled="busy || !file || (!bmp && !noPrev)" class="mt-4 w-full py-3 rounded-xl bg-[color:var(--lime)] text-white font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2" @click="upload"><Icon v-if="busy" name="loader" class="w-4 h-4 animate-spin" /><template v-else>{{ t('akun.avatarSave') }}</template></button>
@@ -133,3 +151,13 @@ onBeforeUnmount(() => bmp.value?.close())
   </Transition>
   </Teleport>
 </template>
+
+<style>
+.tab-sorot { transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1); box-shadow: 0 2px 8px color-mix(in srgb, var(--lime) 35%, transparent); }
+.tab-label { transition: color 0.25s ease; }
+.tab-masuk-kanan { animation: tab-kanan 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.tab-masuk-kiri { animation: tab-kiri 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes tab-kanan { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes tab-kiri { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tab-sorot, .tab-label { transition: none; } .tab-masuk-kanan, .tab-masuk-kiri { animation: none; } }
+</style>

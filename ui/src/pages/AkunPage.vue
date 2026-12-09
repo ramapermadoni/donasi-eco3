@@ -80,7 +80,7 @@ onMounted(async () => { if (auth.user) loadMe(); fitur.value = await ambilFitur(
 // kartu ajakan Sedekah Rutin tampil bila masuk dan belum punya jadwal (rutinStore lokal, tanpa request /api/recurring/*)
 const showRecurring = computed(() => !!auth.user && !auth.user.recurring)
 const avatarOpen = ref(false)
-const onAvatarSaved = (url) => { auth.user = { ...auth.user, avatarUrl: url }; avatarOpen.value = false }
+const onAvatarSaved = (url) => { auth.user = { ...auth.user, avatarUrl: url } } // sheet menutup dirinya sendiri (dengan animasi), induk melepasnya lewat @close
 const histShown = shown
 const history = computed(() => auth.user?.history || [])
 
