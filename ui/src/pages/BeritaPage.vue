@@ -13,7 +13,8 @@ import { t, lp } from '../i18n'
 
 const router = useRouter()
 const { items, total, hasMore, loading, loadingMore, category, location, program, sortKey, meta, filterOpen, sortOpen, activeFilterCount, loadMore, reset } = useFeedList()
-function back() { window.history.length > 1 && document.referrer.startsWith(window.location.origin) ? router.back() : router.push(lp('/')) }
+// Berita dibuka dari tab Penyaluran, jadi kembali selalu ke sana (juga bila dibuka langsung lewat alamat)
+function back() { router.push(lp('/penyaluran')) }
 </script>
 
 <template>
