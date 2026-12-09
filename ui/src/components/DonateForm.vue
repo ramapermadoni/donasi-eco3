@@ -86,7 +86,7 @@ function send() {
       <div class="grid grid-cols-4 gap-2 mb-2.5">
         <button v-for="p in [10000, 25000, 50000, 100000, 150000, 250000]" :key="p" class="py-2 rounded-xl text-center transition-all text-[12px] font-semibold"
           :style="amount === p ? 'border:2px solid var(--lime-dark);background:#f0f6fc;color:var(--lime-text)' : 'border:1.5px solid #e5e7eb;background:#fafafa;color:#374151'" @click="amount = p">Rp{{ short(p) }}</button>
-        <button class="py-2 rounded-xl text-center transition-all text-[12px] font-semibold" style="border: 1.5px solid #e5e7eb; background: #fafafa; color: #374151" @click="amount = 0; amountEl.focus()">Nominal lainnya</button>
+        <button class="col-span-2 py-2 px-3 rounded-xl text-center whitespace-nowrap transition-all text-[12px] font-semibold" style="border: 1.5px solid #e5e7eb; background: #fafafa; color: #374151" @click="amount = 0; amountEl.focus()">{{ isEn ? L.other : 'Nominal lainnya' }}</button>
       </div>
       <div class="flex items-center rounded-xl px-3 py-2.5 mb-4 transition-all" :style="focus ? 'border:2px solid var(--lime-dark);background:#f0f6fc' : 'border:1.5px solid #e5e7eb;background:#fafafa'">
         <span class="text-[13px] text-gray-400 mr-2">Rp</span>
