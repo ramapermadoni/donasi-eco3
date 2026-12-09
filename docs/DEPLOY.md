@@ -26,6 +26,16 @@ bench restart
 ```
 UI Vue hasil build sudah ada di `apps/donasionline/donasionline/public/ui` (ikut repo). Rebuild hanya bila UI diubah: `cd ui && npm ci && npm run build:gabung`, lalu commit hasilnya.
 
+## Opsi C: `bench get-app` (repo khusus app)
+Folder app diterbitkan ke repo sendiri (mis. `donasionline`, riwayat commit ikut) dengan `tools/rilis_app.sh URL_REPO` setiap kali ada versi baru. Di server:
+```
+sudo apt-get install -y ffmpeg
+bench get-app https://github.com/AKUN/donasionline      # repo private: pakai kunci SSH/token di server
+bench --site SITE install-app donasionline
+bench --site SITE migrate && bench restart
+```
+Diuji 2026-12-09 di bench bersih (image Frappe 16.56 + ERPNext 16.55, database baru): get-app, new-site, install-app berhasil; sidebar Desk dan API terbentuk. ERPNext harus sudah terpasang di site, dan `ffmpeg` dipasang sendiri karena get-app tidak menginstalnya.
+
 ## UI di domain terpisah
 Cookie sesi Frappe `SameSite=Lax`. UI terpisah hanya mempertahankan login bila satu situs dengan API (subdomain dari domain yang sama) atau API diproksikan di bawah domain UI (`/api` -> Frappe, `VITE_API_BASE` kosong). Isi `allow_cors` dengan origin UI. Tambahkan domain UI ke widget Turnstile.
 
