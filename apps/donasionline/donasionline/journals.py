@@ -85,6 +85,10 @@ def _line(company, number, debit, credit, dana, cost_center=None, kampanye=None)
 	return row
 
 
+def _tanda(don):
+	return " [SIMULASI]" if don.get("is_simulasi") else ""
+
+
 def make_je(ref, company, posting_date, lines, user_remark, bank_ref=None):
 	"""Idempoten: bila donation_ref sudah ada, kembalikan JE yang ada (tanpa menggandakan)."""
 	assert ref, "donation_ref tidak boleh kosong"
@@ -154,7 +158,7 @@ def post_receipt(name):
 		_line(co, CLEARING[don.gateway or "Midtrans"], g, 0, dana, kampanye=don.kampanye),
 		_line(co, acc_no, 0, g, dana, cost_center=don.program, kampanye=don.kampanye),
 	]
-	je = make_je(f"{don.name}:RECEIPT", co, don.paid_at, lines, f"Penerimaan {don.name}")
+	je = make_je(f"{don.name}:RECEIPT", co, don.paid_at, lines, f"Penerimaan {don.name}{_tanda(don)}")
 	don.db_set("je_receipt", je)
 	return je
 
@@ -181,7 +185,7 @@ def post_amil(name):
 		_line(co, clr, a, 0, "AMIL"),
 		_line(co, clr, 0, a, dana, kampanye=don.kampanye),
 	]
-	je = make_je(f"{don.name}:AMIL", co, don.paid_at, lines, f"Hak amil {don.name}")
+	je = make_je(f"{don.name}:AMIL", co, don.paid_at, lines, f"Hak amil {don.name}{_tanda(don)}")
 	don.db_set("je_amil", je)
 	return je
 
@@ -209,7 +213,7 @@ def post_fee(name, fee):
 		_line(co, ACC_FEE, f, 0, "AMIL", cost_center=cc),
 		_line(co, clr, 0, f, "AMIL"),
 	]
-	je = make_je(f"{don.name}:FEE", co, don.paid_at, lines, f"Fee gateway {don.name}")
+	je = make_je(f"{don.name}:FEE", co, don.paid_at, lines, f"Fee gateway {don.name}{_tanda(don)}")
 	don.db_set({"je_fee": je, "fee_status": "Diposting"})
 	return je
 

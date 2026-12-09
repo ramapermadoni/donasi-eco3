@@ -116,12 +116,29 @@ def _apply_status(pr, new, gross_amount=None):
 	return {"status": new}
 
 
+def simulasi_diizinkan():
+	"""Tidak pernah di mode produksi (site_config midtrans_production)."""
+	return not frappe.local.conf.get("midtrans_production")
+
+
+def simulasikan(d):
+	"""Tandai donasi Pending sebagai lunas TANPA uang masuk, lewat jalur pembayaran biasa, dengan penanda is_simulasi."""
+	frappe.only_for(["System Manager", "Petugas Donasi"])
+	if not simulasi_diizinkan():
+		frappe.throw(_("Simulasi tidak tersedia di mode produksi"), frappe.ValidationError)
+	if frappe.db.get_value("Donation", d.name, "status", for_update=True) != "Pending":
+		frappe.throw(_("Hanya donasi yang menunggu pembayaran yang bisa disimulasikan"), frappe.ValidationError)
+	d.db_set("is_simulasi", 1)  # sebelum mark_paid, agar jurnalnya ikut bertanda
+	pr_name = frappe.db.get_value("Permintaan Pembayaran", {"donation": d.name, "status": "pending"}, order_by="creation desc")
+	if pr_name:
+		return _apply_status(frappe.get_doc("Permintaan Pembayaran", pr_name), "paid")
+	d.reload()
+	d.mark_paid()
+	return {"status": "paid"}
+
+
 @frappe.whitelist(methods=["POST"])
 def simulate_paid(donation_id):
-	"""Hanya simulator, hanya Petugas/System Manager: menandai pembayaran simulasi lunas (untuk uji/demonstrasi)."""
+	"""Versi API dari tombol Simulasikan Lunas (memakai id publik donasi)."""
 	frappe.only_for(["System Manager", "Petugas Donasi"])
-	d = by_public_id(donation_id)
-	pr_name = frappe.db.get_value("Permintaan Pembayaran", {"donation": d.name, "simulated": 1, "status": "pending"})
-	if not pr_name:
-		frappe.throw(_("Tidak ada pembayaran simulasi yang menunggu"), frappe.ValidationError)
-	return _apply_status(frappe.get_doc("Permintaan Pembayaran", pr_name), "paid")
+	return simulasikan(by_public_id(donation_id))

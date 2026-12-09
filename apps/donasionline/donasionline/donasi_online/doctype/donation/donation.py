@@ -9,6 +9,18 @@ class Donation(Document):
 		if self.amount is not None and float(self.amount) <= 0:
 			frappe.throw(_("Jumlah donasi harus > 0"))
 
+	def onload(self):
+		from donasionline.api import payment
+
+		self.set_onload("bisa_simulasi", payment.simulasi_diizinkan() and self.status == "Pending")
+
+	@frappe.whitelist()
+	def simulasikan_lunas(self):
+		"""Tombol Desk "Simulasikan Lunas" (uji alur tanpa membayar di gateway)."""
+		from donasionline.api import payment
+
+		return payment.simulasikan(self)
+
 	def amount_amil_or_zero(self):
 		return float(self.amil_amount or 0)
 

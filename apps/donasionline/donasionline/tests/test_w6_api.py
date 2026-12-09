@@ -628,6 +628,40 @@ class TestApi(IntegrationTestCase):
 		kartu = next(c for c in content._bundle()["campaigns"] if c["slug"] == "kat-uji")
 		self.assertEqual(kartu["category"], "Masjid")
 
+	def test_simulasi_lunas(self):
+		"""Tombol Simulasikan Lunas: hanya petugas, hanya di luar mode produksi; transaksinya bertanda, termasuk di jurnal."""
+		try:
+			frappe.db.set_single_value("Pengaturan Donasi", {"posting_enabled": 1, "peran_platform": "A - Amil/PUB berizin"})
+			d = donation.by_public_id(self.make_donation(amount=25000))
+			frappe.local.conf.midtrans_production = 1
+			d.run_method("onload")
+			self.assertFalse(d.get_onload("bisa_simulasi"))
+			with self.assertRaises(frappe.ValidationError):
+				d.simulasikan_lunas()
+			with self.assertRaises(frappe.ValidationError):
+				payment.simulate_paid(d.gateway_order_id)
+			frappe.local.conf.pop("midtrans_production")
+			d.run_method("onload")
+			self.assertTrue(d.get_onload("bisa_simulasi"))
+			frappe.set_user("Guest")
+			with self.assertRaises(frappe.PermissionError):
+				d.simulasikan_lunas()
+			frappe.set_user("Administrator")
+			d.simulasikan_lunas()
+			d.reload()
+			self.assertEqual((d.status, d.is_simulasi), ("Paid", 1))
+			self.assertIn("SIMULASI", frappe.db.get_value("Journal Entry", d.je_receipt, "user_remark"))
+			d.run_method("onload")
+			self.assertFalse(d.get_onload("bisa_simulasi"))  # sudah lunas: tombol hilang
+			with self.assertRaises(frappe.ValidationError):
+				d.simulasikan_lunas()
+			biasa = self.pay(self.make_donation(amount=25000))
+			biasa.reload()
+			self.assertEqual(biasa.is_simulasi, 0)
+			self.assertNotIn("SIMULASI", frappe.db.get_value("Journal Entry", biasa.je_receipt, "user_remark"))
+		finally:
+			frappe.local.conf.pop("midtrans_production", None)
+
 	def test_video_interaksi(self):
 		"""Rincian ada di tests/test_video.py."""
 		from donasionline.tests.test_video import TestVideo

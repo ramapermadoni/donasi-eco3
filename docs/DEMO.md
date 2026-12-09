@@ -15,7 +15,7 @@ Yang dibuat: Mitra "Nazhir Demo (contoh)" dengan nomor BWI contoh `DEMO-0001` (B
 |---|---|
 | Masuk OTP | Masuk > nomor HP > kode dikirim ke WhatsApp (kanal WA). Bila kanal WA mati: `bench --site donasi.localhost set-config donasionline_otp_dev_echo 1` lalu restart backend dan frontend; kode tampil di kotak biru kiri bawah |
 | Donasi | Pilih kampanye > nominal > metode > bayar. Midtrans sandbox: selesaikan di simulator sandbox. Anti-bot (Turnstile) muncul hanya bila diminta Cloudflare |
-| Bayar instan tanpa Midtrans | `tools/terapkan_midtrans.sh --matikan` (mode simulator), lalu petugas menandai lunas lewat `payment.simulate_paid` (Desk/konsol). Kembalikan dengan `tools/terapkan_midtrans.sh` sesuai panduan di `docs/PANDUAN-MIDTRANS.md` |
+| Bayar instan tanpa Midtrans | Donasi di web seperti biasa, lalu Desk > Donation > buka donasinya > **Simulasikan Lunas**. Transaksinya bertanda "Simulasi" (daftar, form, dan jurnal). Tombol tidak ada di mode produksi (`midtrans_production`) |
 | Wakaf titipan | `/wakaf` menampilkan status penerusan ke nazhir (diterima, diteruskan, sisa). Di Desk: Penerusan Wakaf (draft oleh Petugas, submit oleh Akuntan) dan laporan "Saldo Titipan Wakaf" |
 | Doa dan moderasi | `/doa` (nama disamarkan). Desk > laporan "Moderasi Doa" > Sembunyikan/Tampilkan. Doa berisi nomor telepon, tautan, email, atau kata terlarang tersembunyi otomatis sejak dibuat dan muncul di laporan ini |
 | Donasi belum dijurnal | Desk > laporan "Donasi Belum Dijurnal" (wakaf, fidyah, qurban, atau posting mati) |
