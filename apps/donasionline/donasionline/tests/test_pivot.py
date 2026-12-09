@@ -36,12 +36,23 @@ class TestPivot(IntegrationTestCase):
 		self.assertGreaterEqual(r["perusahaan_bersih"], 0)
 		self.assertLess(r["split"], r["total"])
 
-	def test_biaya_donor_menanggung_kelipatan_dan_margin(self):
+	def test_biaya_donor_menanggung_kelipatan_tanpa_untung(self):
+		"""Nirlaba: bawaan margin 0 dan kelipatan Rp1.000. Donor membayar sedikit di atas biaya sebenarnya; perusahaan tak rugi."""
 		r = gateway.pivot_biaya(100000, "bni_va", True)
-		self.assertEqual(r["biaya_donor"] % 5000, 0)
+		self.assertEqual(r["biaya_donor"] % 1000, 0)
 		self.assertEqual(r["total"], 100000 + r["biaya_donor"])
-		self.assertGreaterEqual(r["perusahaan_bersih"], 1000)
+		self.assertGreaterEqual(r["perusahaan_bersih"], 0)
+		self.assertLess(r["perusahaan_bersih"], 1000)  # tidak ada keuntungan berarti
 		self.assertEqual(r["split"], r["biaya_donor"])
+
+	def test_margin_bisa_diatur(self):
+		frappe.db.set_single_value(PS, {"margin_minimum": 2000, "biaya_kelipatan": 5000})
+		frappe.clear_document_cache(PS, PS)
+		frappe.db.value_cache.clear()
+		r = gateway.pivot_biaya(100000, "qris", True)
+		self.assertEqual(r["biaya_donor"] % 5000, 0)
+		self.assertGreaterEqual(r["perusahaan_bersih"], 2000)
+		frappe.db.set_single_value(PS, {"margin_minimum": 0, "biaya_kelipatan": 1000})
 
 	def test_va_khusus_lebih_mahal(self):
 		self.assertEqual(gateway.pivot_biaya(50000, "bni_va", False)["fee_pivot"], 3000)

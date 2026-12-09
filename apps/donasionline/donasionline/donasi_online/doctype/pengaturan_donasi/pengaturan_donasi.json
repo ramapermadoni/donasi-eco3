@@ -410,15 +410,15 @@
    "fieldname": "biaya_kelipatan",
    "fieldtype": "Currency",
    "label": "Biaya layanan donor dibulatkan naik ke kelipatan",
-   "default": "5000",
-   "description": "Berlaku bila donor yang menanggung."
+   "default": "1000",
+   "description": "Berlaku bila donor yang menanggung. Kecil = donor membayar mendekati biaya sebenarnya (lembaga nirlaba: tanpa untung)."
   },
   {
    "fieldname": "margin_minimum",
    "fieldtype": "Currency",
    "label": "Margin minimum perusahaan per transaksi",
-   "default": "1000",
-   "description": "Biaya layanan dinaikkan satu kelipatan sampai bagian perusahaan, setelah dipotong fee Pivot dan money movement, mencapai angka ini."
+   "default": "0",
+   "description": "Biaya layanan dinaikkan satu kelipatan sampai bagian perusahaan, setelah dipotong fee Pivot dan money movement, mencapai angka ini. 0 = perusahaan hanya menutup biaya (tanpa untung)."
   },
   {
    "fieldname": "col_biaya",

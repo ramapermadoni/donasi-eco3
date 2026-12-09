@@ -215,8 +215,8 @@ def pivot_biaya(nominal, kode_metode, donor_menanggung):
 		split = int(math.ceil((f + platform) / (1 - mmp))) if mmp < 1 else f + platform
 		mm = int(split * mmp + 0.5)
 		return {"total": nominal, "split": split, "biaya_donor": 0, "fee_pivot": f, "money_movement": mm, "perusahaan_bersih": split - mm - f}
-	langkah = int(float(_pf("biaya_kelipatan", 5000))) or 5000
-	margin = int(float(_pf("margin_minimum", 1000)))
+	langkah = int(float(_pf("biaya_kelipatan", 1000))) or 1000
+	margin = int(float(_pf("margin_minimum", 0)))
 	b = langkah
 	for _ in range(400):
 		f = fee(nominal + b)
