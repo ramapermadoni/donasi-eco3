@@ -32,7 +32,7 @@ onMounted(() => {
         <div v-else v-for="r in reports" :key="r.id" class="flex items-center justify-between rounded-2xl bg-white px-4 py-4" style="box-shadow:0 1px 8px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.04)">
           <span style="font-size:13px;font-weight:500;color:#374151">{{ r.judul }}</span>
           <div class="flex items-center gap-2 flex-shrink-0">
-            <button v-if="r.url_laporan" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all active:scale-95" style="background:#f97316;font-size:12px;font-weight:600;color:white;box-shadow:0 2px 6px rgba(249,115,22,0.3)" @click="openUrl(r.url_laporan, '_blank')"><Icon name="download" class="w-3 h-3" />{{ t('laporan.report') }}</button>
+            <button v-if="r.url_laporan" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all active:scale-95" style="background:var(--lime);font-size:12px;font-weight:600;color:white;box-shadow:0 2px 6px rgba(0,83,153,0.3)" @click="openUrl(r.url_laporan, '_blank')"><Icon name="download" class="w-3 h-3" />{{ t('laporan.report') }}</button>
             <button v-if="r.url_donatur" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all active:scale-95" style="background:#1a1a1a;font-size:12px;font-weight:600;color:white;box-shadow:0 2px 6px rgba(0,0,0,0.2)" @click="openUrl(r.url_donatur, '_blank')"><Icon name="users" class="w-3 h-3" />{{ t('laporan.donorList') }}</button>
           </div>
         </div>

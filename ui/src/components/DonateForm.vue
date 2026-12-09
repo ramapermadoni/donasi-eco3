@@ -85,15 +85,15 @@ function send() {
       </div>
       <div class="grid grid-cols-4 gap-2 mb-2.5">
         <button v-for="p in [10000, 25000, 50000, 100000, 150000, 250000]" :key="p" class="py-2 rounded-xl text-center transition-all text-[12px] font-semibold"
-          :style="amount === p ? 'border:2px solid var(--lime-dark);background:#fff8ed;color:var(--lime-text)' : 'border:1.5px solid #e5e7eb;background:#fafafa;color:#374151'" @click="amount = p">Rp{{ short(p) }}</button>
+          :style="amount === p ? 'border:2px solid var(--lime-dark);background:#f0f6fc;color:var(--lime-text)' : 'border:1.5px solid #e5e7eb;background:#fafafa;color:#374151'" @click="amount = p">Rp{{ short(p) }}</button>
         <button class="py-2 rounded-xl text-center transition-all text-[12px] font-semibold" style="border: 1.5px solid #e5e7eb; background: #fafafa; color: #374151" @click="amount = 0; amountEl.focus()">Nominal lainnya</button>
       </div>
-      <div class="flex items-center rounded-xl px-3 py-2.5 mb-4 transition-all" :style="focus ? 'border:2px solid var(--lime-dark);background:#fff8ed' : 'border:1.5px solid #e5e7eb;background:#fafafa'">
+      <div class="flex items-center rounded-xl px-3 py-2.5 mb-4 transition-all" :style="focus ? 'border:2px solid var(--lime-dark);background:#f0f6fc' : 'border:1.5px solid #e5e7eb;background:#fafafa'">
         <span class="text-[13px] text-gray-400 mr-2">Rp</span>
         <input ref="amountEl" type="text" inputmode="numeric" class="flex-1 bg-transparent outline-none text-[15px] font-bold text-gray-900" :placeholder="isEn ? L.other : 'Nominal lain'" v-model="amountText" @focus="focus = true" @blur="focus = false" />
       </div>
       <p class="text-[12px] font-semibold text-gray-700 mb-2">{{ L.method }}</p>
-      <button type="button" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl mb-3 transition-all active:scale-[0.99]" style="border: 2px solid var(--lime-dark); background: #fff8ed" @click="methodOpen = true">
+      <button type="button" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl mb-3 transition-all active:scale-[0.99]" style="border: 2px solid var(--lime-dark); background: #f0f6fc" @click="methodOpen = true">
         <img v-if="chosen" :src="logo(chosen)" :alt="chosen.name" class="w-7 h-7 object-contain rounded" />
         <span class="text-[13px] font-bold text-[color:var(--lime-text)] flex-1 text-left">{{ method || L.select }}</span>
         <Icon name="chevronRight" class="w-4 h-4 flex-shrink-0" style="color: var(--lime-dark)" />
@@ -125,9 +125,9 @@ function send() {
           <p style="font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 10px">{{ L.amount }}</p>
           <div class="grid grid-cols-4 gap-2 mb-2.5">
             <button v-for="p in presets" :key="p" class="py-2 rounded-xl text-center transition-all"
-              :style="'font-size:12px;font-weight:600;' + (amount === p ? 'border:2px solid var(--lime-dark);background:#fff8ed;color:var(--lime-text)' : 'border:1.5px solid #e5e7eb;background:#fafafa;color:#374151')" @click="amount = p">Rp{{ short(p) }}</button>
+              :style="'font-size:12px;font-weight:600;' + (amount === p ? 'border:2px solid var(--lime-dark);background:#f0f6fc;color:var(--lime-text)' : 'border:1.5px solid #e5e7eb;background:#fafafa;color:#374151')" @click="amount = p">Rp{{ short(p) }}</button>
           </div>
-          <label class="flex items-center rounded-xl px-3 py-2.5 transition-all" :style="focus ? 'border:2px solid var(--lime-dark);background:#fff8ed' : 'border:1.5px solid #e5e7eb;background:#fafafa'">
+          <label class="flex items-center rounded-xl px-3 py-2.5 transition-all" :style="focus ? 'border:2px solid var(--lime-dark);background:#f0f6fc' : 'border:1.5px solid #e5e7eb;background:#fafafa'">
             <span style="font-size: 13px; color: #9ca3af; margin-right: 6px">Rp</span>
             <input type="text" inputmode="numeric" class="flex-1 bg-transparent outline-none" style="font-size: 15px; font-weight: 700; color: #111" :placeholder="isEn ? L.other : 'Nominal lain'" v-model="amountText" @focus="focus = true" @blur="focus = false" />
             <span style="font-size: 11px; color: var(--lime-dark); font-weight: 600">{{ L.other }}</span>
@@ -136,7 +136,7 @@ function send() {
 
         <div v-if="currency === 'idr'">
           <p style="font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 10px">{{ L.method }}</p>
-          <button class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all active:scale-[0.99]" style="border: 2px solid var(--lime-dark); background: #fff8ed" @click="methodOpen = true">
+          <button class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all active:scale-[0.99]" style="border: 2px solid var(--lime-dark); background: #f0f6fc" @click="methodOpen = true">
             <div v-if="chosen" class="relative w-10 h-7 flex-shrink-0"><img :src="logo(chosen)" :alt="chosen.name" class="absolute inset-0 w-full h-full object-contain" /></div>
             <span style="font-size: 13px; font-weight: 700; color: var(--lime-text); flex: 1; text-align: left">{{ method || L.select }}</span>
             <Icon name="chevronRight" class="w-4 h-4 flex-shrink-0" style="color: var(--lime-dark)" />
@@ -154,7 +154,7 @@ function send() {
               <label class="flex items-center gap-2 mt-2 select-none w-fit cursor-pointer"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span style="font-size: 11px; color: #6b7280; font-weight: 500">{{ L.hide }}</span></label>
             </div>
             <div>
-              <label style="font-size: 11px; color: #9ca3af; font-weight: 500" class="flex items-center gap-1">{{ L.wa }} <span style="color: #f59e0b">*</span></label>
+              <label style="font-size: 11px; color: #9ca3af; font-weight: 500" class="flex items-center gap-1">{{ L.wa }} <span style="color: var(--lime)">*</span></label>
               <div class="flex mt-1 rounded-xl border border-gray-200 overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors">
                 <span class="pl-3 pr-1.5 bg-gray-100 flex items-center gap-1 border-r border-gray-200 flex-shrink-0" style="color: #374151">
                   <Icon name="smartphone" class="w-3.5 h-3.5" />
@@ -192,7 +192,7 @@ function send() {
             <div class="space-y-2">
               <button v-for="m in (expanded[g.type] ? g.items : g.items.slice(0, 3))" :key="m.code" :disabled="amount > 0 && amount < minFor(m)" @click="pick(m)"
                 class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all" :class="amount > 0 && amount < minFor(m) ? 'cursor-not-allowed' : 'active:scale-[0.98] cursor-pointer'"
-                :style="{ border: methodCode === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: amount > 0 && amount < minFor(m) ? '#f5f5f5' : methodCode === m.code ? '#fff8ed' : '#fafafa', opacity: amount > 0 && amount < minFor(m) ? 0.55 : 1 }">
+                :style="{ border: methodCode === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: amount > 0 && amount < minFor(m) ? '#f5f5f5' : methodCode === m.code ? '#f0f6fc' : '#fafafa', opacity: amount > 0 && amount < minFor(m) ? 0.55 : 1 }">
                 <div class="relative w-10 h-7 flex-shrink-0" :style="amount > 0 && amount < minFor(m) ? 'filter:grayscale(1)' : ''"><img :src="logo(m)" :alt="m.name" class="absolute inset-0 w-full h-full object-contain" /></div>
                 <div class="flex-1 min-w-0 text-left">
                   <span :style="'font-size:13px;font-weight:600;display:block;color:' + (amount > 0 && amount < minFor(m) ? '#9ca3af' : methodCode === m.code ? 'var(--lime-text)' : '#374151')">{{ m.name }}</span>
@@ -201,7 +201,7 @@ function send() {
                 <span v-if="methodCode === m.code && !(amount > 0 && amount < minFor(m))" class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--lime-dark)"><Icon name="check" class="w-3 h-3 text-white" /></span>
               </button>
             </div>
-            <button v-if="g.items.length > 3" class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-xl transition-colors" style="font-size: 12px; font-weight: 600; color: var(--lime-text); background: #fff8ed" @click="expanded[g.type] = !expanded[g.type]">
+            <button v-if="g.items.length > 3" class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-xl transition-colors" style="font-size: 12px; font-weight: 600; color: var(--lime-text); background: #f0f6fc" @click="expanded[g.type] = !expanded[g.type]">
               <template v-if="expanded[g.type]"><Icon name="chevronUp" class="w-3.5 h-3.5" />{{ t('paymentModal.hide') }}</template>
               <template v-else><Icon name="chevronDown" class="w-3.5 h-3.5" />{{ t('paymentModal.moreMethods', { count: g.items.length - 3 }) }}</template>
             </button>

@@ -160,7 +160,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearTimeout(tCopy) })
           <p style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 8px">Terimakasih, {{ who }}</p>
         </div>
         <div class="px-6 py-6 space-y-4">
-          <div v-if="d.returning_veteran" class="rounded-2xl px-5 py-4" style="background: #fff8ed; border: 1px solid rgba(0,83,153,0.25)">
+          <div v-if="d.returning_veteran" class="rounded-2xl px-5 py-4" style="background: #f0f6fc; border: 1px solid rgba(0,83,153,0.25)">
             <p style="font-size: 13px; color: #374151; line-height: 1.65" v-html="tr('instruksiBayar.veteranLine1', { name: d.returning_veteran.name, year: String(d.returning_veteran.registered_year), duration: d.returning_veteran.duration }, { nameb: (x) => '<b style=&quot;color: #1a1a1a&quot;>' + x + '</b>', yearb: (x) => '<b style=&quot;color: #005399&quot;>' + x + '</b>' })"></p>
             <p style="font-size: 12.5px; color: #4b5563; line-height: 1.65; margin-top: 10px; font-style: italic">{{ t('instruksiBayar.veteranLine2') }}</p>
           </div>
@@ -273,7 +273,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearTimeout(tCopy) })
         </template>
 
         <!-- batas waktu -->
-        <div v-if="until" class="rounded-2xl px-5 py-3.5 flex items-center gap-3" style="background: #fff8ed; border: 1px solid color-mix(in srgb, var(--lime) 20%, transparent)">
+        <div v-if="until" class="rounded-2xl px-5 py-3.5 flex items-center gap-3" style="background: #f0f6fc; border: 1px solid color-mix(in srgb, var(--lime) 20%, transparent)">
           <Icon name="clock" class="w-5 h-5 flex-shrink-0" style="color: #005399" />
           <div>
             <p style="font-size: 11px; color: #9ca3af; font-weight: 500">{{ t('instruksiBayar.payBefore') }}</p>

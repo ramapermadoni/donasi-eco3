@@ -171,7 +171,7 @@ async function submit(payload) {
               <div v-if="!expanded && clamp" class="absolute bottom-0 left-0 right-0 h-16 pointer-events-none" style="background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 100%)"></div>
             </div>
             <div v-if="clamp" class="mt-3 flex justify-center">
-              <button class="flex items-center gap-1 px-5 py-2 rounded-full text-[13px] font-bold transition-all hover:opacity-90 active:scale-[0.97]" style="color: var(--lime-text); background: #fff8ed; border: 1px solid color-mix(in srgb, var(--lime) 40%, transparent)" @click="expanded = !expanded">
+              <button class="flex items-center gap-1 px-5 py-2 rounded-full text-[13px] font-bold transition-all hover:opacity-90 active:scale-[0.97]" style="color: var(--lime-text); background: #f0f6fc; border: 1px solid color-mix(in srgb, var(--lime) 40%, transparent)" @click="expanded = !expanded">
                 <template v-if="expanded">{{ t('campaignDetail.showLess') }} <Icon name="chevronUp" class="w-3.5 h-3.5" /></template>
                 <template v-else>{{ t('campaignDetail.readMore') }} <Icon name="chevronDown" class="w-3.5 h-3.5" /></template>
               </button>

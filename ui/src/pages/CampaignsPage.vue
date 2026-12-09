@@ -60,7 +60,7 @@ const excerpt = computed(() => cexcerpt(data.featured?.slug, data.featured?.exce
         </div>
         <div class="flex gap-2 overflow-x-auto px-4 pb-2" style="scrollbar-width: none; -ms-overflow-style: none">
           <button v-for="c in cats" :key="c" class="flex-shrink-0 px-4 py-2 rounded-full text-[12px] font-bold transition-all"
-            :style="{ background: cat === c ? 'linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%)' : '#fff', color: cat === c ? '#1a1a1a' : '#6b7280', border: cat === c ? 'none' : '1.5px solid #e5e7eb', boxShadow: cat === c ? '0 4px 12px color-mix(in srgb, var(--lime) 30%, transparent)' : 'none' }"
+            :style="{ background: cat === c ? 'linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%)' : '#fff', color: cat === c ? '#fff' : '#6b7280', border: cat === c ? 'none' : '1.5px solid #e5e7eb', boxShadow: cat === c ? '0 4px 12px color-mix(in srgb, var(--lime) 30%, transparent)' : 'none' }"
             @click="c === 'Qurban' ? $router.push(lp('/qurban')) : (cat = c)">{{ catLabel(c) }}</button>
         </div>
       </section>

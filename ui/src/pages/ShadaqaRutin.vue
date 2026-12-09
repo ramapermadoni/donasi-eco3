@@ -140,9 +140,9 @@ const toggleAnon = () => mutate(async () => { await setRecurring({ ...s.value, i
         <div class="bg-gradient-to-b from-[#f0f6fc] to-white px-4 pt-3 pb-4">
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-semibold text-gray-700">{{ monthTitle }}</span>
-            <div v-if="streak > 0" data-t="streak" class="flex items-center gap-1 px-2 py-0.5 rounded-full" style="background: rgba(255, 175, 35, 0.18); border: 1px solid rgba(255, 175, 35, 0.5)">
+            <div v-if="streak > 0" data-t="streak" class="flex items-center gap-1 px-2 py-0.5 rounded-full" style="background: rgba(0, 83, 153, 0.1); border: 1px solid rgba(0, 83, 153, 0.35)">
               <span class="text-[10px]">🔥</span>
-              <span class="text-[11px] font-bold text-[#c47b00]">{{ t('shadaqaRutin.streakCount', { n: streak, unit: t('shadaqaRutin.' + UNIT_KEY[s.frequency]) }) }}</span>
+              <span class="text-[11px] font-bold text-[#005399]">{{ t('shadaqaRutin.streakCount', { n: streak, unit: t('shadaqaRutin.' + UNIT_KEY[s.frequency]) }) }}</span>
             </div>
           </div>
           <div class="space-y-1">

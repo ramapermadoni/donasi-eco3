@@ -182,7 +182,7 @@ const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
                 </template>
                 <div>
                   <label :class="lbl">Metode Pembayaran</label>
-                  <button type="button" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all active:scale-[0.99]" :style="{ border: method ? '2px solid #003f75' : '1.5px solid #e5e7eb', background: method ? '#fff8ed' : '#fafafa' }" @click="openMethods">
+                  <button type="button" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all active:scale-[0.99]" :style="{ border: method ? '2px solid #003f75' : '1.5px solid #e5e7eb', background: method ? '#f0f6fc' : '#fafafa' }" @click="openMethods">
                     <template v-if="chosen">
                       <img :src="logo(chosen)" :alt="chosen.name" class="w-7 h-7 object-contain rounded" />
                       <span class="text-[13px] font-bold text-[#005399] flex-1 text-left">{{ chosen.name }}</span>
@@ -223,7 +223,7 @@ const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
             <div class="space-y-2">
               <button v-for="m in (expanded[g.type] ? g.items : g.items.slice(0, 3))" :key="m.code" type="button" :disabled="off(m)" :title="off(m) ? t('paymentModal.minDonationFor', { amount: rpT(minFor(m)) }) : undefined" @click="chooseMethod(m)"
                 class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all" :class="off(m) ? 'cursor-not-allowed' : 'active:scale-[0.98] cursor-pointer'"
-                :style="{ border: method === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: off(m) ? '#f5f5f5' : method === m.code ? '#fff8ed' : '#fafafa', opacity: off(m) ? 0.55 : 1 }">
+                :style="{ border: method === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: off(m) ? '#f5f5f5' : method === m.code ? '#f0f6fc' : '#fafafa', opacity: off(m) ? 0.55 : 1 }">
                 <div class="relative w-10 h-7 flex-shrink-0" :style="off(m) ? 'filter:grayscale(1)' : ''"><img :src="logo(m)" :alt="m.name" class="absolute inset-0 w-full h-full object-contain" /></div>
                 <div class="flex-1 min-w-0 text-left">
                   <span :style="'font-size:13px;font-weight:600;display:block;color:' + (off(m) ? '#9ca3af' : method === m.code ? 'var(--lime-text)' : '#374151')">{{ m.name }}</span>
@@ -233,7 +233,7 @@ const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
                 <span v-if="method === m.code && !off(m)" class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--lime-dark)"><Icon name="check" class="w-3 h-3 text-white" /></span>
               </button>
             </div>
-            <button v-if="g.items.length > 3" type="button" class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-xl transition-colors" style="font-size: 12px; font-weight: 600; color: var(--lime-text); background: #fff8ed" @click="expanded[g.type] = !expanded[g.type]">
+            <button v-if="g.items.length > 3" type="button" class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-xl transition-colors" style="font-size: 12px; font-weight: 600; color: var(--lime-text); background: #f0f6fc" @click="expanded[g.type] = !expanded[g.type]">
               <template v-if="expanded[g.type]"><Icon name="chevronUp" class="w-3.5 h-3.5" />{{ t('paymentModal.hide') }}</template>
               <template v-else><Icon name="chevronDown" class="w-3.5 h-3.5" />{{ t('paymentModal.moreMethods', { count: g.items.length - 3 }) }}</template>
             </button>

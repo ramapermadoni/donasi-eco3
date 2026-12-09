@@ -188,12 +188,12 @@ async function submit() {
             <p style="font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.06em; margin-bottom: 10px">{{ t('paymentModal.type.' + g.type).toUpperCase() }}</p>
             <div class="space-y-2">
               <button v-for="m in (expanded[g.type] ? g.items : g.items.slice(0, 3))" :key="m.code" :disabled="amount > 0 && amount < minFor(m)" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all"
-                :style="{ border: f.method === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: amount < minFor(m) ? '#f5f5f5' : f.method === m.code ? '#fff8ed' : '#fafafa', opacity: amount < minFor(m) ? 0.55 : 1 }" @click="f.method = m.code; open = false">
+                :style="{ border: f.method === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: amount < minFor(m) ? '#f5f5f5' : f.method === m.code ? '#f0f6fc' : '#fafafa', opacity: amount < minFor(m) ? 0.55 : 1 }" @click="f.method = m.code; open = false">
                 <div class="relative w-10 h-7 flex-shrink-0"><img :src="logo(m)" :alt="m.name" class="absolute inset-0 w-full h-full object-contain" /></div>
                 <div class="flex-1 min-w-0 text-left"><span style="font-size: 13px; font-weight: 600; display: block; color: #374151">{{ m.name }}</span><span v-if="amount < minFor(m)" style="font-size: 10px; color: #9ca3af">{{ t('paymentModal.min', { amount: rp(minFor(m)) }) }}</span></div>
               </button>
             </div>
-            <button v-if="g.items.length > 3" class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-xl" style="font-size: 12px; font-weight: 600; color: var(--lime-text); background: #fff8ed" @click="expanded[g.type] = !expanded[g.type]">{{ expanded[g.type] ? t('paymentModal.hide') : t('paymentModal.moreMethods', { count: g.items.length - 3 }) }}</button>
+            <button v-if="g.items.length > 3" class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-xl" style="font-size: 12px; font-weight: 600; color: var(--lime-text); background: #f0f6fc" @click="expanded[g.type] = !expanded[g.type]">{{ expanded[g.type] ? t('paymentModal.hide') : t('paymentModal.moreMethods', { count: g.items.length - 3 }) }}</button>
           </div>
         </div>
       </div>
