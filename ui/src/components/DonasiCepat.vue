@@ -166,7 +166,7 @@ async function kirim(payload) {
 .cepat-chip.aktif { border-color: var(--lime-dark); background: #f0f6fc; color: var(--lime-text); font-weight: 700; }
 /* tombol bayar menempel di bawah panel supaya selalu terlihat */
 .cepat .donate-cta { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 0 0 8px #fff, 0 28px 0 8px #fff, 0 -10px 18px 4px #fff !important; }
-.cepat-baris { scrollbar-width: none; }
+.cepat-baris { scrollbar-width: none; scroll-padding-inline: 16px; }
 .cepat-baris::-webkit-scrollbar { display: none; }
 .cepat-kartu {
   position: relative; flex: 0 0 132px; scroll-snap-align: start; text-align: left;
