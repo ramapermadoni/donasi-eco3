@@ -3,6 +3,7 @@
 import { ref, computed } from 'vue'
 import id from './data/i18n/id.json'
 import en from './data/i18n/en.json'
+import { brand } from './brandStore'
 
 const CATALOGS = { id, en }
 const EN_RE = /^\/en(?=\/|$)/
@@ -75,7 +76,7 @@ function format(msg, params) {
 /** Terjemahan: t('nav.akun') / t('home.x', { n: 3 }). Kunci hilang di lokale aktif -> pakai id -> kunci. Reaktif terhadap locale. */
 export function t(key, params = {}) {
   const m = lookup(CATALOGS[locale.value], key) ?? lookup(id, key)
-  return typeof m === 'string' ? format(m, params) : key
+  return typeof m === 'string' ? format(m, { brand: brand.name, ...params }) : key // {brand} = nama merek aktif (Company Frappe)
 }
 export const has = (key) => typeof lookup(CATALOGS[locale.value], key) === 'string'
 
@@ -83,7 +84,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** Teks kaya (tag <b>, <br>, <em>, <terms>, ...) -> string HTML aman untuk v-html. Parameter di-escape.
  *  tags: { terms: (inner) => '<a href="...">'+inner+'</a>' }. Bawaan: b, em, br. Tag tak dikenal -> isinya saja. */
 export function tr(key, params = {}, tags = {}) {
-  const safe = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, esc(v)]))
+  const safe = Object.fromEntries(Object.entries({ brand: brand.name, ...params }).map(([k, v]) => [k, esc(v)]))
   const map = { b: (x) => `<b>${x}</b>`, em: (x) => `<em>${x}</em>`, ...tags }
   return format(lookup(CATALOGS[locale.value], key) ?? lookup(id, key) ?? key, safe)
     .replace(/<br\s*\/?>/g, '<br>')
