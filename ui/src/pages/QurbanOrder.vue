@@ -4,7 +4,7 @@ import { ref, reactive, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import BottomNav from '../components/BottomNav.vue'
-import payment from '../data/payment.json'
+import { useMetode } from '../composables/useMetode'
 import { packages, animalLabel } from '../data/qurban'
 import { auth } from '../auth'
 
@@ -19,10 +19,11 @@ const f = reactive({ name: auth.user?.name || '', hide: false, email: '', doa: '
 const method = ref('')
 const err = ref('')
 const rupiah = rpTight
+const payment = useMetode()
 const total = computed(() => (pkg.value ? pkg.value.price * qty.value : 0))
-const mdef = computed(() => payment.find((m) => m.name === method.value))
+const mdef = computed(() => payment.value.find((m) => m.name === method.value))
 const methodErr = computed(() => (mdef.value && total.value < mdef.value.minAmount ? `Minimum ${rupiah(mdef.value.minAmount)} untuk ${mdef.value.name}. Naikkan quantity atau pilih metode lain.` : ''))
-const usable = computed(() => payment.filter((m) => total.value <= m.maxAmount))
+const usable = computed(() => payment.value.filter((m) => total.value <= m.maxAmount))
 function setQty(n) { qty.value = Math.min(MAX, Math.max(1, n)); while (names.length < qty.value) names.push(''); names.length = qty.value }
 function pay() {
   err.value = ''

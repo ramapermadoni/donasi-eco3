@@ -7,7 +7,7 @@ import BottomNav from '../components/BottomNav.vue'
 import { t, lp, bcp } from '../i18n'
 import { rpTight } from '../utils/format'
 import { groupMethods, minFor } from '../utils/payment'
-import payment from '../data/payment.json'
+import { useMetode } from '../composables/useMetode'
 import { statusOf, canMakeup, markPaid, isISODate } from '../rutin'
 import { loadRutin, saveRutin, nowISO } from '../rutinStore'
 import { auth, loadMe } from '../auth'
@@ -42,9 +42,10 @@ const isMakeup = computed(() => !!occ.value && statusOf(occ.value, today) === 'M
 const money = (n) => rpTight(n || 0, bcp())
 const dateLong = (iso) => new Intl.DateTimeFormat(bcp(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'))
 const targetLabel = computed(() => (occ.value?.target?.type === 'campaign' ? occ.value.target.title || occ.value.target.slug : t('shadaqaRutin.targetPilihan')))
-const groups = computed(() => groupMethods(payment))
+const payment = useMetode()
+const groups = computed(() => groupMethods(payment.value))
 const usable = (m) => !!occ.value && occ.value.amount >= minFor(m)
-const method0 = computed(() => payment.find((m) => m.code === method.value))
+const method0 = computed(() => payment.value.find((m) => m.code === method.value))
 function pick(m) { if (usable(m) && step.value === 'choose') method.value = m.code }
 const payErr = ref('')
 async function pay() {

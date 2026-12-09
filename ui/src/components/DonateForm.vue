@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { ambilFitur } from '../composables/useFitur'
 import { auth } from '../auth'
 import Icon from './Icon.vue'
-import payment from '../data/payment.json'
+import { useMetode } from '../composables/useMetode'
 import { t, isEn } from '../i18n'
 import { nf, shortRb, rpShort, parseDigits } from '../utils/format'
 import { logo, minFor, groupMethods, diLuarBatas } from '../utils/payment'
@@ -12,7 +12,7 @@ const props = defineProps({
   presets: { type: Array, default: () => [10000, 25000, 50000, 100000] },
   // Replace with payment methods from your Frappe backend
   // payment methods from sedekah.id /api/payment/methods (replace with your gateway list)
-  methods: { type: Array, default: () => payment },
+  methods: { type: Array, default: null }, // null = ambil dari server (/api/payment/methods)
   submitting: Boolean,
   // sheet: bentuk ringkas di bottom sheet halaman campaign (beda dari form beranda di sedekah.id)
   sheet: Boolean,
@@ -31,7 +31,9 @@ const amount = ref(25000)
 const methodOpen = ref(false)
 const focus = ref(false)
 // sedekah.id memilih QRIS secara bawaan
-const dflt = props.methods.find((m) => m.code === 'qris')
+const dariServer = useMetode()
+const daftarMetode = computed(() => props.methods || dariServer.value)
+const dflt = daftarMetode.value.find((m) => m.code === 'qris')
 const method = ref(dflt ? dflt.name : '')
 const methodCode = ref(dflt ? dflt.code : '')
 const name = ref('')
@@ -46,7 +48,7 @@ watch(() => auth.user, (u) => {
   const p = String(u.phone || '').replace(/\D/g, '')
   if (!phone.value && p) { if (p.startsWith('62')) { cc.value = '+62'; phone.value = p.slice(2) } else phone.value = p.replace(/^0/, '') }
 }, { immediate: true })
-const chosen = computed(() => props.methods.find((m) => m.code === methodCode.value))
+const chosen = computed(() => daftarMetode.value.find((m) => m.code === methodCode.value))
 
 const amountText = computed({
   get: () => (amount.value ? nf(amount.value) : ''),
@@ -77,7 +79,9 @@ const salahNama = computed(() => tried.value && !namaOk.value)
 // minimal donasi per metode (sama dengan sedekah.id)
 const short = shortRb
 const rp = rpShort
-const groups = computed(() => groupMethods(props.methods))
+const groups = computed(() => groupMethods(daftarMetode.value))
+// Daftar dari server bisa lebih sempit dari cadangan: pilihan yang tak tersedia diganti QRIS
+watch(daftarMetode, (l) => { if (methodCode.value && !l.some((m) => m.code === methodCode.value)) { const q = l.find((m) => m.code === 'qris'); method.value = q ? q.name : ''; methodCode.value = q ? q.code : '' } else { const c = l.find((m) => m.code === methodCode.value); if (c) method.value = c.name } })
 const expanded = ref({})
 
 function pick(m) { method.value = m.name; methodCode.value = m.code; methodOpen.value = false }
