@@ -73,7 +73,7 @@ Batas laju: donation.create 20/mnt, payment.create 20/mnt, doa.amin 60/mnt, baik
 | GET /api/laporan | content.laporan_list | Laporan Donasi | |
 | GET /api/artikel, /:slug | content.artikel_list / artikel_detail | Artikel | |
 | GET /api/video/latest | content.video_latest | Video Donasi | |
-| GET /api/fitur | content.fitur | Pengaturan Fitur | saklar fitur untuk UI (Quran Jar); saklar Turnstile bekerja di server dan tampak lewat `captcha.config` |
+| GET /api/fitur | content.fitur | Pengaturan Fitur | saklar fitur untuk UI (quranJar, sedekahRutin, jejakKebaikan, jalanKebaikan, internasional, **qurban**; semua bawaan mati); saklar Turnstile bekerja di server. `qurban` mati: rute /qurban dialihkan ke /campaigns, kategori Qurban di Program dan menu popup yang menautkan /qurban disembunyikan dan tampak lewat `captcha.config` |
 | GET /api/video/state | video.state | Video Donasi, Reaksi Video, Komentar Video | hitungan (angka dasar + aksi nyata) dan status suka/simpan pengguna |
 | POST /api/video/toggle | video.toggle | Reaksi Video | `jenis` suka/simpan; wajib masuk; 60/menit |
 | GET /api/video/:id/comments | video.comments | Komentar Video | komentar yang disembunyikan hanya terlihat penulisnya |

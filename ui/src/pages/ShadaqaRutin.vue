@@ -141,7 +141,7 @@ const toggleAnon = () => mutate(async () => { await setRecurring({ ...s.value, i
           <div class="flex items-center justify-between mb-3">
             <span class="text-xs font-semibold text-gray-700">{{ monthTitle }}</span>
             <div v-if="streak > 0" data-t="streak" class="flex items-center gap-1 px-2 py-0.5 rounded-full" style="background: rgba(0, 83, 153, 0.1); border: 1px solid rgba(0, 83, 153, 0.35)">
-              <span class="text-[10px]">🔥</span>
+              <Icon name="flame" class="w-3 h-3" style="color:#f97316" />
               <span class="text-[11px] font-bold text-[#005399]">{{ t('shadaqaRutin.streakCount', { n: streak, unit: t('shadaqaRutin.' + UNIT_KEY[s.frequency]) }) }}</span>
             </div>
           </div>
@@ -150,9 +150,9 @@ const toggleAnon = () => mutate(async () => { await setRecurring({ ...s.value, i
               <component :is="c.canMakeup ? 'button' : 'div'" v-for="(c, ci) in w" :key="c.date" :data-t="'day-' + c.date" :data-s="c.raw" class="flex flex-col items-center gap-1" :class="c.canMakeup ? 'active:scale-95 transition-transform' : ''" v-bind="c.canMakeup ? { type: 'button', 'aria-label': t('shadaqaRutin.calMakeupAria', { day: dayNum(c) }) } : {}" @click="c.canMakeup && (makeup = c.date)">
                 <span v-if="wi === 0" class="text-[9px] font-medium text-gray-500">{{ DAYS[lk][ci] }}</span>
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center relative" :style="cellStyle(c)">
-                  <span v-if="c.status === 'DONE'" :style="{ fontSize: '16px', lineHeight: 1 }">❤️</span>
-                  <span v-else-if="c.status === 'MAKEUP_DONE'" :style="{ fontSize: '16px', lineHeight: 1 }">❤️‍🩹</span>
-                  <span v-else-if="c.status === 'MISSED'" :style="{ fontSize: '14px', lineHeight: 1 }">💔</span>
+                  <Icon v-if="c.status === 'DONE'" name="heart" class="w-4 h-4" style="color:#ef4444;fill:#ef4444" />
+                  <Icon v-else-if="c.status === 'MAKEUP_DONE'" name="heartPulse" class="w-4 h-4" style="color:#ef4444" />
+                  <Icon v-else-if="c.status === 'MISSED'" name="heartCrack" class="w-4 h-4" style="color:#9ca3af" />
                   <span v-else :style="numStyle(c)">{{ dayNum(c) }}</span>
                 </div>
                 <span v-if="['DONE', 'MAKEUP_DONE', 'MISSED'].includes(c.status)" class="text-[8px] text-gray-400 -mt-0.5">{{ dayNum(c) }}</span>
@@ -207,7 +207,7 @@ const toggleAnon = () => mutate(async () => { await setRecurring({ ...s.value, i
       <div v-if="missed.length" data-t="missed-list" class="mx-3 rounded-2xl bg-white mb-3 overflow-hidden" style="box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06)">
         <div class="px-4 py-3 border-b border-gray-50"><span class="text-[13px] font-bold text-[#1a1a1a]">{{ t('shadaqaRutin.missedHeading') }}</span></div>
         <div v-for="o in missed" :key="o.date" class="flex items-center justify-between px-4 py-2.5 border-b border-gray-50 last:border-0">
-          <span class="text-sm text-gray-800">💔 {{ dateShort(o.date) }} · {{ money(o.amount) }}</span>
+          <span class="text-sm text-gray-800 inline-flex items-center gap-1.5"><Icon name="heartCrack" class="w-4 h-4" style="color:#9ca3af" />{{ dateShort(o.date) }} · {{ money(o.amount) }}</span>
           <button :data-t="'makeup-' + o.date" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#005399] text-white" @click="goPay(o.date)">{{ t('shadaqaRutin.makeupConfirm') }}</button>
         </div>
       </div>
@@ -246,7 +246,7 @@ const toggleAnon = () => mutate(async () => { await setRecurring({ ...s.value, i
     <div v-if="makeup" class="fixed inset-0 z-50 flex items-center justify-center px-6" style="background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px)" @click.self="makeup = null">
       <div class="bg-white rounded-3xl p-6 flex flex-col items-center text-center w-full max-w-sm shadow-2xl relative">
         <button class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100" :aria-label="t('shadaqaRutin.close')" @click="makeup = null"><Icon name="x" class="w-4 h-4 text-gray-500" /></button>
-        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-3" style="background: rgba(255, 107, 157, 0.15)"><span style="font-size: 32px">💔</span></div>
+        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-3" style="background: rgba(255, 107, 157, 0.15)"><Icon name="heartCrack" class="w-8 h-8" style="color:#ec4899" /></div>
         <p class="text-base font-bold text-gray-900 mb-1">{{ t('shadaqaRutin.makeupTitle', { date: dateShort(makeup) }) }}</p>
         <p class="text-sm text-gray-600 leading-snug mb-1">{{ t('shadaqaRutin.makeupDesc', { amount: money((occs.find((o) => o.date === makeup) || s).amount) }) }}</p>
         <p class="text-[11px] text-gray-400 italic mb-5">{{ t('shadaqaRutin.makeupHadith') }}</p>

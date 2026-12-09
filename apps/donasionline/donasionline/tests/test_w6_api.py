@@ -803,13 +803,13 @@ class TestApi(IntegrationTestCase):
 		self.assertIn(("DocType", "Halaman Legal"), isi)
 
 	def test_fitur_saklar(self):
-		"""Bawaan: semua saklar mati (Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan, Jalan Kebaikan, Donasi Internasional). Saklar berlaku di server."""
+		"""Bawaan: semua saklar mati (Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan, Jalan Kebaikan, Donasi Internasional, Qurban). Saklar berlaku di server."""
 		from donasionline import captcha
 		from donasionline.api import captcha as api_captcha
 		from donasionline.api import content
 
-		semua = lambda v: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v, "jalanKebaikan": v, "internasional": v}
-		kunci = ("quran_jar_aktif", "sedekah_rutin_aktif", "jejak_kebaikan_aktif", "jalan_kebaikan_aktif", "donasi_internasional_aktif")
+		semua = lambda v: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v, "jalanKebaikan": v, "internasional": v, "qurban": v}
+		kunci = ("quran_jar_aktif", "sedekah_rutin_aktif", "jejak_kebaikan_aktif", "jalan_kebaikan_aktif", "donasi_internasional_aktif", "qurban_aktif")
 		frappe.set_user("Administrator")
 		frappe.local.conf.turnstile_secret_key, frappe.local.conf.turnstile_site_key = "RAHASIA-UJI", "KUNCI-UJI"
 		try:
@@ -819,7 +819,7 @@ class TestApi(IntegrationTestCase):
 			self.assertEqual(content.fitur(), semua(False))
 			self.assertFalse(captcha.enabled())
 			meta = frappe.get_meta("Pengaturan Fitur")
-			self.assertEqual([meta.get_field(k).default for k in ("turnstile_aktif", *kunci)], ["0"] * 6)
+			self.assertEqual([meta.get_field(k).default for k in ("turnstile_aktif", *kunci)], ["0"] * 7)
 			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 1)
 			self.assertTrue(captcha.enabled())
 			frappe.db.set_single_value("Pengaturan Fitur", {k: 1 for k in kunci})

@@ -2,6 +2,7 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { t, lp } from '../i18n'
+import { ambilFitur } from '../composables/useFitur'
 
 const router = useRouter()
 const data = ref(null)
@@ -25,6 +26,11 @@ onMounted(() => {
     .then((r) => r.json())
     .then((d) => {
       if (!dead && d && d.enabled && d.items && d.items.length) data.value = d
+    })
+    .then(async () => {
+      // menu yang menautkan layanan nonaktif (qurban) disembunyikan
+      if (!data.value?.items || (await ambilFitur()).qurban) return
+      data.value = { ...data.value, items: data.value.items.filter((i) => !/^\/(en\/)?qurban/.test(String(i.link || ''))) }
     })
     .catch(() => {})
   window.addEventListener('dtp:home-popup', toggle)

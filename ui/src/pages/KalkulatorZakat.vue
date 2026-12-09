@@ -13,7 +13,7 @@ import { logo, minFor, groupMethods } from '../utils/payment'
 import { penandaDonasi } from '../donate'
 import { hitung, rateOf, nishabEmas, parseRp, idr, num, FALLBACK_GOLD } from '../zakatCalc'
 
-const TABS = [['penghasilan', '💼', 'Penghasilan'], ['maal', '💰', 'Maal'], ['emas', '🪙', 'Emas'], ['investasi', '📈', 'Investasi'], ['perniagaan', '🏪', 'Perniagaan']]
+const TABS = [['penghasilan', 'briefcase', 'Penghasilan'], ['maal', 'wallet', 'Maal'], ['emas', 'coins', 'Emas'], ['investasi', 'trendingUp', 'Investasi'], ['perniagaan', 'store', 'Perniagaan']]
 const CAMP = { penghasilan: ['zakatcamp-penghasilan-01', 'Zakat Penghasilan'], maal: ['zakatcamp-maal-000000001', 'Zakat Maal'], emas: ['zakatcamp-emas-000000001', 'Zakat Emas & Perak'], investasi: ['zakatcamp-investasi-0001', 'Zakat Investasi'], perniagaan: ['zakatcamp-perniagaan-001', 'Zakat Perniagaan'] }
 const FIELDS = {
   maal: [['harta', 'Total harta simpanan (tabungan, deposito, aset likuid) yang tersimpan ≥ 1 tahun'], ['hutang', 'Hutang jatuh tempo']],
@@ -106,7 +106,7 @@ async function submit() {
 
           <div class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
             <button v-for="tb in TABS" :key="tb[0]" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-sm font-semibold border transition-colors"
-              :class="s.tab === tb[0] ? 'bg-[var(--lime)] border-[var(--lime)] text-[#fff]' : 'bg-white border-gray-200 text-gray-600'" @click="s.tab = tb[0]"><span class="mr-1">{{ tb[1] }}</span>{{ tb[2] }}</button>
+              :class="s.tab === tb[0] ? 'bg-[var(--lime)] border-[var(--lime)] text-[#fff]' : 'bg-white border-gray-200 text-gray-600'" @click="s.tab = tb[0]"><Icon :name="tb[1]" class="inline-block w-4 h-4 mr-1.5 -mt-0.5 align-middle" aria-hidden="true" />{{ tb[2] }}</button>
           </div>
 
           <div class="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">

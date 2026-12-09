@@ -11,9 +11,10 @@ import BottomNav from '../components/BottomNav.vue'
 import { auth } from '../auth'
 
 import missions, { sponsorMissions } from '../data/missions'
-const TYPE_EMOJI = { TAP_COUNTER: '📿', TIMER: '📖', CONFIRM: '✅', SHARE: '📣' }
+const TYPE_ICON = { TAP_COUNTER: 'repeat', TIMER: 'clock', CONFIRM: 'check', SHARE: 'share' }
+const ikonTipe = (type) => TYPE_ICON[type] || 'sparkles'
 const isImg = (v) => !!v && (v.startsWith('http') || v.startsWith('/'))
-const amalan = missions.map((m) => ({ id: m.slug, icon: m.icon, emoji: m.emoji || TYPE_EMOJI[m.type] || '🌟', title: m.title, nominal: m.voucherAmount, voucher: m.voucherLeft }))
+const amalan = missions.map((m) => ({ id: m.slug, icon: m.icon, type: m.type, title: m.title, nominal: m.voucherAmount, voucher: m.voucherLeft }))
 const link = (id) => lp(auth.user ? '/jalankebaikan/' + id : '/akun?next=' + encodeURIComponent('/jalankebaikan/' + id))
 
 const mode = ref('do')
@@ -123,7 +124,7 @@ const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
                     <div class="rounded-xl bg-white border border-gray-100 overflow-hidden flex flex-col h-full text-center">
                       <div class="p-3 flex-1 flex flex-col items-center">
                         <img v-if="isImg(a.icon)" :src="a.icon" alt="" class="w-10 h-10 object-contain" />
-                        <span v-else class="text-3xl leading-none">{{ a.icon || a.emoji }}</span>
+                        <Icon v-else :name="ikonTipe(a.type)" class="w-8 h-8" style="color:var(--lime-text)" />
                         <p class="mt-1.5 font-bold text-[12px] text-gray-900 leading-tight line-clamp-2 min-h-[30px]">{{ a.title }}</p>
                         <div class="mt-auto pt-1.5">
                           <p class="text-[8.5px] font-semibold uppercase tracking-wide text-gray-400 leading-none">Nominal Sedekah</p>
@@ -148,7 +149,7 @@ const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
                       <div class="bg-[color:var(--lime)] text-white text-sm font-extrabold py-1.5 px-1 leading-tight">{{ rupiah(s.voucherAmount) }}</div>
                       <div class="p-3 flex-1 flex flex-col items-center justify-center">
                         <img v-if="isImg(s.icon)" :src="s.icon" alt="" class="w-10 h-10 object-contain" />
-                        <span v-else class="text-3xl leading-none">{{ s.icon || TYPE_EMOJI[s.type] || '🌟' }}</span>
+                        <Icon v-else :name="ikonTipe(s.type)" class="w-8 h-8" style="color:var(--lime-text)" />
                         <p class="mt-1.5 text-[9px] font-semibold uppercase tracking-wide text-gray-400 leading-none">untuk amalan</p>
                         <p class="mt-0.5 font-bold text-[12px] text-gray-900 leading-tight line-clamp-2 min-h-[30px]">{{ s.title }}</p>
                       </div>

@@ -92,23 +92,6 @@ function dEnd() {
   else { const from = dragY.value; dragY.value = 0; sheet.value?.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(0)' }], { duration: 250, easing: 'cubic-bezier(0.22,1,0.36,1)' }) }
 }
 
-function sparkle(btn) {
-  const r = btn.getBoundingClientRect()
-  const x = r.left + r.width / 2, y = r.top + r.height / 2
-  const em = ['✨', '✨', '⭐', '🤲', '✨', '⭐']
-  em.forEach((t, i) => {
-    const a = (2 * Math.PI * i) / em.length + (Math.random() - 0.5) * 0.4
-    const d = 30 + 24 * Math.random()
-    const s = document.createElement('span')
-    s.className = 'doa-sparkle'
-    s.textContent = t
-    s.style.left = x + 'px'; s.style.top = y + 'px'
-    s.style.setProperty('--dx', Math.cos(a) * d + 'px')
-    s.style.setProperty('--dy', Math.sin(a) * d + 'px')
-    document.body.appendChild(s)
-    setTimeout(() => s.remove(), 800)
-  })
-}
 function next(k) { pendingKind = k; idx.value++ }
 function skip(d) { if (busy.value || d !== cur.value) return; busy.value = true; next('skip') }
 function aamiin(d, e) {
@@ -120,7 +103,6 @@ function aamiin(d, e) {
   lsSet(AMIN_KEY, JSON.stringify(m))
   d.amin_count = (d.amin_count || 0) + 1
   fetch(`/api/doa/${d.id}/amin`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delta: 1 }) }).catch(() => {})
-  sparkle(e.currentTarget)
   timer = setTimeout(() => next('amin'), 320)
 }
 function afterLeave() { if (idx.value >= list.value.length) close() }
@@ -159,7 +141,7 @@ function watchVideo(e) {
       @click.stop @pointerdown="dStart" @pointermove="dMove" @pointerup="dEnd" @pointercancel="dEnd">
       <span v-if="mobile" aria-hidden="true" class="absolute left-1/2 -translate-x-1/2" style="top:8px;width:40px;height:4px;border-radius:999px;background:#e5e7eb" />
       <div v-else class="absolute left-1/2 -translate-x-1/2 flex items-center justify-center rounded-full" aria-hidden="true"
-        :style="{ top: '-28px', width: '56px', height: '56px', background: GRAD, border: '4px solid white', boxShadow: '0 6px 18px color-mix(in srgb, var(--lime) 45%, transparent)', fontSize: '26px' }">{{ video ? '🎬' : '🤲' }}</div>
+        :style="{ top: '-28px', width: '56px', height: '56px', background: GRAD, border: '4px solid white', boxShadow: '0 6px 18px color-mix(in srgb, var(--lime) 45%, transparent)', color: '#fff' }"><Icon :name="video ? 'play' : 'handHeart'" class="w-6 h-6" /></div>
 
       <button type="button" :aria-label="t('doa.close')" class="absolute right-3 top-3 w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors" style="color:#9ca3af" @click="close"><Icon name="x" class="w-4 h-4" /></button>
 
@@ -184,7 +166,6 @@ function watchVideo(e) {
         <p class="text-center" style="font-size:11px;font-weight:700;color:#b6bcc6;margin-top:6px">{{ t('doa.hadithSource') }}</p>
         <div class="flex items-center gap-2.5 my-4">
           <span class="flex-1 h-px" style="background:linear-gradient(90deg, transparent, #e5e7eb)" />
-          <span style="font-size:15px">✨</span>
           <span class="flex-1 h-px" style="background:linear-gradient(90deg, #e5e7eb, transparent)" />
         </div>
         <h2 class="text-center" style="font-size:17px;font-weight:900;color:#1a1a1a;letter-spacing:-.01em">{{ t('doa.popupHeadline') }}</h2>
@@ -206,12 +187,12 @@ function watchVideo(e) {
               <p class="mt-3" style="font-size:14px;line-height:1.6;color:#374151;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;min-height:45px">{{ cur.message }}</p>
               <div class="flex items-center gap-2.5 mt-3.5">
                 <span class="flex items-center gap-1 rounded-full px-2.5 py-1 flex-shrink-0" style="background:#f0f6fc;border:1px solid #c7dcf0">
-                  <span style="font-size:11px">🤲</span>
+                  <Icon name="handHeart" class="w-3 h-3" style="color:var(--lime-text)" />
                   <span style="font-size:11.5px;font-weight:800;color:var(--lime-text)">{{ cur.amin_count }}</span>
                 </span>
                 <button type="button" :disabled="busy" :aria-label="t('doa.aminAria')" class="amin-pop-btn flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 transition-all relative overflow-visible"
                   :style="{ background: GRAD, border: '1px solid var(--lime-dark)', cursor: busy ? 'default' : 'pointer', opacity: busy ? .85 : 1, boxShadow: GLOW }" @click="aamiin(cur, $event)">
-                  <span style="font-size:16px;line-height:1">🤲</span>
+                  <Icon name="handHeart" class="w-4 h-4" style="color:#1a1a1a" />
                   <span style="font-size:14px;font-weight:800;color:#1a1a1a;letter-spacing:.01em">{{ t('doa.aminDone') }}</span>
                 </button>
               </div>
@@ -228,19 +209,6 @@ function watchVideo(e) {
 </template>
 
 <style>
-.doa-sparkle {
-  position: fixed;
-  pointer-events: none;
-  z-index: 9999;
-  font-size: 16px;
-  will-change: transform, opacity;
-  animation: doa-sparkle-fly 700ms ease-out forwards;
-}
-@keyframes doa-sparkle-fly {
-  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
-  30%  { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.5), calc(-50% + var(--dy) * 0.5)) scale(1.1) rotate(90deg); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 12px)) scale(0.6) rotate(180deg); }
-}
 .amin-pop-btn:not(:disabled):active { transform: scale(0.97); }
 .amin-pop-btn:not(:disabled):hover { box-shadow: 0 6px 18px color-mix(in srgb, var(--lime) 45%, transparent); }
 </style>

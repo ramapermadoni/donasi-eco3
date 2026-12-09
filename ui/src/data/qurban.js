@@ -11,4 +11,3 @@ export const packages = [
   { id: 'unta-patungan', name: 'Unta Patungan (1/7)', animal: 'camel', mode: 'shared', region: 'Palestina', price: 3900000, quota: 21, limited: false, weight: '1/7 ekor' },
 ]
 export const animalLabel = { goat: 'Kambing', sheep: 'Domba', cow: 'Sapi', camel: 'Unta' }
-export const animalEmoji = { goat: '🐐', sheep: '🐑', cow: '🐄', camel: '🐪' }

@@ -135,7 +135,7 @@ async function share() {
       <p v-if="m.meaning" class="mt-1 text-xs text-gray-400 px-6">“{{ m.meaning }}”</p>
     </template>
     <template v-else>
-      <div class="mt-2 flex justify-center"><img v-if="m.icon && (m.icon.startsWith('http') || m.icon.startsWith('/'))" :src="m.icon" alt="" class="w-12 h-12 object-contain" /><span v-else class="text-4xl">{{ m.icon || '🌟' }}</span></div>
+      <div class="mt-2 flex justify-center"><img v-if="m.icon && (m.icon.startsWith('http') || m.icon.startsWith('/'))" :src="m.icon" alt="" class="w-12 h-12 object-contain" /><Icon v-else name="sparkles" class="w-10 h-10" style="color:var(--lime-text)" /></div>
       <p v-if="m.instruction" class="mt-2 text-base font-semibold text-gray-800 px-4">{{ m.instruction }}</p>
       <p v-if="m.meaning" class="mt-1 text-xs text-gray-400 px-6">{{ m.meaning }}</p>
     </template>

@@ -15,7 +15,9 @@
   "sedekah_rutin_aktif",
   "jejak_kebaikan_aktif",
   "sec_donasi",
-  "donasi_internasional_aktif"
+  "donasi_internasional_aktif",
+  "sec_layanan",
+  "qurban_aktif"
  ],
  "fields": [
   {
@@ -79,11 +81,23 @@
    "label": "Donasi internasional (USD) aktif",
    "default": "0",
    "description": "Tab \"International\" di formulir donasi. Bawaan mati: saat ini pembayaran hanya dalam Rupiah (IDR). Jangan dinyalakan sebelum pembayaran kartu/USD tersedia."
+  },
+  {
+   "fieldname": "sec_layanan",
+   "fieldtype": "Section Break",
+   "label": "Layanan"
+  },
+  {
+   "fieldname": "qurban_aktif",
+   "fieldtype": "Check",
+   "label": "Qurban aktif",
+   "default": "0",
+   "description": "Halaman /qurban, kategori Qurban di daftar program, dan menu yang menautkannya. Bawaan mati: layanan qurban belum berjalan."
   }
  ],
  "states": [],
  "links": [],
- "modified": "2026-12-09 09:00:00.000000",
+ "modified": "2026-12-09 17:00:00.000000",
  "creation": "2026-12-08 09:00:00.000000",
  "permissions": [
   {

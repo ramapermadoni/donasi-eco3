@@ -1,15 +1,16 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { lp } from '../i18n'
+import Icon from '../components/Icon.vue'
 import ZakatAmount from '../components/ZakatAmount.vue'
 import ZakatPayForm from '../components/ZakatPayForm.vue'
 
 const TIPE = [
-  { slug: 'zakat-penghasilan', id: 'zakatcamp-penghasilan-01', title: 'Zakat Penghasilan', label: 'Penghasilan', emoji: '💼', desc: 'Gaji & honor' },
-  { slug: 'zakat-maal', id: 'zakatcamp-maal-000000001', title: 'Zakat Maal', label: 'Maal', emoji: '💰', desc: 'Harta simpanan' },
-  { slug: 'zakat-emas', id: 'zakatcamp-emas-000000001', title: 'Zakat Emas & Perak', label: 'Emas & Perak', emoji: '🪙', desc: 'Logam mulia' },
-  { slug: 'zakat-investasi', id: 'zakatcamp-investasi-0001', title: 'Zakat Investasi', label: 'Investasi', emoji: '📈', desc: 'Hasil investasi' },
-  { slug: 'zakat-perniagaan', id: 'zakatcamp-perniagaan-001', title: 'Zakat Perniagaan', label: 'Perniagaan', emoji: '🏪', desc: 'Usaha & dagang' },
+  { slug: 'zakat-penghasilan', id: 'zakatcamp-penghasilan-01', title: 'Zakat Penghasilan', label: 'Penghasilan', ikon: 'briefcase', desc: 'Gaji & honor' },
+  { slug: 'zakat-maal', id: 'zakatcamp-maal-000000001', title: 'Zakat Maal', label: 'Maal', ikon: 'wallet', desc: 'Harta simpanan' },
+  { slug: 'zakat-emas', id: 'zakatcamp-emas-000000001', title: 'Zakat Emas & Perak', label: 'Emas & Perak', ikon: 'coins', desc: 'Logam mulia' },
+  { slug: 'zakat-investasi', id: 'zakatcamp-investasi-0001', title: 'Zakat Investasi', label: 'Investasi', ikon: 'trendingUp', desc: 'Hasil investasi' },
+  { slug: 'zakat-perniagaan', id: 'zakatcamp-perniagaan-001', title: 'Zakat Perniagaan', label: 'Perniagaan', ikon: 'store', desc: 'Usaha & dagang' },
 ]
 const type = ref(TIPE[0].slug)
 const amount = ref(0)
@@ -36,7 +37,7 @@ onMounted(() => {
           <div class="grid grid-cols-3 gap-2.5">
             <button v-for="x in TIPE" :key="x.slug" type="button" class="rounded-2xl p-3 flex flex-col items-center text-center transition-all"
               :class="type === x.slug ? 'bg-white border-2 border-[var(--lime)] shadow-md -translate-y-0.5' : 'bg-white border border-gray-200'" @click="type = x.slug">
-              <span class="text-2xl leading-none" aria-hidden="true">{{ x.emoji }}</span>
+              <Icon :name="x.ikon" class="w-6 h-6" :class="type === x.slug ? 'text-[var(--lime-text)]' : 'text-gray-400'" aria-hidden="true" />
               <span class="mt-1.5 text-[12px] font-bold leading-tight" :class="type === x.slug ? 'text-gray-900' : 'text-gray-600'">{{ x.label }}</span>
               <span class="mt-0.5 text-[10px] text-gray-400 leading-tight">{{ x.desc }}</span>
             </button>

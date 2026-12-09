@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import BottomNav from '../components/BottomNav.vue'
 import payment from '../data/payment.json'
-import { packages, animalLabel, animalEmoji } from '../data/qurban'
+import { packages, animalLabel } from '../data/qurban'
 import { auth } from '../auth'
 
 // Real flow (when packages exist): POST /api/donations {type, qty, pekurban[]...} then POST /api/payment/create
@@ -40,7 +40,7 @@ function pay() {
       <div class="jd-top"><button class="doa-back" aria-label="Kembali" @click="router.push('/qurban')"><Icon name="back" /></button><span>Pesan Qurban</span></div>
       <div v-if="!pkg" class="d-empty" style="padding: 60px 16px">Paket tidak ditemukan.</div>
       <div v-else class="qo-in">
-        <div class="qo-pk"><span class="em">{{ animalEmoji[pkg.animal] }}</span><div><b>{{ pkg.name }}</b><small>{{ animalLabel[pkg.animal] }} · {{ pkg.region }}</small></div></div>
+        <div class="qo-pk"><span class="em"><Icon name="beef" /></span><div><b>{{ pkg.name }}</b><small>{{ animalLabel[pkg.animal] }} · {{ pkg.region }}</small></div></div>
 
         <div class="qo-row"><span>Harga</span><b>{{ rupiah(pkg.price) }}</b></div>
         <div class="qo-row"><span>Jumlah</span>

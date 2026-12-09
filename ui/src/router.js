@@ -26,6 +26,10 @@ import ZakatPage from './pages/ZakatPage.vue'
 import WakafPage from './pages/WakafPage.vue'
 import KalkulatorZakat from './pages/KalkulatorZakat.vue'
 import MitraDetail from './pages/MitraDetail.vue'
+import { ambilFitur } from './composables/useFitur'
+
+// Layanan qurban dijaga saklar (Pengaturan Fitur > Qurban aktif, bawaan mati): mati -> alihkan ke daftar program.
+const hanyaQurban = async (to) => ((await ambilFitur()).qurban ? true : { path: pathFor('/campaigns', to.path.startsWith('/en/') ? 'en' : 'id') })
 
 // Penyaluran, Laporan, dan Donatur sekarang tab di Beranda; alamat lama diteruskan ke tabnya.
 const keTab = (tab) => (to) => ({ path: pathFor('/', to.path.startsWith('/en/') ? 'en' : 'id'), query: { ...to.query, tab } })
@@ -54,8 +58,8 @@ const base = [
     { path: '/syarat-ketentuan', component: LegalPage, props: { page: 'syarat-ketentuan' } },
     { path: '/kebijakan-privasi', component: LegalPage, props: { page: 'kebijakan-privasi' } },
     { path: '/hapus-akun', component: LegalPage, props: { page: 'hapus-akun' } },
-    { path: '/qurban', component: QurbanPage },
-    { path: '/qurban/pesan/:id', component: QurbanOrder },
+    { path: '/qurban', component: QurbanPage, beforeEnter: hanyaQurban },
+    { path: '/qurban/pesan/:id', component: QurbanOrder, beforeEnter: hanyaQurban },
     { path: '/donasi/:id', component: DonasiPage },
     { path: '/campaigns/:slug', component: CampaignDetail },
     { path: '/mitra', component: MitraPage },

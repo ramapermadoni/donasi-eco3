@@ -40,17 +40,6 @@ const visible = computed(() => (REAL ? list : list.slice(0, shown.value)))
 const popup = ref(false)
 let aminCount = 0
 
-function sparkle(el) {
-  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
-  const ems = ['✨', '✨', '⭐', '🤲', '✨', '⭐']
-  ems.forEach((em, i) => {
-    const a = (2 * Math.PI * i) / ems.length + (Math.random() - 0.5) * 0.4, m = 28 + 22 * Math.random()
-    const s = document.createElement('span')
-    s.className = 'doa-sparkle'; s.textContent = em; s.style.left = x + 'px'; s.style.top = y + 'px'
-    s.style.setProperty('--dx', Math.cos(a) * m + 'px'); s.style.setProperty('--dy', Math.sin(a) * m + 'px')
-    document.body.appendChild(s); setTimeout(() => s.remove(), 800)
-  })
-}
 function amin(d, n, ev) {
   if (d.mine >= MAX_AMIN) return
   d.mine++; d.amin++
@@ -58,7 +47,6 @@ function amin(d, n, ev) {
     fetch(`/api/doa/${encodeURIComponent(d.id)}/amin`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ delta: 1 }) })
       .then((r) => r.json()).then((j) => { if (j && j.capped) { d.amin--; d.mine = MAX_AMIN } }).catch(() => {})
   }
-  if (ev && ev.currentTarget) sparkle(ev.currentTarget)
   if (++aminCount === 1) setTimeout(() => (popup.value = true), 600) // invitation after first amin
 }
 function back() { window.history.length > 1 ? router.back() : router.push(lp('/')) }
@@ -93,7 +81,7 @@ const programs = data.campaigns.slice(0, 9)
               </div>
               <button type="button" :disabled="d.mine >= MAX_AMIN" :aria-label="d.mine >= MAX_AMIN ? t('doa.aminCappedAria') : t('doa.aminAria')" class="amin-btn mt-2 w-full flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 transition-all relative overflow-visible"
                 :style="{ background: d.mine >= MAX_AMIN ? '#f3f4f6' : 'linear-gradient(135deg, var(--lime) 0%, var(--lime-dark) 100%)', border: d.mine >= MAX_AMIN ? '1px solid #e5e7eb' : '1px solid var(--lime-dark)', cursor: d.mine >= MAX_AMIN ? 'not-allowed' : 'pointer', opacity: d.mine >= MAX_AMIN ? 0.7 : 1 }" @click="amin(d, n, $event)">
-                <span style="font-size:13px;line-height:1">🤲</span>
+                <Icon name="handHeart" class="w-3.5 h-3.5" :style="{ color: d.mine >= MAX_AMIN ? '#9ca3af' : '#1a1a1a' }" />
                 <span :style="{ fontSize: '10px', fontWeight: 700, color: d.mine >= MAX_AMIN ? '#9ca3af' : '#1a1a1a' }">{{ d.mine >= MAX_AMIN ? t('doa.aminDone') : t('doa.amin') }} · {{ d.amin }}</span>
               </button>
             </div>
@@ -159,10 +147,4 @@ const programs = data.campaigns.slice(0, 9)
 <style>
 .amin-btn:not(:disabled):active { transform: scale(0.94); }
 .amin-btn:not(:disabled):hover { box-shadow: 0 4px 12px color-mix(in srgb, var(--lime) 40%, transparent); }
-.doa-sparkle { position: fixed; pointer-events: none; z-index: 9999; font-size: 16px; will-change: transform, opacity; animation: doa-sparkle-fly 700ms ease-out forwards; }
-@keyframes doa-sparkle-fly {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
-  30% { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.5), calc(-50% + var(--dy) * 0.5)) scale(1.1) rotate(90deg); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 12px)) scale(0.6) rotate(180deg); }
-}
 </style>
