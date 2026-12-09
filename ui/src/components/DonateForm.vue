@@ -108,7 +108,7 @@ function send() {
         <input type="tel" inputmode="numeric" class="flex-1 px-3 py-2.5 outline-none bg-gray-50 text-[14px] min-w-0" placeholder="812-xxxx-xxxx *" v-model="phone" />
       </div>
       <textarea rows="2" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-50 focus:border-[color:var(--lime-dark)] transition-colors resize-none text-[13px] text-gray-800 mb-4" style="line-height: 1.5" :placeholder="isEn ? L.msgPh : 'Tulis doa... (opsional)'" v-model="doa"></textarea>
-      <button class="w-full py-4 rounded-2xl font-bold text-[15px] transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:cursor-not-allowed"
+      <button class="donate-cta w-full py-4 rounded-2xl font-bold text-[15px] transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:cursor-not-allowed"
         :style="valid && !submitting ? 'background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%); color: #fff; box-shadow: 0 6px 24px color-mix(in srgb, var(--lime) 40%, transparent)' : 'background: #d1d5db; color: #fff; box-shadow: none'"
         :disabled="!valid || submitting" @click="send" :aria-busy="submitting"><Icon v-if="submitting" name="loader" class="w-5 h-5 animate-spin flex-shrink-0" />{{ submitting ? (isEn ? 'Processing...' : 'Memproses...') : ctaSheet }}</button>
     </div>

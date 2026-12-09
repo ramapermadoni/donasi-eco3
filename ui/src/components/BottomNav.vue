@@ -6,17 +6,18 @@ import { useRoute } from 'vue-router'
 import { useRouter } from 'vue-router'
 import Icon from './Icon.vue'
 import HomePopupMenu from './HomePopupMenu.vue'
+import DonasiCepat from './DonasiCepat.vue'
 import { t, lp, stripLocale } from '../i18n'
 const props = defineProps({ hideTabs: Boolean, hideFab: Boolean })
 // sedekah.id hanya menampilkan video mini di beranda dan detail campaign
 const route = useRoute()
 const path = computed(() => stripLocale(route.path))
 const router = useRouter()
-// Tombol Donasi membuka menu program; bila menu tidak aktif/kosong, ke formulir donasi di Beranda.
-async function donasi() {
+// Tombol Donasi: bila menu program (Desk) aktif, menu itu yang terbuka; kalau tidak, panel donasi cepat naik dari bawah.
+const cepat = ref(false)
+function donasi() {
   if (!window.dispatchEvent(new CustomEvent('dtp:home-popup', { cancelable: true }))) return
-  await router.push(lp('/'))
-  setTimeout(() => document.getElementById('formulir-donasi')?.scrollIntoView({ behavior: 'smooth' }), 150)
+  cepat.value = true
 }
 const showFab = computed(() => !props.hideFab && !tutup.value && !!fabVideo.value && ((path.value === '/' && !route.query.tab) || path.value.startsWith('/campaigns/')))
 // Video mini: video terbaru milik lembaga dari server. Tidak tampil bila belum ada, bila masih video contoh situs asal,
@@ -71,6 +72,7 @@ const on = (h) => (h === '/' ? path.value === '/' : h === '/campaigns' ? path.va
       </div>
     </nav>
     <HomePopupMenu v-if="!hideTabs" />
+    <DonasiCepat v-if="!hideTabs" v-model="cepat" />
   </div>
 </template>
 
