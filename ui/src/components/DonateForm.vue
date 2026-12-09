@@ -6,7 +6,7 @@ import Icon from './Icon.vue'
 import payment from '../data/payment.json'
 import { t, isEn } from '../i18n'
 import { nf, shortRb, rpShort, parseDigits } from '../utils/format'
-import { logo, minFor, groupMethods } from '../utils/payment'
+import { logo, minFor, groupMethods, diLuarBatas } from '../utils/payment'
 
 const props = defineProps({
   presets: { type: Array, default: () => [10000, 25000, 50000, 100000] },
@@ -219,15 +219,15 @@ function send() {
           <div v-for="g in groups" :key="g.type">
             <p style="font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: 0.06em; margin-bottom: 10px">{{ t('paymentModal.type.' + g.type).toUpperCase() }}</p>
             <div class="space-y-2">
-              <button v-for="m in (expanded[g.type] ? g.items : g.items.slice(0, 3))" :key="m.code" :disabled="amount > 0 && amount < minFor(m)" @click="pick(m)"
-                class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all" :class="amount > 0 && amount < minFor(m) ? 'cursor-not-allowed' : 'active:scale-[0.98] cursor-pointer'"
-                :style="{ border: methodCode === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: amount > 0 && amount < minFor(m) ? '#f5f5f5' : methodCode === m.code ? '#f0f6fc' : '#fafafa', opacity: amount > 0 && amount < minFor(m) ? 0.55 : 1 }">
-                <div class="relative w-10 h-7 flex-shrink-0" :style="amount > 0 && amount < minFor(m) ? 'filter:grayscale(1)' : ''"><img :src="logo(m)" :alt="m.name" class="absolute inset-0 w-full h-full object-contain" /></div>
+              <button v-for="m in (expanded[g.type] ? g.items : g.items.slice(0, 3))" :key="m.code" :disabled="diLuarBatas(m, amount)" @click="pick(m)"
+                class="flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all" :class="diLuarBatas(m, amount) ? 'cursor-not-allowed' : 'active:scale-[0.98] cursor-pointer'"
+                :style="{ border: methodCode === m.code ? '2px solid var(--lime-dark)' : '1.5px solid #e5e7eb', background: diLuarBatas(m, amount) ? '#f5f5f5' : methodCode === m.code ? '#f0f6fc' : '#fafafa', opacity: diLuarBatas(m, amount) ? 0.55 : 1 }">
+                <div class="relative w-10 h-7 flex-shrink-0" :style="diLuarBatas(m, amount) ? 'filter:grayscale(1)' : ''"><img :src="logo(m)" :alt="m.name" class="absolute inset-0 w-full h-full object-contain" /></div>
                 <div class="flex-1 min-w-0 text-left">
-                  <span :style="'font-size:13px;font-weight:600;display:block;color:' + (amount > 0 && amount < minFor(m) ? '#9ca3af' : methodCode === m.code ? 'var(--lime-text)' : '#374151')">{{ m.name }}</span>
-                  <span v-if="amount > 0 && amount < minFor(m)" style="font-size: 10px; color: #9ca3af">{{ t('paymentModal.min', { amount: rp(minFor(m)) }) }}</span>
+                  <span :style="'font-size:13px;font-weight:600;display:block;color:' + (diLuarBatas(m, amount) ? '#9ca3af' : methodCode === m.code ? 'var(--lime-text)' : '#374151')">{{ m.name }}</span>
+                  <span v-if="diLuarBatas(m, amount)" style="font-size: 10px; color: #9ca3af">{{ amount < minFor(m) ? t('paymentModal.min', { amount: rp(minFor(m)) }) : (isEn ? 'Max ' : 'Maks. ') + rp(m.maxAmount) }}</span>
                 </div>
-                <span v-if="methodCode === m.code && !(amount > 0 && amount < minFor(m))" class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--lime-dark)"><Icon name="check" class="w-3 h-3 text-white" /></span>
+                <span v-if="methodCode === m.code && !(diLuarBatas(m, amount))" class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style="background: var(--lime-dark)"><Icon name="check" class="w-3 h-3 text-white" /></span>
               </button>
             </div>
             <button v-if="g.items.length > 3" class="flex items-center justify-center gap-1.5 w-full mt-2 py-2 rounded-xl transition-colors" style="font-size: 12px; font-weight: 600; color: var(--lime-text); background: #f0f6fc" @click="expanded[g.type] = !expanded[g.type]">

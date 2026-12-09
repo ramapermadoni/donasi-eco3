@@ -23,6 +23,9 @@ def methods():
 	if gateway.provider() == "xendit":  # tampilkan hanya yang benar-benar bisa dilayani Xendit
 		rows = [m for m in rows if gateway.xendit_didukung(m.code)]
 	out = [_method_json(m) for m in rows]
+	if gateway.provider() == "pivot":  # minimum Pivot per jenis metode ikut menentukan batas yang tampil
+		for x in out:
+			x["minAmount"] = max(x["minAmount"], gateway.pivot_minimum(x["code"]))
 	if gateway.provider() in ("xendit", "pivot"):  # QRIS universal: beri tahu donatur e-wallet apa saja yang bisa memindainya
 		for x in out:
 			if x["code"] == "qris":

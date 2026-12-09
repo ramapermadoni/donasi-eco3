@@ -184,6 +184,10 @@ def _pf(field, bawaan):
 	return v
 
 
+def pivot_minimum(kode_metode):
+	return int(float(_pf("pivot_min_qris", 1000))) if kode_metode == "qris" else int(float(_pf("pivot_min_va", 10000)))
+
+
 def pivot_biaya(nominal, kode_metode, donor_menanggung):
 	"""Hitung rincian biaya Pivot. Kembalikan dict: total (dibayar donor), split (diterima akun perusahaan), biaya_donor, fee_pivot, money_movement, perusahaan_bersih.
 
@@ -276,7 +280,7 @@ def _charge_pivot(order_id, method, amount, donor, don):
 		frappe.throw(_("Bank ini sedang tidak tersedia."), frappe.ValidationError)
 	rinci = pivot_biaya(amount, method.code, pivot_donor_menanggung(don))
 	total, split = rinci["total"], rinci["split"]
-	minimum = int(float(_pf("pivot_min_va", 10000))) if va else int(float(_pf("pivot_min_qris", 1000)))
+	minimum = pivot_minimum(method.code)
 	if total < minimum:
 		frappe.throw(_("Nominal di bawah minimum metode ini (Rp{0}).").format(f"{minimum:,}".replace(",", ".")), frappe.ValidationError)
 	if split >= total:
