@@ -81,7 +81,7 @@ function send() {
 </script>
 
 <template>
-  <div :class="sheet ? 'max-w-[480px] mx-auto' : 'max-w-[480px] mx-auto sm:px-4 pb-4'" style="background: transparent">
+  <div :class="sheet ? 'max-w-[480px] mx-auto' : 'max-w-[480px] mx-auto px-4 pt-4 pb-4'" style="background: transparent">
     <div v-if="sheet">
       <div v-if="intl" class="flex rounded-xl p-1 mb-3" style="background: #f3f4f6">
         <button class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all" style="background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); font-size: 12px; font-weight: 700; color: #111"><span style="font-size: 14px">🇮🇩</span> Rupiah</button>
@@ -115,7 +115,7 @@ function send() {
         :style="valid && !submitting ? 'background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%); color: #fff; box-shadow: 0 6px 24px color-mix(in srgb, var(--lime) 40%, transparent)' : 'background: #d1d5db; color: #fff; box-shadow: none'"
         :disabled="!valid || submitting" @click="send" :aria-busy="submitting"><Icon v-if="submitting" name="loader" class="w-5 h-5 animate-spin flex-shrink-0" />{{ submitting ? (isEn ? 'Processing...' : 'Memproses...') : ctaSheet }}</button>
     </div>
-    <div v-else class="bg-white sm:rounded-2xl overflow-hidden" style="box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07)">
+    <div v-else class="bg-white rounded-2xl overflow-hidden" style="box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07)">
       <div class="p-4 space-y-5">
         <div v-if="intl" class="flex rounded-xl p-1" style="background: #f3f4f6">
           <button class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all"
