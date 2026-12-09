@@ -10,11 +10,20 @@ import CampaignSection from '../components/CampaignSection.vue'
 import AppFooter from '../components/AppFooter.vue'
 import RegisterCta from '../components/RegisterCta.vue'
 import HomePopups from '../components/HomePopups.vue'
-import HomePopupMenu from '../components/HomePopupMenu.vue'
 import BottomNav from '../components/BottomNav.vue'
 import { donate, submitting } from '../donate'
 import { t, isEn } from '../i18n'
+import PenyaluranPage from './PenyaluranPage.vue'
+import LaporanPage from './LaporanPage.vue'
+import TemanPage from './TemanPage.vue'
+import { useRoute } from 'vue-router'
 import { computed } from 'vue'
+
+// Tab di bagian atas: isi berganti di tempat, pilihannya disimpan di alamat (?tab=...)
+const route = useRoute()
+const ISI = { penyaluran: PenyaluranPage, laporan: LaporanPage, donatur: TemanPage }
+const isi = computed(() => ISI[route.query.tab])
+const langsungDonasi = !route.query.tab // popup sambutan hanya bila yang dibuka tab Donasi
 
 const banners = data.banners
 const feat = data.campaigns.find((c) => c.slug === data.featured?.slug)
@@ -44,18 +53,23 @@ const terbaruL = loc(terbaru)
     <div style="background: #f5f6f8; min-height: 100vh; overflow-x: hidden">
       <AppHeader />
       <PillTabs />
+      <KeepAlive><component :is="isi" v-if="isi" :key="route.query.tab" /></KeepAlive>
+      <!-- v-show agar isian formulir tidak hilang saat pindah tab -->
+      <div v-show="!isi">
       <BannerCarousel :banners="banners" />
+      <div id="formulir-donasi" style="scroll-margin-top: 7.5rem">
       <DonateForm :submitting="submitting" @submit="donate" />
+      </div>
       <DoaSection />
       <div class="pb-28">
         <CampaignSection v-if="pilihanL.length" :title="t('home.featuredCampaigns')" icon="target" :items="pilihanL" />
         <CampaignSection v-if="terbaruL.length" :title="t('home.latestCampaigns')" icon="clock" :items="terbaruL" more />
         <AppFooter />
       </div>
+      </div>
     </div>
   </div>
-  <RegisterCta />
-  <HomePopups />
-  <HomePopupMenu />
+  <RegisterCta v-if="!isi" />
+  <HomePopups v-if="langsungDonasi" />
   <BottomNav />
 </template>

@@ -55,7 +55,7 @@ function pay() {
 
         <p class="sr-h">Data Donatur</p>
         <input class="input" v-model="f.name" placeholder="Nama donatur *" style="margin-bottom: 8px" />
-        <label class="check"><input type="checkbox" v-model="f.hide" /><span>Sembunyikan nama saya di daftar publik (Teman Sedekah)</span></label>
+        <label class="check"><input type="checkbox" v-model="f.hide" /><span>Sembunyikan nama saya di daftar publik</span></label>
         <input class="input" type="email" v-model="f.email" placeholder="Email (opsional)" style="margin-top: 8px" />
         <textarea class="textarea" rows="2" v-model="f.doa" placeholder="Tulis doa (opsional)" style="margin-top: 8px"></textarea>
 

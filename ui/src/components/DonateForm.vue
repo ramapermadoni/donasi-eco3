@@ -49,7 +49,7 @@ const amountText = computed({
 // Teks form beranda: asli memakai string Inggris keras (bukan katalog) dengan pengecekan locale
 const L = computed(() => (isEn.value
   ? { amount: 'Choose donation amount', other: 'Other amount', method: 'Payment Method', select: 'Select method', details: 'Your details', name: 'Full name', namePh: 'Your full name', hide: 'Donate anonymously', wa: 'WhatsApp No.', cc: 'Country code', waHint: 'Enter without the leading 0 (e.g. 812xxxx). Pick your country code if outside Indonesia.', msg: 'Message', opt: '(optional)', msgPh: 'Leave a note (optional)' }
-  : { amount: 'Pilih Nominal Sedekah', other: 'Nominal Lain', method: 'Metode Pembayaran', select: 'Pilih Metode', details: 'Data Donatur', name: 'Nama Donatur', namePh: 'Nama Lengkap', hide: 'Sembunyikan nama saya (Teman Sedekah)', wa: 'No. WhatsApp', cc: 'Kode negara', waHint: 'Tanpa angka 0 di depan (cukup 812xxxx). Pilih kode negara bila di luar Indonesia.', msg: 'Tulis Doa', opt: '(opsional)', msgPh: 'Ya Allah, terimalah sedekah ini...' }))
+  : { amount: 'Pilih Nominal Sedekah', other: 'Nominal Lain', method: 'Metode Pembayaran', select: 'Pilih Metode', details: 'Data Donatur', name: 'Nama Donatur', namePh: 'Nama Lengkap', hide: 'Sembunyikan nama saya', wa: 'No. WhatsApp', cc: 'Kode negara', waHint: 'Tanpa angka 0 di depan (cukup 812xxxx). Pilih kode negara bila di luar Indonesia.', msg: 'Tulis Doa', opt: '(opsional)', msgPh: 'Ya Allah, terimalah sedekah ini...' }))
 const ctaSheet = computed(() => (isEn.value ? `Donate Rp ${short(amount.value || 0)} now` : `Donasi Rp ${short(amount.value || 0)} Sekarang`))
 const amountEl = ref(null)
 const ctaText = computed(() => { const n = nf(amount.value || 0); return isEn.value ? `Donate Rp${n} now` : `Sedekah Rp${n} Sekarang` })
@@ -68,7 +68,7 @@ function send() {
     amount: amount.value,
     method: method.value,
     method_code: methodCode.value,
-    donor_name: hide.value ? 'Teman Sedekah' : name.value,
+    donor_name: hide.value ? 'Donatur' : name.value,
     hide_name: hide.value,
     whatsapp: cc.value + phone.value.replace(/\D/g, '').replace(/^0+/, ''),
     doa: doa.value,
@@ -99,7 +99,7 @@ function send() {
         <Icon name="chevronRight" class="w-4 h-4 flex-shrink-0" style="color: var(--lime-dark)" />
       </button>
       <input class="w-full px-3 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-50 focus:border-[color:var(--lime-dark)] transition-colors text-[14px] mb-2" type="text" :placeholder="isEn ? 'Full name *' : 'Nama donatur (opsional)'" v-model="name" />
-      <label class="flex items-center gap-2 mb-3 cursor-pointer select-none w-fit"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span class="text-[11px] text-gray-500 font-medium">{{ isEn ? 'Donate anonymously' : 'Sembunyikan nama saya (Teman Sedekah)' }}</span></label>
+      <label class="flex items-center gap-2 mb-3 cursor-pointer select-none w-fit"><input type="checkbox" class="w-3.5 h-3.5 rounded accent-[color:var(--lime-dark)] cursor-pointer flex-shrink-0" v-model="hide" /><span class="text-[11px] text-gray-500 font-medium">{{ isEn ? 'Donate anonymously' : 'Sembunyikan nama saya' }}</span></label>
       <div class="flex rounded-xl border border-gray-200 overflow-hidden focus-within:border-[color:var(--lime-dark)] transition-colors mb-3">
         <span class="pl-3 pr-1 bg-gray-100 border-r border-gray-200 flex items-center gap-1 text-[13px] text-gray-600 flex-shrink-0">
           <Icon name="smartphone" class="w-3.5 h-3.5" />

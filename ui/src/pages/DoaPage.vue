@@ -22,7 +22,7 @@ const list = reactive(REAL ? [] : doas.map((d) => ({ ...d, mine: 0 })))
 const loaded = ref(!REAL)
 const more = ref(false)
 const toView = (e) => ({
-  id: e.id, text: e.message, name: e.is_anonymous ? 'Teman Sedekah' : maskName(e.donor_name) || 'Teman Sedekah', iso: e.paid_at,
+  id: e.id, text: e.message, name: e.is_anonymous ? 'Donatur' : maskName(e.donor_name) || 'Donatur', iso: e.paid_at,
   amount: e.currency === 'USD' ? '$' + (e.amount / 100).toFixed(2) : rpTight(Number(e.amount)), amin: e.amin_count || 0, mine: 0,
 })
 async function fetchPage() {
@@ -86,7 +86,7 @@ const programs = data.campaigns.slice(0, 9)
             <Icon name="quote" class="w-4 h-4 mb-2" style="color:var(--lime);fill:var(--lime)" />
             <p class="flex-1" style="font-size:12px;line-height:1.5;color:#374151;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden">{{ d.text }}</p>
             <div class="mt-2.5 pt-2.5 border-t border-gray-100">
-              <p style="font-size:11px;font-weight:700;color:#1a1a1a" class="truncate">{{ d.name === 'Teman Sedekah' ? t('doa.anonymousDonor') : d.name }}</p>
+              <p style="font-size:11px;font-weight:700;color:#1a1a1a" class="truncate">{{ ['Donatur', 'Teman Sedekah'].includes(d.name) ? t('doa.anonymousDonor') : d.name }}</p>
               <div class="flex items-center justify-between mt-0.5">
                 <span style="font-size:10px;font-weight:700;color:var(--lime-text)">{{ money(d.amount) }}</span>
                 <span style="font-size:9px;color:#9ca3af">{{ d.iso ? timeAgo(d.iso) : ago(d.when) }}</span>

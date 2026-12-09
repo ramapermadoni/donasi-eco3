@@ -7,8 +7,10 @@ const router = useRouter()
 const data = ref(null)
 const open = ref(false)
 
-function toggle() {
-  open.value = data.value ? !open.value : open.value
+function toggle(e) {
+  if (!data.value) return
+  e.preventDefault() // memberi tahu pemanggil bahwa menu tersedia
+  open.value = !open.value
 }
 function close() {
   open.value = false

@@ -557,14 +557,22 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual(auth.google_status(), {"enabled": False})
 		self.assertNotIn("sedekah.id", content.legal("syarat-ketentuan", "id")["title"].lower())
 
+	def test_sidebar_desk_lengkap(self):
+		"""Sidebar Desk buatan sendiri harus memuat semua DocType dan laporan modul: yang tidak terdaftar jadi tidak terlihat."""
+		isi = {(i.link_type, i.link_to) for i in frappe.get_doc("Sidebar", "Donasi Online").items}
+		harus = {("DocType", n) for n in frappe.get_all("DocType", {"module": "Donasi Online", "istable": 0}, pluck="name")}
+		harus |= {("Report", n) for n in frappe.get_all("Report", {"module": "Donasi Online"}, pluck="name")}
+		self.assertEqual(harus - isi, set())
+		self.assertIn(("DocType", "Halaman Legal"), isi)
+
 	def test_fitur_saklar(self):
-		"""Bawaan: semua saklar mati (Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan). Saklar berlaku di server."""
+		"""Bawaan: semua saklar mati (Turnstile, Quran Jar, Sedekah Rutin, Jejak Kebaikan, Jalan Kebaikan). Saklar berlaku di server."""
 		from donasionline import captcha
 		from donasionline.api import captcha as api_captcha
 		from donasionline.api import content
 
-		semua = lambda v: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v}
-		kunci = ("quran_jar_aktif", "sedekah_rutin_aktif", "jejak_kebaikan_aktif")
+		semua = lambda v: {"quranJar": v, "sedekahRutin": v, "jejakKebaikan": v, "jalanKebaikan": v}
+		kunci = ("quran_jar_aktif", "sedekah_rutin_aktif", "jejak_kebaikan_aktif", "jalan_kebaikan_aktif")
 		frappe.set_user("Administrator")
 		frappe.local.conf.turnstile_secret_key, frappe.local.conf.turnstile_site_key = "RAHASIA-UJI", "KUNCI-UJI"
 		try:
@@ -574,7 +582,7 @@ class TestApi(IntegrationTestCase):
 			self.assertEqual(content.fitur(), semua(False))
 			self.assertFalse(captcha.enabled())
 			meta = frappe.get_meta("Pengaturan Fitur")
-			self.assertEqual([meta.get_field(k).default for k in ("turnstile_aktif", *kunci)], ["0"] * 4)
+			self.assertEqual([meta.get_field(k).default for k in ("turnstile_aktif", *kunci)], ["0"] * 5)
 			frappe.db.set_single_value("Pengaturan Fitur", "turnstile_aktif", 1)
 			self.assertTrue(captcha.enabled())
 			frappe.db.set_single_value("Pengaturan Fitur", {k: 1 for k in kunci})

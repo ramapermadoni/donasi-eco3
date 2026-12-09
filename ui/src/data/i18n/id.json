@@ -3,10 +3,14 @@
   "loading": "Memuat…"
  },
  "nav": {
+  "beranda": "Beranda",
+  "program": "Program",
+  "video": "Video",
+  "donasi": "Donasi",
   "penyaluran": "Penyaluran",
   "laporan": "Laporan",
   "sedekah": "Sedekah",
-  "teman": "Teman",
+  "teman": "Donatur",
   "akun": "Akun",
   "tabHome": "Home",
   "tabJalanKebaikan": "Jalan Kebaikan"
@@ -257,6 +261,7 @@
   "metaDescription": "Berita & inspirasi terbaru seputar kebaikan, zakat, sedekah, dan kegiatan sosial dari donasi."
  },
  "laporan": {
+  "available": "Laporan pengelolaan tersedia",
   "monthlyReports": "Laporan Bulanan",
   "subtitle": "Lihat & Download Laporan Pengelolaan",
   "empty": "Belum ada laporan tersedia",
@@ -266,8 +271,8 @@
   "metaTitle": "Laporan — donasi"
  },
  "doa": {
-  "title": "Doa Teman Sedekah",
-  "anonymousDonor": "Teman Sedekah",
+  "title": "Doa Donatur",
+  "anonymousDonor": "Donatur",
   "back": "Kembali",
   "empty": "Belum ada doa.",
   "aminAria": "Aminkan doa ini",
@@ -290,23 +295,24 @@
   "popupHeadline": "Aamiin-kan doa mereka",
   "popupSubline": "Doakan saudaramu, kebaikannya kembali untukmu",
   "skipAria": "Lewati doa ini",
-  "metaTitle": "Doa Teman Sedekah — donasi",
-  "metaDescription": "Kumpulan doa & untaian kebaikan dari para Teman Sedekah. Kirim doamu dan sebarkan semangat berbagi."
+  "metaTitle": "Doa Donatur — donasi",
+  "metaDescription": "Kumpulan doa & untaian kebaikan dari para Donatur. Kirim doamu dan sebarkan semangat berbagi."
  },
  "teman": {
-  "title": "Teman Sedekah",
+  "title": "Donatur",
+  "donorsLabel": "Kebaikan telah diterima",
   "donorsCount": "{count} Kebaikan Telah Diterima",
-  "colDonor": "Teman Sedekah",
+  "colDonor": "Donatur",
   "colAmount": "Nominal",
   "colTime": "Waktu",
   "empty": "Belum ada donasi",
-  "anonymousDonor": "Teman Sedekah",
+  "anonymousDonor": "Donatur",
   "showing": "Menampilkan {start}–{end} dari {total} donasi",
   "platformTagline": "Platform Donasi Digital",
   "aboutTitle": "Tentang donasi",
   "aboutText": "donasi adalah platform donasi digital untuk memudahkan sahabat bersedekah, berinfak, dan berzakat secara digital, aman, dan transparan.",
   "disclaimer": "Dana yang didonasikan melalui donasi bukan bersumber dari dana yang tidak halal dan bukan untuk tujuan pencucian uang (<em>money laundry</em>), termasuk terorisme maupun tindak kejahatan lainnya serta donasi yang sahabat titipkan sudah termasuk donasi operasional lembaga penyelenggara.",
-  "metaTitle": "Teman Sedekah — donasi"
+  "metaTitle": "Donatur — donasi"
  },
  "akun": {
   "avatarTitle": "Ganti Foto Profil",
@@ -540,7 +546,7 @@
   "pekurbanPlaceholder": "Nama pekurban ke-{n}",
   "donorData": "Data Donatur",
   "donorNamePlaceholder": "Nama donatur *",
-  "hideNameCheckbox": "Sembunyikan nama saya di daftar publik (Teman Sedekah)",
+  "hideNameCheckbox": "Sembunyikan nama saya di daftar publik",
   "emailOptionalPlaceholder": "Email (opsional)",
   "prayerPlaceholder": "Tulis doa (opsional)",
   "paymentMethod": "Metode Pembayaran",
@@ -699,7 +705,7 @@
   "latestCampaigns": "Campaign Terbaru",
   "loadingCampaigns": "Memuat campaign…",
   "retryLoad": "Gagal memuat. Coba lagi",
-  "footerDisclaimer": "Donasi yang disalurkan melalui donasi wajib berasal dari sumber halal, bukan hasil kegiatan yang bertentangan dengan hukum dan syariah, serta bebas dari praktik pencucian uang.",
+  "footerDisclaimer": "Dengan berdonasi, sahabat menyatakan dana yang diberikan berasal dari sumber yang halal serta tidak terkait pencucian uang, terorisme, maupun tindak kejahatan lainnya. Sebagian donasi dapat digunakan untuk biaya operasional lembaga penyelenggara sesuai ketentuan yang berlaku.",
   "termsLink": "Syarat & Ketentuan",
   "privacyLink": "Kebijakan Privasi",
   "registerTitle": "Daftar di donasi",

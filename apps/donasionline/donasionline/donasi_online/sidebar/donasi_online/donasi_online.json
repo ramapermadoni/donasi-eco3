@@ -1,0 +1,334 @@
+{
+ "app": "donasionline",
+ "creation": "2026-12-09 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Sidebar",
+ "header_icon": "heart",
+ "idx": 0,
+ "items": [
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Donation",
+   "label": "Donasi",
+   "child": 0,
+   "icon": "hand-coins"
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Kampanye Donasi",
+   "label": "Kampanye",
+   "child": 0,
+   "icon": "megaphone"
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Donor",
+   "label": "Donatur",
+   "child": 0,
+   "icon": "users"
+  },
+  {
+   "type": "Section Break",
+   "label": "Konten Situs",
+   "icon": "panel-top",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Halaman Legal",
+   "label": "Syarat & Privasi",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Artikel",
+   "label": "Artikel",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Banner",
+   "label": "Banner",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Video Donasi",
+   "label": "Video Donasi",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Penyaluran",
+   "label": "Penyaluran",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Laporan Donasi",
+   "label": "Laporan Donasi",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Mitra",
+   "label": "Mitra",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Ayat Quran Jar",
+   "label": "Ayat Quran Jar",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Interaksi Donatur",
+   "icon": "message-circle",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Komentar Video",
+   "label": "Komentar Video",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Reaksi Video",
+   "label": "Reaksi Video",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Doa Amin",
+   "label": "Doa Amin",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Survei Kepuasan",
+   "label": "Survei Kepuasan",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Jawaban Survei",
+   "label": "Jawaban Survei",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Keuangan",
+   "icon": "wallet",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Dana",
+   "label": "Dana",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Metode Pembayaran",
+   "label": "Metode Pembayaran",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Permintaan Pembayaran",
+   "label": "Permintaan Pembayaran",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Penerusan Wakaf",
+   "label": "Penerusan Wakaf",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Harga Emas",
+   "label": "Harga Emas",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Sedekah Rutin & Gamifikasi",
+   "icon": "repeat",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Jadwal Rutin",
+   "label": "Jadwal Rutin",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Log Pengingat Rutin",
+   "label": "Log Pengingat Rutin",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Misi Kebaikan",
+   "label": "Misi Kebaikan",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Sesi Kebaikan",
+   "label": "Sesi Kebaikan",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Level Gamifikasi",
+   "label": "Level Gamifikasi",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Hadiah Gamifikasi",
+   "label": "Hadiah Gamifikasi",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Klaim Hadiah",
+   "label": "Klaim Hadiah",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Pool Sponsor Kebaikan",
+   "label": "Pool Sponsor Kebaikan",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Laporan",
+   "icon": "table",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Donasi Belum Dijurnal",
+   "label": "Donasi Belum Dijurnal",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Moderasi Doa",
+   "label": "Moderasi Doa",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "Report",
+   "link_to": "Saldo Titipan Wakaf",
+   "label": "Saldo Titipan Wakaf",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Pengaturan",
+   "icon": "settings",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Pengaturan Donasi",
+   "label": "Pengaturan Donasi",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Pengaturan Beranda",
+   "label": "Pengaturan Beranda",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Pengaturan Fitur",
+   "label": "Pengaturan Fitur",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Pengaturan Gamifikasi",
+   "label": "Pengaturan Gamifikasi",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Wilayah",
+   "label": "Wilayah",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "link_type": "DocType",
+   "link_to": "Permintaan OTP",
+   "label": "Permintaan OTP",
+   "child": 1
+  }
+ ],
+ "modified": "2026-12-09 12:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Donasi Online",
+ "name": "Donasi Online",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Donasi Online"
+}

@@ -4,9 +4,6 @@ import HomePage from './pages/HomePage.vue'
 import JalanKebaikan from './pages/JalanKebaikan.vue'
 import AkunPage from './pages/AkunPage.vue'
 import RegisterPage from './pages/RegisterPage.vue'
-import PenyaluranPage from './pages/PenyaluranPage.vue'
-import LaporanPage from './pages/LaporanPage.vue'
-import TemanPage from './pages/TemanPage.vue'
 import DoaPage from './pages/DoaPage.vue'
 import VideoPage from './pages/VideoPage.vue'
 import PenyaluranDetail from './pages/PenyaluranDetail.vue'
@@ -29,17 +26,20 @@ import WakafPage from './pages/WakafPage.vue'
 import KalkulatorZakat from './pages/KalkulatorZakat.vue'
 import MitraDetail from './pages/MitraDetail.vue'
 
+// Penyaluran, Laporan, dan Donatur sekarang tab di Beranda; alamat lama diteruskan ke tabnya.
+const keTab = (tab) => (to) => ({ path: pathFor('/', to.path.startsWith('/en/') ? 'en' : 'id'), query: { ...to.query, tab } })
+
 const base = [
     { path: '/donasi', component: HomePage },
     { path: '/jalankebaikan', component: JalanKebaikan },
     { path: '/akun', component: AkunPage },
     { path: '/auth/register', component: RegisterPage },
-    { path: '/penyaluran', component: PenyaluranPage },
+    { path: '/penyaluran', redirect: keTab('penyaluran') },
     { path: '/penyaluran/:slug', component: PenyaluranDetail },
     { path: '/berita', component: BeritaPage },
     { path: '/artikel/:slug', component: ArtikelDetail },
-    { path: '/laporan', component: LaporanPage },
-    { path: '/teman', component: TemanPage },
+    { path: '/laporan', redirect: keTab('laporan') },
+    { path: '/teman', redirect: keTab('donatur') },
     { path: '/doa', component: DoaPage },
     { path: '/video', component: VideoPage },
     { path: '/jalankebaikan/:id', component: JalanKebaikanDetail },

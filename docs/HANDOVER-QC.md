@@ -19,7 +19,7 @@ Perbaikan cacat kecil boleh langsung dikerjakan (izin commit + push tetap berlak
 
 | Hal | Keadaan |
 |---|---|
-| Tes otomatis | 105 lulus (`uji.localhost`), commit `ce937fe` |
+| Tes otomatis | 111 lulus (`uji.localhost`), 2026-12-09 |
 | Konten contoh | sudah dibersihkan; Beranda sepi sampai kampanye asli dibuat (0 kampanye aktif) |
 | Data di `donasi.localhost` | 29 donasi (3 Paid), 8 donor, 3 banner uji, 3 video uji, 1 komentar uji |
 | Turnstile | **MATI** (bawaan, keputusan pemilik 2026-12-08). Nyalakan di Pengaturan Fitur sebelum situs dibuka untuk umum |
@@ -129,6 +129,17 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | XSS (nama, doa, komentar), CORS, batas laju, XFF | S | 5 tes XSS; CORS dianalisis |
 | Turnstile saat aktif (daftar, OTP, donasi, survei) | T | di localhost; di HP B |
 | Pindai rahasia sebelum push | T | `tools/pindai_rahasia.sh` + hook `.githooks/pre-push` |
+
+### 5.6 Navigasi dan tampilan baru (2026-12-09)
+| Item | Status | Catatan |
+|---|---|---|
+| Navbar bawah kaca: Beranda, Program, Video, Akun + tombol Donasi | T | pemilik: "bagus"; tombol Donasi membuka formulir (menu popup bila dinyalakan di Pengaturan Beranda), diuji Chrome headless |
+| Tab Beranda: Donasi, Penyaluran, Laporan, Donatur (`?tab=`) | T | Chrome headless: isian formulir bertahan, tombol kembali, alamat lama diteruskan |
+| Saklar "Menu Jalan Kebaikan aktif" (bawaan mati) | S | tes ada; tampilan lima ikon saat menyala belum dilihat |
+| Halaman Donatur dan Laporan baru, disclaimer seragam | T | Chrome headless; Laporan berisi diuji dengan data tiruan di peramban. Versi /en belum dilihat. Kalimat biaya operasional menunggu persetujuan lembaga |
+| Sidebar Desk berkelompok (35 DocType + 3 laporan) | T | Chrome headless; tes `test_sidebar_desk_lengkap` |
+| Tombol halaman 1, 2, 3 di Donatur (>10 donasi) tidak berfungsi | X | cacat lama, belum diperbaiki |
+| Tautan ke `/mitra` | X | dihapus dari Donatur atas permintaan pemilik; halaman tidak tercapai dari menu |
 
 ## 6. Cacat dan keputusan yang sudah diketahui
 

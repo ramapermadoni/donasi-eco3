@@ -3,15 +3,22 @@ import { computed, ref, onMounted } from 'vue'
 import { lsGet, lsSet } from '../utils/storage'
 import { milikSendiri } from '../utils/milikSendiri'
 import { useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
 import Icon from './Icon.vue'
+import HomePopupMenu from './HomePopupMenu.vue'
 import { t, lp, stripLocale } from '../i18n'
 const props = defineProps({ hideTabs: Boolean, hideFab: Boolean })
 // sedekah.id hanya menampilkan video mini di beranda dan detail campaign
 const route = useRoute()
 const path = computed(() => stripLocale(route.path))
-// Di beranda, tombol Sedekah membuka menu program (HomePopupMenu) alih-alih navigasi; di halaman lain tetap ke "/".
-const onHome = (e) => { if (path.value === '/') { e.preventDefault(); window.dispatchEvent(new CustomEvent('dtp:home-popup')) } }
-const showFab = computed(() => !props.hideFab && !tutup.value && !!fabVideo.value && (path.value === '/' || path.value.startsWith('/campaigns/')))
+const router = useRouter()
+// Tombol Donasi membuka menu program; bila menu tidak aktif/kosong, ke formulir donasi di Beranda.
+async function donasi() {
+  if (!window.dispatchEvent(new CustomEvent('dtp:home-popup', { cancelable: true }))) return
+  await router.push(lp('/'))
+  setTimeout(() => document.getElementById('formulir-donasi')?.scrollIntoView({ behavior: 'smooth' }), 150)
+}
+const showFab = computed(() => !props.hideFab && !tutup.value && !!fabVideo.value && ((path.value === '/' && !route.query.tab) || path.value.startsWith('/campaigns/')))
 // Video mini: video terbaru milik lembaga dari server. Tidak tampil bila belum ada, bila masih video contoh situs asal,
 // bila gagal dimuat, atau bila sudah ditutup pengguna hari ini.
 const TUTUP = 'donasi_video_mini_tutup'
@@ -27,11 +34,11 @@ onMounted(async () => {
     if (v && milikSendiri(v.videoUrl)) fabVideo.value = v.videoUrl
   } catch { /* tanpa video */ }
 })
-const internal = ['/', '/akun', '/penyaluran', '/laporan', '/teman']
-const props_ = (h) => (internal.includes(h) ? { to: lp(h) } : { href: lp(h) })
-const on = (h) => (h === '/' ? path.value === '/' : path.value.startsWith(h))
-const left = [{ k: 'penyaluran', i: 'mapPin', h: '/penyaluran' }, { k: 'laporan', i: 'history', h: '/laporan' }]
-const right = [{ k: 'teman', i: 'users', h: '/teman' }, { k: 'akun', i: 'circleUser', h: '/akun' }]
+const tabs = [
+  { k: 'beranda', i: 'house', h: '/' }, { k: 'program', i: 'layoutGrid', h: '/campaigns' },
+  { k: 'video', i: 'play', h: '/video' }, { k: 'akun', i: 'circleUser', h: '/akun' },
+]
+const on = (h) => (h === '/' ? path.value === '/' : h === '/campaigns' ? path.value.endsWith('/campaigns') : path.value.startsWith(h))
 </script>
 
 <template>
@@ -47,39 +54,46 @@ const right = [{ k: 'teman', i: 'users', h: '/teman' }, { k: 'akun', i: 'circleU
         </div>
       </div>
     </div>
-    <nav v-if="!hideTabs" class="fixed bottom-0 left-0 right-0 z-50 px-2 pb-3 pt-2">
-      <div class="max-w-[448px] mx-auto relative">
-        <div class="relative backdrop-blur-xl bg-white/80 rounded-3xl shadow-2xl overflow-visible"
-          style="box-shadow: 0 8px 32px color-mix(in srgb, var(--lime) 15%, transparent), 0 2px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8)">
-          <div class="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/60 to-transparent"></div>
-          <div class="absolute inset-0 rounded-3xl bg-gradient-to-b from-white/40 via-transparent to-black/5 pointer-events-none"></div>
-          <div class="grid grid-cols-5 h-16 relative z-10">
-            <component :is="internal.includes(it.h) ? 'router-link' : 'a'" v-for="it in left" :key="it.k" v-bind="props_(it.h)"
-              class="flex flex-col items-center justify-center gap-1 transition-all relative" :class="on(it.h) ? 'text-[color:var(--lime-text)]' : 'text-gray-500 hover:text-[color:var(--lime-text)]'">
-              <Icon :name="it.i" class="w-6 h-6 transition-all relative z-10" :class="{ 'scale-110': on(it.h) }" :stroke-width="on(it.h) ? 2.5 : 2" />
-              <span class="text-xs transition-all relative z-10" :style="{ fontWeight: on(it.h) ? 600 : 400 }">{{ t(`nav.${it.k}`) }}</span>
-            </component>
-            <router-link class="relative flex flex-col items-center justify-end gap-1 pb-1" :to="lp('/')" @click.capture="onHome">
-              <div class="absolute -top-6 left-1/2 -translate-x-1/2 z-30">
-                <div class="w-14 h-14 rounded-full flex items-center justify-center shadow-xl border-4 border-white relative z-30 transition-all bg-gradient-to-br"
-                  :class="on('/') ? 'from-[color:var(--lime)] to-[color:var(--lime-dark)]' : 'from-[color:color-mix(in_srgb,var(--lime)_80%,transparent)] to-[color:color-mix(in_srgb,var(--lime-dark)_80%,transparent)]'"
-                  style="box-shadow: 0 8px 24px color-mix(in srgb, var(--lime) 40%, transparent), 0 4px 8px rgba(0, 0, 0, 0.2)"><Icon name="house" class="w-7 h-7 text-white" /></div>
-                <div class="absolute inset-0 w-14 h-14 rounded-full bg-[color:var(--lime-dark)] opacity-20 blur-lg z-20" style="animation: bnavPulse 2s ease-in-out infinite"></div>
-              </div>
-              <span class="text-xs text-[color:var(--lime-text)] relative z-10" style="font-weight: 600">{{ t('nav.sedekah') }}</span>
-            </router-link>
-            <component :is="internal.includes(it.h) ? 'router-link' : 'a'" v-for="it in right" :key="it.k" v-bind="props_(it.h)"
-              class="flex flex-col items-center justify-center gap-1 transition-all relative" :class="on(it.h) ? 'text-[color:var(--lime-text)]' : 'text-gray-500 hover:text-[color:var(--lime-text)]'">
-              <Icon :name="it.i" class="w-6 h-6 transition-all relative z-10" :class="{ 'scale-110': on(it.h) }" :stroke-width="on(it.h) ? 2.5 : 2" />
-              <span class="text-xs transition-all relative z-10" :style="{ fontWeight: on(it.h) ? 600 : 400 }">{{ t(`nav.${it.k}`) }}</span>
-            </component>
-          </div>
+    <nav v-if="!hideTabs" class="fixed bottom-0 left-0 right-0 z-50 px-3 pb-3 pt-2 pointer-events-none">
+      <div class="max-w-[448px] mx-auto flex items-center gap-2">
+        <div :class="{ 'kaca-gelap': path === '/video' }" class="kaca pointer-events-auto flex-1 grid grid-cols-4 h-16 p-1.5 rounded-full">
+          <router-link v-for="it in tabs" :key="it.k" :to="lp(it.h)" :aria-current="on(it.h) ? 'page' : undefined"
+            class="flex flex-col items-center justify-center gap-0.5 rounded-full transition-all active:scale-95"
+            :class="on(it.h) ? 'kaca-aktif' : ''">
+            <Icon :name="it.i" class="w-[22px] h-[22px]" :stroke-width="on(it.h) ? 2.5 : 2" />
+            <span class="text-[11px] leading-none" :style="{ fontWeight: on(it.h) ? 700 : 500 }">{{ t(`nav.${it.k}`) }}</span>
+          </router-link>
         </div>
+        <button type="button" data-t="donasi-cepat" class="tombol-donasi pointer-events-auto shrink-0 w-16 h-16 rounded-full flex flex-col items-center justify-center gap-0.5 text-white transition-transform active:scale-95" @click="donasi">
+          <Icon name="heart" class="w-6 h-6" />
+          <span class="text-[11px] leading-none font-bold">{{ t('nav.donasi') }}</span>
+        </button>
       </div>
     </nav>
+    <HomePopupMenu v-if="!hideTabs" />
   </div>
 </template>
 
 <style>
-@keyframes bnavPulse { 0%, 100% { transform: scale(1); opacity: 0.2; } 50% { transform: scale(1.1); opacity: 0.3; } }
+.kaca {
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 28px rgba(8, 15, 44, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+}
+.kaca-aktif {
+  background: color-mix(in srgb, var(--lime) 14%, rgba(255, 255, 255, 0.7));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 4px rgba(8, 15, 44, 0.08);
+}
+.kaca > a { color: #4b5563; }
+.kaca > a.kaca-aktif { color: var(--lime-text); }
+.kaca.kaca-gelap { background: rgba(40, 40, 46, 0.55); border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+.kaca.kaca-gelap > a { color: #fff; }
+.kaca.kaca-gelap > a.kaca-aktif { background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.tombol-donasi {
+  background: linear-gradient(145deg, var(--lime), var(--lime-dark));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--lime) 40%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
 </style>

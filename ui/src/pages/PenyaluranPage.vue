@@ -2,8 +2,6 @@
 // Daftar penyaluran (inspirasi). Data & logika daftar/filter/paginasi ada di composables/useFeedList.js (dipakai juga BeritaPage).
 // Beda dari BeritaPage (sengaja dibiarkan): header, kartu daftar horizontal, banner "Berita & Inspirasi", ikon filter/urut tanpa label,
 // batang progres kategori, status kosong tanpa tombol reset, teks i18n penyaluran.*.
-import AppHeader from '../components/AppHeader.vue'
-import BottomNav from '../components/BottomNav.vue'
 import FeedCategoryChips from '../components/FeedCategoryChips.vue'
 import FeedFooter from '../components/FeedFooter.vue'
 import FeedSheets from '../components/FeedSheets.vue'
@@ -14,8 +12,7 @@ const { items, total, hasMore, loading, loadingMore, category, location, program
 </script>
 
 <template>
-  <div class="frame">
-    <AppHeader />
+  <div>
     <div class="min-h-screen max-w-[448px] mx-auto bg-white pb-28 relative">
       <div class="px-4 pt-5 pb-4 border-b border-gray-100"><h2 style="font-size: 20px; font-weight: 800; color: #1a1a1a">{{ t('penyaluran.title') }}</h2></div>
 
@@ -91,5 +88,4 @@ const { items, total, hasMore, loading, loadingMore, category, location, program
       <FeedSheets v-model:filter-open="filterOpen" v-model:sort-open="sortOpen" v-model:location="location" v-model:program="program" v-model:sort-key="sortKey" :meta="meta" @reset="reset" />
     </div>
   </div>
-  <BottomNav />
 </template>

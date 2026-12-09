@@ -10,6 +10,7 @@
   "turnstile_aktif",
   "sec_beranda",
   "quran_jar_aktif",
+  "jalan_kebaikan_aktif",
   "sec_akun",
   "sedekah_rutin_aktif",
   "jejak_kebaikan_aktif"
@@ -40,6 +41,13 @@
    "description": "Popup toples ayat di Beranda. Bila dimatikan, popup tidak muncul lagi (popup doa dan video tetap)."
   },
   {
+   "fieldname": "jalan_kebaikan_aktif",
+   "fieldtype": "Check",
+   "label": "Menu Jalan Kebaikan aktif",
+   "default": "0",
+   "description": "Tombol \"Jalan Kebaikan\" di bagian atas Beranda."
+  },
+  {
    "fieldname": "sec_akun",
    "fieldtype": "Section Break",
    "label": "Halaman Akun"
@@ -61,7 +69,7 @@
  ],
  "states": [],
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-09 09:00:00.000000",
  "creation": "2026-12-08 09:00:00.000000",
  "permissions": [
   {
