@@ -102,6 +102,7 @@ Tersedia di backend tetapi belum dirutekan shim (sengaja dibiarkan; bundle konte
 | GET /api/donasi/:id | donation.status | tamu | Donation, Permintaan Pembayaran | bila Midtrans pending, memeriksa status ke Midtrans (maks 1x/10 dtk); menandai Expired bila lewat batas |
 | GET /api/donasi/:id/qr | payment.qr_png | tamu | Permintaan Pembayaran | PNG dari qr_string |
 | (bukan UI) POST payment.webhook | payment.webhook | tamu + tanda tangan | Permintaan Pembayaran, Donation | tanda tangan SHA512 wajib; order tak dikenal dijawab 200 diabaikan; jumlah harus cocok |
+| (bukan UI) POST payment.webhook_xendit | payment.webhook_xendit | tamu + header x-callback-token | Permintaan Pembayaran, Donation | token dashboard Xendit wajib (tanpa token terkonfigurasi = ditolak); status lunas dikonfirmasi ulang ke API Xendit; order tak dikenal dijawab 200 diabaikan |
 | (bukan UI) POST payment.simulate_paid | payment.simulate_paid | Petugas | Permintaan Pembayaran | hanya pembayaran simulasi |
 
 ### 1.5 Doa
