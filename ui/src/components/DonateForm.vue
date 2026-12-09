@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
+import { ambilFitur } from '../composables/useFitur'
 import { auth } from '../auth'
 import Icon from './Icon.vue'
 import payment from '../data/payment.json'
@@ -21,6 +22,9 @@ const emit = defineEmits(['submit'])
 const codes = [['🇮🇩', '+62'], ['🇲🇾', '+60'], ['🇸🇬', '+65'], ['🇸🇦', '+966'], ['🇦🇪', '+971'], ['🇶🇦', '+974'], ['🇰🇼', '+965'], ['🇴🇲', '+968'], ['🇧🇭', '+973'], ['🇭🇰', '+852'], ['🇹🇼', '+886'], ['🇯🇵', '+81'], ['🇰🇷', '+82'], ['🇦🇺', '+61'], ['🇺🇸', '+1'], ['🇬🇧', '+44'], ['🇳🇱', '+31'], ['🇩🇪', '+49'], ['🇹🇷', '+90'], ['🇪🇬', '+20']]
 
 const currency = ref('idr')
+// Tab International hanya tampil bila saklar "Donasi internasional" di Pengaturan Fitur dinyalakan (bawaan mati; pembayaran baru Rupiah)
+const intl = ref(false)
+onMounted(async () => { intl.value = !!(await ambilFitur()).internasional; if (!intl.value) currency.value = 'idr' })
 const amount = ref(25000)
 const methodOpen = ref(false)
 const focus = ref(false)
@@ -79,7 +83,7 @@ function send() {
 <template>
   <div :class="sheet ? 'max-w-[480px] mx-auto' : 'max-w-[480px] mx-auto sm:px-4 pb-4'" style="background: transparent">
     <div v-if="sheet">
-      <div class="flex rounded-xl p-1 mb-3" style="background: #f3f4f6">
+      <div v-if="intl" class="flex rounded-xl p-1 mb-3" style="background: #f3f4f6">
         <button class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all" style="background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); font-size: 12px; font-weight: 700; color: #111"><span style="font-size: 14px">🇮🇩</span> Rupiah</button>
         <button class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all" style="background: transparent; font-size: 12px; font-weight: 700; color: #6b7280"><Icon name="globe" class="w-3.5 h-3.5" /> International (USD)</button>
       </div>
@@ -113,7 +117,7 @@ function send() {
     </div>
     <div v-else class="bg-white sm:rounded-2xl overflow-hidden" style="box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07)">
       <div class="p-4 space-y-5">
-        <div class="flex rounded-xl p-1" style="background: #f3f4f6">
+        <div v-if="intl" class="flex rounded-xl p-1" style="background: #f3f4f6">
           <button class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all"
             :style="'font-size:12px;font-weight:700;' + (currency === 'idr' ? 'background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.08);color:#111' : 'background:transparent;box-shadow:none;color:#6b7280')" @click="currency = 'idr'"><span style="font-size: 14px">🇮🇩</span> Rupiah</button>
           <button class="flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all"

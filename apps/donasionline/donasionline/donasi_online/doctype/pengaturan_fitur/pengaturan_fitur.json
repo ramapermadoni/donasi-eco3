@@ -13,7 +13,9 @@
   "jalan_kebaikan_aktif",
   "sec_akun",
   "sedekah_rutin_aktif",
-  "jejak_kebaikan_aktif"
+  "jejak_kebaikan_aktif",
+  "sec_donasi",
+  "donasi_internasional_aktif"
  ],
  "fields": [
   {
@@ -65,6 +67,18 @@
    "label": "Banner Jejak Kebaikan aktif",
    "default": "0",
    "description": "Banner \"Setiap sedekahmu meninggalkan jejak\" di halaman Akun."
+  },
+  {
+   "fieldname": "sec_donasi",
+   "fieldtype": "Section Break",
+   "label": "Formulir Donasi"
+  },
+  {
+   "fieldname": "donasi_internasional_aktif",
+   "fieldtype": "Check",
+   "label": "Donasi internasional (USD) aktif",
+   "default": "0",
+   "description": "Tab \"International\" di formulir donasi. Bawaan mati: saat ini pembayaran hanya dalam Rupiah (IDR). Jangan dinyalakan sebelum pembayaran kartu/USD tersedia."
   }
  ],
  "states": [],
