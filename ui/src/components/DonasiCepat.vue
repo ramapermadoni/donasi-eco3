@@ -80,19 +80,11 @@ async function kirim(payload) {
         <div class="cepat-fond absolute inset-0" @click="open = false"></div>
         <div class="cepat-panel relative w-full max-w-[448px] flex flex-col rounded-t-[28px] bg-white" style="max-height: 92vh">
           <!-- kepala: pegangan, judul, tutup -->
-          <div class="shrink-0 px-5 pt-3 pb-3 rounded-t-[28px] relative overflow-hidden" style="background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%)">
-            <div class="absolute -right-8 -top-10 w-36 h-36 rounded-full" style="background: rgba(255, 255, 255, 0.12)"></div>
-            <div class="absolute right-10 top-6 w-14 h-14 rounded-full" style="background: rgba(255, 255, 255, 0.1)"></div>
-            <div class="flex justify-center mb-3 relative"><div class="w-10 h-1 rounded-full bg-white/50"></div></div>
-            <div class="flex items-start justify-between gap-3 relative">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4)"><Icon name="heart" class="w-6 h-6 text-white" /></span>
-                <div class="min-w-0">
-                  <p class="text-[17px] font-extrabold text-white leading-tight">{{ L.title }}</p>
-                  <p class="text-[12px] text-white/80 leading-snug mt-0.5">{{ L.sub }}</p>
-                </div>
-              </div>
-              <button type="button" :aria-label="L.close" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-90" style="background: rgba(255, 255, 255, 0.2)" @click="open = false"><Icon name="x" class="w-4 h-4 text-white" /></button>
+          <div class="shrink-0 px-5 pt-2.5 pb-3 border-b border-gray-100">
+            <div class="flex justify-center mb-2.5"><div class="w-9 h-1 rounded-full bg-gray-200"></div></div>
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-[18px] font-extrabold tracking-tight text-gray-900 leading-tight">{{ L.title }}</p>
+              <button type="button" :aria-label="L.close" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-gray-100 text-gray-500 transition active:scale-90 hover:bg-gray-200" @click="open = false"><Icon name="x" class="w-4 h-4" /></button>
             </div>
           </div>
 
