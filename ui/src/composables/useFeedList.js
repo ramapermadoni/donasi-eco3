@@ -9,7 +9,9 @@ import { locale, apiHeaders } from '../i18n'
 export const FEED_LIMIT = 5
 export const FEED_SORTS = [['terbaru', 'sortNewest'], ['terlama', 'sortOldest'], ['a-z', 'sortAZ'], ['z-a', 'sortZA']]
 
-export function useFeedList() {
+/** Mode bawaan: gulir tak terbatas (BeritaPage). Mode halaman: beri `halaman` (ref nomor, mulai 1) dan `per`;
+ *  `resetHalaman()` dipanggil saat filter/urut berubah, `koreksi(n)` bila halaman melampaui data. */
+export function useFeedList({ per = FEED_LIMIT, halaman = null, resetHalaman = null, koreksi = null } = {}) {
   const items = ref([])
   const total = ref(0)
   const hasMore = ref(false)
@@ -28,7 +30,7 @@ export function useFeedList() {
   const barWidth = computed(() => ((meta.value.categories.indexOf(category.value) + 1) / Math.max(meta.value.categories.length, 1)) * 100)
 
   async function fetchPage(offset, replace, g) {
-    const q = new URLSearchParams({ limit: String(FEED_LIMIT), offset: String(offset), sort: sortKey.value })
+    const q = new URLSearchParams({ limit: String(per), offset: String(offset), sort: sortKey.value })
     if (category.value !== 'Semua') q.set('category', category.value)
     if (location.value) q.set('location', location.value)
     if (program.value) q.set('program', program.value)
@@ -40,6 +42,7 @@ export function useFeedList() {
       items.value = replace ? list : [...items.value, ...list]
       total.value = Number(j.total ?? 0)
       hasMore.value = !!j.hasMore
+      if (halaman && !list.length && total.value > 0) koreksi?.(Math.ceil(total.value / per)) // halaman melampaui data
     } catch {
       if (g !== gen) return
       if (replace) items.value = []
@@ -50,7 +53,7 @@ export function useFeedList() {
     const g = ++gen
     loading.value = true
     loadingMore.value = false // loadMore lama sudah basi (g !== gen); jangan biarkan tersangkut true
-    fetchPage(0, true, g).finally(() => { if (g === gen) loading.value = false })
+    fetchPage(halaman ? (halaman.value - 1) * per : 0, true, g).finally(() => { if (g === gen) loading.value = false })
   }
   function loadMore() {
     if (loadingMore.value || loading.value || !hasMore.value) return
@@ -60,7 +63,8 @@ export function useFeedList() {
   }
   function reset() { location.value = null; program.value = null; category.value = 'Semua' }
 
-  watch([category, location, program, sortKey], reload)
+  watch([category, location, program, sortKey], () => { resetHalaman?.(); reload() })
+  const pages = computed(() => Math.max(1, Math.ceil(total.value / per)))
   onMounted(async () => {
     reload()
     try {
@@ -69,5 +73,5 @@ export function useFeedList() {
     } catch { /* tetap default */ }
   })
 
-  return { items, total, hasMore, loading, loadingMore, category, location, program, sortKey, meta, filterOpen, sortOpen, activeFilterCount, barWidth, reload, loadMore, reset }
+  return { pages, items, total, hasMore, loading, loadingMore, category, location, program, sortKey, meta, filterOpen, sortOpen, activeFilterCount, barWidth, reload, loadMore, reset }
 }

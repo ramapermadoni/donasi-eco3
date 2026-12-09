@@ -25,8 +25,11 @@ def penyaluran_meta(locale="id"):
 
 
 @frappe.whitelist(allow_guest=True)
-def laporan_list():
-	return [{"id": r.name, "judul": r.judul, "url_laporan": r.url_laporan, "url_donatur": r.url_donatur} for r in frappe.get_all("Laporan Donasi", ["name", "judul", "url_laporan", "url_donatur"], order_by="creation desc")]
+def laporan_list(offset=0, limit=10):
+	"""Laporan bulanan, terbaru dulu, per halaman. Mengembalikan {"items": [...], "total": N}."""
+	offset, limit = max(0, int(offset or 0)), min(max(1, int(limit or 10)), 50)
+	rows = frappe.get_all("Laporan Donasi", ["name", "judul", "url_laporan", "url_donatur"], order_by="creation desc, name desc", start=offset, limit=limit)
+	return {"items": [{"id": r.name, "judul": r.judul, "url_laporan": r.url_laporan, "url_donatur": r.url_donatur} for r in rows], "total": frappe.db.count("Laporan Donasi")}
 
 
 @frappe.whitelist(allow_guest=True)

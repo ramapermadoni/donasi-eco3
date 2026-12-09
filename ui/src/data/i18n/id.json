@@ -211,6 +211,7 @@
   "metaDescription": "Jelajahi semua program & campaign donasi donasi yang transparan dan terverifikasi — salurkan zakat, infak, sedekah, & wakaf dengan mudah."
  },
  "penyaluran": {
+  "showingRange": "Menampilkan {start}–{end} dari {total} berita",
   "title": "Penyaluran",
   "newsInspiration": "Berita dan Inspirasi",
   "newsInspirationSub": "Inspirasi & Informasi Harian Untuk Kamu",
@@ -261,6 +262,7 @@
   "metaDescription": "Berita & inspirasi terbaru seputar kebaikan, zakat, sedekah, dan kegiatan sosial dari donasi."
  },
  "laporan": {
+  "showingRange": "Menampilkan {start}–{end} dari {total} laporan",
   "available": "Laporan pengelolaan tersedia",
   "monthlyReports": "Laporan Bulanan",
   "subtitle": "Lihat & Download Laporan Pengelolaan",
@@ -306,6 +308,9 @@
   "pagePrev": "Halaman sebelumnya",
   "pageNext": "Halaman berikutnya",
   "pageLast": "Halaman terakhir",
+  "pageJump": "Ke halaman…",
+  "pageGo": "Pergi",
+  "pageCancel": "Batal",
   "pageInput": "Nomor halaman",
   "donorsLabel": "Kebaikan telah diterima",
   "donorsCount": "{count} Kebaikan Telah Diterima",

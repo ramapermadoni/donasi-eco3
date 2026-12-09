@@ -1,7 +1,7 @@
 <script setup>
 import { initial } from '../utils/text'
-import { computed, reactive, ref, watch, onMounted, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, reactive, ref, onMounted } from 'vue'
+import { useHalaman, useAnimasiTinggi } from '../composables/useHalaman'
 import { t, isEn } from '../i18n'
 import AppFooter from '../components/AppFooter.vue'
 import HeroKartu from '../components/HeroKartu.vue'
@@ -12,64 +12,29 @@ import { logo } from '../utils/payment'
 // Mode nyata: donasi Paid dari server (nama disamarkan). Data contoh berisi donatur situs lain, jadi hanya untuk mode demo.
 const REAL = import.meta.env.VITE_REAL_API !== '0'
 const PER = 10
-const route = useRoute()
-const router = useRouter()
 const data = reactive(REAL ? { total: '0', rows: [] } : contoh)
 const terbaru = ref(REAL ? [] : contoh.rows) // inisial di kartu atas: selalu donatur terbaru, bukan isi halaman yang dibuka
 const loading = ref(false)
-const daftar = ref(null) // kartu daftar (tingginya dianimasikan)
+const kartu = ref(null) // kartu daftar (tingginya dianimasikan)
 const isi = ref(null) // isi kartu (tinggi alaminya)
-// Nomor halaman disimpan di alamat (?hal=2): refresh, tombol kembali, dan tautan bagikan tetap benar
-const dariAlamat = () => Math.max(1, parseInt(route.query.hal, 10) || 1)
-const halaman = ref(dariAlamat())
 const totalNum = computed(() => Number(String(data.total).replace(/\D/g, '')) || data.rows.length)
 const pages = computed(() => Math.max(1, Math.ceil(totalNum.value / PER)))
+const { halaman, go } = useHalaman({ tab: 'donatur', pages, kartu, onChange: () => muat() })
+useAnimasiTinggi(kartu, isi, () => data.rows)
 
-// Tinggi kartu berubah mulus dari yang lama ke yang baru, supaya bilah halaman di bawahnya tidak melompat
-function animarTinggi(h0) {
-  const el = daftar.value, dalam = isi.value
-  if (!el || !dalam || !h0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const h1 = dalam.offsetHeight
-  if (Math.abs(h1 - h0) < 2) return
-  el.style.height = h0 + 'px'
-  el.getBoundingClientRect() // paksa hitung ulang agar transisi mulai dari h0
-  el.style.transition = 'height 0.46s cubic-bezier(0.4, 0, 0.2, 1)'
-  el.style.height = h1 + 'px'
-  const beres = () => { el.style.height = ''; el.style.transition = ''; el.removeEventListener('transitionend', usai) }
-  // transitionend dari anak (mis. efek redup isi) ikut menggelembung ke sini: hanya hitung milik kartu sendiri
-  const usai = (e) => { if (e.target === el && e.propertyName === 'height') beres() }
-  el.addEventListener('transitionend', usai)
-  setTimeout(beres, 700)
-}
-async function muat(gulir = false) {
+async function muat() {
   if (!REAL) return
   loading.value = true
-  // gulir ke atas daftar sejak awal, bukan menunggu data (menghindari lompatan saat isi berubah)
-  if (gulir) daftar.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   try {
     const r = await fetch('/api/teman?limit=' + PER + '&offset=' + (halaman.value - 1) * PER)
     if (!r.ok) return
     const j = await r.json()
-    const h0 = daftar.value?.offsetHeight
     data.total = String(j.total ?? 0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
     data.rows = (j.rows || []).map((x) => ({ ...x, logo: x.method ? logo({ code: x.method }) : null }))
     if (halaman.value === 1) terbaru.value = data.rows
     if (!data.rows.length && totalNum.value > 0 && halaman.value > pages.value) return go(pages.value) // halaman melampaui data
-    await nextTick()
-    if (gulir) animarTinggi(h0)
   } catch { /* biarkan yang lama */ } finally { loading.value = false }
 }
-function go(n) {
-  const tujuan = Math.min(Math.max(Math.round(n), 1), pages.value)
-  if (tujuan === halaman.value) return
-  router.push({ path: route.path, query: { ...route.query, hal: tujuan > 1 ? String(tujuan) : undefined } })
-}
-// Alamat berubah (tombol halaman, kembali/maju, atau kembali ke tab ini): ikuti, tapi hanya saat tab Donatur yang aktif
-watch(() => [route.query.tab, route.query.hal], () => {
-  if (route.query.tab !== 'donatur') return
-  const n = dariAlamat()
-  if (n !== halaman.value) { halaman.value = n; muat(true) }
-})
 onMounted(() => muat())
 // /en menampilkan format angka & waktu gaya Inggris (Rp2,000 · 3m ago)
 const money = (v) => (isEn.value ? String(v).replace(/\./g, ',') : v)
@@ -90,7 +55,7 @@ const who = (r) => (isAnon(r) ? t('teman.anonymousDonor') : r.name)
       </HeroKartu>
 
       <div class="px-4">
-          <div ref="daftar" class="mt-4 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100" style="scroll-margin-top: 7.5rem">
+          <div ref="kartu" class="mt-4 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100" style="scroll-margin-top: 7.5rem">
             <div ref="isi" class="transition-opacity duration-200" :class="{ 'opacity-40': loading }" :aria-busy="loading">
             <div v-if="data.rows.length === 0" class="py-12 text-center">
               <Icon name="heart" class="w-10 h-10 text-gray-200 mx-auto mb-3" />

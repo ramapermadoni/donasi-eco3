@@ -539,7 +539,15 @@ class TestApi(IntegrationTestCase):
 		self.assertEqual((len(p["items"]), p["total"]), (5, 24))
 		self.assertTrue(content.penyaluran_list(sort="a-z")["items"])
 		self.assertIn("categories", content.penyaluran_meta())
-		self.assertEqual(content.laporan_list(), [])
+		self.assertEqual(content.laporan_list(), {"items": [], "total": 0})
+		for n in range(3):  # per halaman: 2 + 1, urutan terbaru dulu, batas aman
+			frappe.get_doc({"doctype": "Laporan Donasi", "judul": f"Uji halaman {n}"}).insert(ignore_permissions=True)
+		hal1, hal2 = content.laporan_list(offset=0, limit=2), content.laporan_list(offset=2, limit=2)
+		self.assertEqual((hal1["total"], len(hal1["items"]), len(hal2["items"])), (3, 2, 1))
+		self.assertEqual([r["judul"] for r in hal1["items"] + hal2["items"]], ["Uji halaman 2", "Uji halaman 1", "Uji halaman 0"])
+		self.assertEqual(len(content.laporan_list(offset=-5, limit=9999)["items"]), 3)  # offset negatif dan limit berlebihan dirapikan
+		for r in hal1["items"] + hal2["items"]:
+			frappe.delete_doc("Laporan Donasi", r["id"], force=True, ignore_permissions=True)
 		self.assertTrue(content.video_latest()["video"])
 		self.assertEqual(len(content.video_list()), 12)
 		self.assertFalse(content.popup_menu()["enabled"])

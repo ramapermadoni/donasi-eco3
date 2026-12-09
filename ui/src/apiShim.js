@@ -42,7 +42,7 @@ const R = [
   ['GET', /^\/api\/penyaluran\/meta$/, 'content.penyaluran_meta'],
   ['GET', /^\/api\/penyaluran$/, 'content.penyaluran_list'],
   ['GET', /^\/api\/penyaluran\/([^/]+)$/, 'content.penyaluran_detail', (m) => ({ slug: m[1] })],
-  ['GET', /^\/api\/laporan$/, 'content.laporan_list'],
+  ['GET', /^\/api\/laporan$/, 'content.laporan_list', (m, q) => ({ offset: q.offset, limit: q.limit })],
   ['GET', /^\/api\/doa\/untuk-diaminkan$/, 'doa.for_amin'],
   ['GET', /^\/api\/doa$/, 'doa.list_doa'],
   ['POST', /^\/api\/doa\/([^/]+)\/amin$/, 'doa.amin', (m, q, b) => ({ doa: m[1], delta: b.delta })],

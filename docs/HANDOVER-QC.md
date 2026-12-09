@@ -140,6 +140,7 @@ Legenda: **T** terbukti (ada bukti), **S** hanya tes otomatis/server (belum dikl
 | Sidebar Desk berkelompok (35 DocType + 3 laporan) | T | Chrome headless; tes `test_sidebar_desk_lengkap` |
 | Tombol halaman 1, 2, 3 di Donatur (>10 donasi) tidak berfungsi | X | cacat lama, belum diperbaiki |
 | Pagination Donatur (10 per halaman, kolom nomor, `?hal=`) | T | 2026-12-09, Chrome headless, data asli 12 donasi dan 74 tiruan |
+| Pagination bersama di tab Donatur (10/hal), Laporan (8/hal), Penyaluran (6/hal): nomor, "Ke halaman…", `?hal=`, animasi tinggi | T | 2026-12-09, Chrome headless dengan data tiruan banyak halaman; filter Penyaluran kembali ke halaman 1; `/api/laporan` kini `{items,total}` dan mendukung `offset`/`limit` (tes `test_konten_publik`) |
 | Data contoh di `donasi.localhost` (hapus sebelum produksi, minta izin pemilik) | X | 6 donasi `gateway_order_id` `CONTOH-01..06` (Paid, simulasi, tanpa kampanye dan jurnal; muncul di laporan "Donasi Belum Dijurnal"); 3 Laporan Donasi dan 3 Penyaluran berjudul `[CONTOH]` (+ berkas `contoh-*.pdf/.jpg`) |
 | Tautan ke `/mitra` | X | dihapus dari Donatur atas permintaan pemilik; halaman tidak tercapai dari menu |
 

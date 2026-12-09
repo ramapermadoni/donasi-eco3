@@ -1,16 +1,26 @@
 <script setup>
-// Daftar penyaluran (inspirasi). Data & logika daftar/filter/paginasi ada di composables/useFeedList.js (dipakai juga BeritaPage).
-// Tab di Beranda; gayanya disamakan dengan tab Donatur dan Laporan.
+// Daftar penyaluran per halaman. Data dan filter/urut ada di composables/useFeedList.js (mode halaman);
+// nomor halaman di alamat (?hal=) lewat composables/useHalaman.js. Gayanya disamakan dengan tab Donatur dan Laporan.
+import { ref, computed } from 'vue'
 import FeedCategoryChips from '../components/FeedCategoryChips.vue'
-import FeedFooter from '../components/FeedFooter.vue'
 import FeedSheets from '../components/FeedSheets.vue'
-import { useFeedList } from '../composables/useFeedList'
+import Paginasi from '../components/Paginasi.vue'
 import Icon from '../components/Icon.vue'
 import HeroKartu from '../components/HeroKartu.vue'
 import AppFooter from '../components/AppFooter.vue'
+import { useFeedList } from '../composables/useFeedList'
+import { useHalaman, useAnimasiTinggi } from '../composables/useHalaman'
 import { t, lp } from '../i18n'
 
-const { items, total, hasMore, loading, loadingMore, category, location, program, sortKey, meta, filterOpen, sortOpen, activeFilterCount, loadMore, reset } = useFeedList()
+const PER = 6
+const kartu = ref(null)
+const isi = ref(null)
+// `feed` dan `hal` saling butuh; keduanya hanya dipakai di dalam fungsi, jadi urutan deklarasi aman
+const hal = useHalaman({ tab: 'penyaluran', pages: computed(() => feed.pages.value), kartu, onChange: () => feed.reload() })
+const feed = useFeedList({ per: PER, halaman: hal.halaman, resetHalaman: () => hal.setLokal(1), koreksi: (n) => hal.go(n) })
+const { items, total, pages, loading, category, location, program, sortKey, meta, filterOpen, sortOpen, activeFilterCount, reset } = feed
+const halaman = hal.halaman
+useAnimasiTinggi(kartu, isi, () => items.value)
 </script>
 
 <template>
@@ -41,8 +51,9 @@ const { items, total, hasMore, loading, loadingMore, category, location, program
       <FeedCategoryChips v-model="category" :meta="meta" :all-label="t('penyaluran.all')" />
 
       <div class="px-4">
-        <div class="mt-3 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100">
-          <div v-if="loading" class="py-12 flex flex-col items-center gap-3">
+        <div ref="kartu" class="mt-3 rounded-3xl bg-white overflow-hidden shadow-sm border border-gray-100" style="scroll-margin-top: 7.5rem">
+          <div ref="isi" class="transition-opacity duration-200" :class="{ 'opacity-40': loading && items.length }" :aria-busy="loading">
+          <div v-if="loading && !items.length" class="py-12 flex flex-col items-center gap-3">
             <Icon name="loader" class="w-6 h-6 animate-spin text-gray-300" />
             <p class="text-[13px] text-gray-400">{{ t('penyaluran.loadingData') }}</p>
           </div>
@@ -50,7 +61,7 @@ const { items, total, hasMore, loading, loadingMore, category, location, program
             <Icon name="mapPin" class="w-10 h-10 text-gray-200 mx-auto mb-3" />
             <p class="text-[13px] text-gray-400">{{ t('penyaluran.emptyCategory') }}</p>
           </div>
-          <ul v-else class="divide-y divide-gray-100">
+          <ul v-else :key="halaman" class="daftar-masuk divide-y divide-gray-100">
             <li v-for="e in items" :key="e.id">
               <router-link :to="lp('/penyaluran/' + e.slug)" class="flex items-center gap-3 px-4 py-3.5 active:bg-gray-50 transition-colors">
                 <div class="w-20 h-20 shrink-0 rounded-2xl overflow-hidden bg-[#f0f6fc] flex items-center justify-center">
@@ -66,10 +77,14 @@ const { items, total, hasMore, loading, loadingMore, category, location, program
               </router-link>
             </li>
           </ul>
+          </div>
         </div>
       </div>
 
-      <FeedFooter :loading="loading" :count="items.length" :loading-more="loadingMore" :has-more="hasMore" :loading-more-text="t('penyaluran.loadingMore')" :showing-all-text="t('penyaluran.showingAll', { total })" @more="loadMore" />
+      <div class="px-4">
+        <p v-if="items.length" class="mt-3 text-center text-[11px] text-gray-400">{{ t('penyaluran.showingRange', { start: (halaman - 1) * PER + 1, end: (halaman - 1) * PER + items.length, total }) }}</p>
+        <div v-if="pages > 1" class="mt-3"><Paginasi :page="halaman" :pages="pages" :busy="loading" @go="hal.go" /></div>
+      </div>
 
       <FeedSheets v-model:filter-open="filterOpen" v-model:sort-open="sortOpen" v-model:location="location" v-model:program="program" v-model:sort-key="sortKey" :meta="meta" @reset="reset" />
 
@@ -77,3 +92,10 @@ const { items, total, hasMore, loading, loadingMore, category, location, program
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Isi halaman baru muncul memudar sambil naik sedikit */
+.daftar-masuk { animation: daftarMasuk 0.34s cubic-bezier(0.32, 0.72, 0, 1) both; }
+@keyframes daftarMasuk { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .daftar-masuk { animation: none; } }
+</style>
