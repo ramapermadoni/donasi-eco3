@@ -5,7 +5,7 @@ defineProps({ ikon: String, label: String, angka: [String, Number], keterangan: 
 </script>
 
 <template>
-  <div class="px-4 pt-3">
+  <div class="px-4">
     <div class="hero relative overflow-hidden rounded-3xl p-5 text-white">
       <div class="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-sky-300/40 blur-2xl"></div>
       <div class="absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-indigo-400/40 blur-2xl"></div>
