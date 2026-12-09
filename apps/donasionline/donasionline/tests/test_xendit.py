@@ -98,13 +98,21 @@ class TestXendit(IntegrationTestCase):
 			self.assertTrue(payment.webhook_xendit(external_id=oid, status="PAID", amount=30000)["ignored"])
 		self.assertEqual(frappe.db.get_value("Donation", {"gateway_order_id": did}, "status"), "Pending")
 		# token benar dan Xendit mengonfirmasi (SETTLED pun diterima) -> lunas, idempoten
-		with mock.patch("frappe.get_request_header", return_value=TOKEN), mock.patch("requests.request", return_value=R([{"status": "SETTLED", "amount": 30000}])):
+		with mock.patch("frappe.get_request_header", return_value=TOKEN), mock.patch("requests.request", return_value=R([{"status": "SETTLED", "amount": 30000, "fees_paid_amount": 2220}])):
 			self.assertEqual(payment.webhook_xendit(external_id=oid, status="PAID", amount=30000)["status"], "paid")
 			self.assertTrue(payment.webhook_xendit(external_id=oid, status="PAID", amount=30000)["noop"])
 		self.assertEqual(frappe.db.get_value("Donation", {"gateway_order_id": did}, "status"), "Paid")
+		self.assertEqual(frappe.db.get_value("Donation", {"gateway_order_id": did}, "fee"), 2220)  # fee nyata Xendit tersimpan untuk E4
 		# order tak dikenal dijawab 200
 		with mock.patch("frappe.get_request_header", return_value=TOKEN):
 			self.assertTrue(payment.webhook_xendit(external_id="tidak-ada", status="PAID")["ignored"])
+
+	def test_xendit_fee_dari_invoice(self):
+		self.assertEqual(gateway.xendit_fee({"fees_paid_amount": 2220, "amount": 30000}), 2220)
+		self.assertEqual(gateway.xendit_fee({"amount": 30000, "adjusted_received_amount": 27780}), 2220)  # cadangan
+		self.assertIsNone(gateway.xendit_fee({"amount": 30000}))
+		self.assertIsNone(gateway.xendit_fee({"fees_paid_amount": 0}))
+		self.assertIsNone(gateway.xendit_fee({"fees_paid_amount": "x"}))
 
 	def test_xendit_webhook_tanpa_token_terkonfigurasi_ditolak(self):
 		ps = frappe.get_doc("Pengaturan Donasi")
@@ -121,7 +129,7 @@ class TestXendit(IntegrationTestCase):
 		with mock.patch("requests.request", return_value=R({"id": "i", "invoice_url": "https://x.co/i"})):
 			r = payment.create(did, "qris")
 		with mock.patch("requests.request", return_value=R([{"status": "EXPIRED", "amount": 30000}])) as m:
-			self.assertEqual(gateway.fetch_status(r["orderId"], "xendit"), ("expired", 30000))
+			self.assertEqual(gateway.fetch_status(r["orderId"], "xendit"), ("expired", 30000, None))
 		self.assertEqual(m.call_args.kwargs["params"], {"external_id": r["orderId"]})
 		with mock.patch("requests.request", return_value=R([])):
 			self.assertIsNone(gateway.fetch_status(r["orderId"], "xendit"))

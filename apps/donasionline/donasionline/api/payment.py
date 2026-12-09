@@ -142,11 +142,12 @@ def webhook_xendit(external_id=None, status=None, amount=None, **_ignored):
 		if not res or res[0] != "paid":
 			return {"ok": True, "ignored": True}
 		amount = res[1]
-	return {"ok": True, **_apply_status(pr, new, amount)}
+		fee = res[2] if len(res) > 2 else None
+	return {"ok": True, **_apply_status(pr, new, amount, fee if new == "paid" else None)}
 
 
-def _apply_status(pr, new, gross_amount=None):
-	"""Status hanya boleh maju: pending -> paid|failed|expired; paid final."""
+def _apply_status(pr, new, gross_amount=None, fee=None):
+	"""Status hanya boleh maju: pending -> paid|failed|expired; paid final. `fee` = fee gateway yang dipotong (bila penyedia memberitahu)."""
 	d = frappe.get_doc("Donation", pr.donation)
 	if gross_amount is not None and float(gross_amount) != float(d.total_bayar or d.amount):
 		frappe.throw(_("Jumlah tidak cocok"), frappe.ValidationError)
@@ -155,6 +156,8 @@ def _apply_status(pr, new, gross_amount=None):
 	frappe.db.set_value("Permintaan Pembayaran", pr.name, "status", new)
 	if new == "paid":
 		d.reload()
+		if fee:
+			d.db_set("fee", fee)  # dipakai E4 (beban fee) pada mark_paid
 		d.mark_paid()
 	elif d.status == "Pending":
 		st = "Failed" if new == "failed" else "Expired"

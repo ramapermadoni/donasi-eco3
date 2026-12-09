@@ -168,9 +168,14 @@ PIVOT_CHANNEL = {"bni_va": "BNI", "bri_va": "BRI", "permata_va": "Permata", "bsi
 PIVOT_STATUS = {"PAID": "paid", "EXPIRED": "expired", "CANCELLED": "failed", "FAILED": "failed"}  # REQUIRE_ACTION/PENDING/PROCESSING = belum final
 
 
+def pivot_kanal_dibuka():
+	return [x.strip().lower() for x in str(_pf("pivot_va_channels", "BCA,BNI,BRI,BSI,CIMB,Mandiri,Permata")).split(",") if x.strip()]
+
+
 def pivot_didukung(code):
-	"""Metode Pembayaran yang bisa dilayani Pivot: QRIS dan VA bank yang dikenal (bukan e-wallet/Snap)."""
-	return code == "qris" or code in PIVOT_CHANNEL
+	"""Metode Pembayaran yang bisa dilayani Pivot: QRIS dan VA bank yang dikenal DAN dibuka di pengaturan (bukan e-wallet/Snap).
+	Bank yang tidak dibuka (mis. belum aktif di akun Pivot) tidak tampil ke donatur."""
+	return code == "qris" or (code in PIVOT_CHANNEL and PIVOT_CHANNEL[code].lower() in pivot_kanal_dibuka())
 
 
 _BOLEH_NOL = ("margin_minimum", "platform_fee_flat", "platform_fee_percent")
@@ -277,7 +282,7 @@ def _charge_pivot(order_id, method, amount, donor, don):
 		frappe.throw(_("Metode ini tidak tersedia. Pilih QRIS atau Virtual Account."), frappe.ValidationError)
 	va = method.code != "qris"
 	kanal = PIVOT_CHANNEL.get(method.code)
-	if va and kanal.lower() not in [x.strip().lower() for x in str(_pf("pivot_va_channels", "BCA,BNI,BRI,BSI,CIMB,Mandiri,Permata")).split(",")]:
+	if va and kanal.lower() not in pivot_kanal_dibuka():
 		frappe.throw(_("Bank ini sedang tidak tersedia."), frappe.ValidationError)
 	rinci = pivot_biaya(amount, method.code, pivot_donor_menanggung(don))
 	total, split = rinci["total"], rinci["split"]
@@ -374,6 +379,18 @@ def _charge_xendit(order_id, method, amount, donor):
 	return {"gateway": "xendit", "simulated": 0, "payment_type": "redirect", "redirect_url": j["invoice_url"], "raw_response": frappe.as_json({k: j.get(k) for k in ("id", "status", "expiry_date", "invoice_url")})[:4000]}
 
 
+def xendit_fee(j):
+	"""Fee yang dipotong Xendit dari invoice lunas (`fees_paid_amount`; cadangan: amount - adjusted_received_amount). None bila tak ada/belum lunas."""
+	try:
+		f = j.get("fees_paid_amount")
+		if f in (None, "") and j.get("adjusted_received_amount") not in (None, ""):
+			f = float(j.get("amount") or 0) - float(j["adjusted_received_amount"])
+		f = int(round(float(f))) if f not in (None, "") else None
+	except (TypeError, ValueError):
+		return None
+	return f if f and f > 0 else None
+
+
 def fetch_status(order_id, gateway=None):
 	"""Status transaksi dari penyedia (terautentikasi kunci server, jadi dipercaya). `gateway` = penyedia permintaan itu ('midtrans'/'xendit').
 	Kembalikan (status_internal|None, jumlah) atau None."""
@@ -398,7 +415,7 @@ def fetch_status(order_id, gateway=None):
 		j = rows[0] if isinstance(rows, list) and rows else None
 		if not j:
 			return None
-		return XENDIT_STATUS.get(str(j.get("status", "")).upper()), j.get("amount")
+		return XENDIT_STATUS.get(str(j.get("status", "")).upper()), j.get("amount"), xendit_fee(j)
 	if not enabled():
 		return None
 	try:

@@ -40,7 +40,7 @@ Fondasi akuntansi (Company, dana, dimensi, akun bawaan), metode pembayaran, wila
 | Client Secret (X-MERCHANT-SECRET) (`pivot_client_secret`) | **terisi (rahasia, lihat berkas kunci lokal)** |
 | Lingkungan (`pivot_environment`) | `Production` |
 | Split Merchant ID (akun perusahaan penerima split) (`pivot_split_merchant_id`) | `f0fee0c2-a422-4d29-a2dd-e805584d217d` |
-| Bank Virtual Account yang dibuka (`pivot_va_channels`) | `BCA,BNI,BRI,BSI,CIMB,Mandiri,Permata` |
+| Bank Virtual Account yang dibuka (`pivot_va_channels`) | `BCA,BRI,BSI,CIMB,Mandiri,Permata` (BNI dikeluarkan: ditolak Pivot, kemungkinan belum aktif) |
 | Bank bertarif khusus (`pivot_va_special_channels`) | `BCA,BSI` |
 | Nama pada Virtual Account (`pivot_va_name`) | _kosong_ |
 | Masa berlaku VA (hari) (`pivot_va_expiry_days`) | `1` |

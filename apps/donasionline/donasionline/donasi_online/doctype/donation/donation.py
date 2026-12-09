@@ -55,6 +55,8 @@ class Donation(Document):
 		dipotong dari dana lembaga -> beban fee (E4, ke Dana Amil). Bila DONOR menanggung (biaya_layanan > 0), lembaga menerima nominal utuh -> tidak ada beban.
 		PROVISIONAL: perlakuan ini belum disetujui akuntan."""
 		gw = frappe.db.get_value("Permintaan Pembayaran", {"donation": self.name, "status": "paid"}, "gateway")
+		if gw == "xendit":  # fee nyata dari Xendit (bila diberitahukan saat lunas); tanpa angka -> belum ada beban
+			return self.fee or 0
 		if gw != "pivot" or (self.biaya_layanan or 0) > 0:
 			return 0
 		return self.split_amount or 0

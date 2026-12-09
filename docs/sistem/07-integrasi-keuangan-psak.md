@@ -36,7 +36,9 @@ Pivot memecah pembayaran: sebagian (split) langsung masuk ke akun utama perusaha
 - Yang BELUM: pencatatan di sisi perusahaan (pendapatan biaya layanan, beban Pivot), settlement ke bank untuk Pivot, dan keputusan akuntan atas perlakuan fee dari Dana Amil untuk dana non-zakat/infak.
 
 ## Titik yang belum dihubungkan
-- Pemicu E4 (fee) dan E5 (settlement) dari data gateway/rekening koran: fungsi ada (`post_fee`, `settle`), belum ada penjadwal/impor yang memanggilnya.
+- Pemicu E4 (fee): Pivot (lembaga menanggung) dan Xendit (fee nyata dari invoice lunas, `fees_paid_amount`) otomatis saat lunas. **Midtrans: belum** (API status tidak memberi fee; masuk lewat laporan settlement).
+- Pemicu E5 (settlement): Desk > Donation > pilih donasi Paid (gateway Lainnya) > menu Aksi > **Catat Settlement** (`donasionline.settlement`, hanya System Manager/Accounts Manager). Belum ada impor otomatis rekening koran.
+- Laporan **Rekap Split Pivot** (Desk): pokok, biaya layanan donor, split ke perusahaan, bagian yang ditanggung lembaga, neto diterima lembaga per hari, sebagai bahan pembukuan sisi perusahaan (perusahaan = entitas terpisah, tidak dibukukan di sistem ini).
 - Jenis dana kampanye hasil impor = `infak_bebas` (PROVISIONAL); pengelola harus menetapkan `infak_terikat` per kampanye yang memang terikat.
 - Refund (E10), penyaluran (E6), titipan (E8) belum.
 - **Wakaf titipan**: dana yang diterima untuk nazhir adalah titipan (kewajiban), bukan pendapatan. Aturan jurnal penerimaan dan penerusan belum diputuskan; saat ini hanya ada pencatatan operasional (Penerusan Wakaf + laporan saldo).

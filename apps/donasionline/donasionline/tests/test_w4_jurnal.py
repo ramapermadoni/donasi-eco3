@@ -145,6 +145,56 @@ class TestMesinJurnal(IntegrationTestCase):
 		self.assertEqual(d.fee or 0, 0)
 		self.assertEqual(sum(r.credit for r in frappe.get_all("GL Entry", {"voucher_no": d.je_receipt, "is_cancelled": 0}, ["credit"])), 100000)
 
+	def test_settlement_pivot_masuk_bank_pokok_dikurangi_split(self):
+		"""E5 untuk Pivot lembaga menanggung: bank = 100.000 - split 704 = 99.296 (INFAK-TT 87.500 + AMIL 12.500-704)."""
+		from donasionline import settlement
+
+		frappe.set_user("Administrator")
+		d = self._pivot_lunas(100000, 704, 0)
+		pra = settlement.ringkas([d.name])
+		self.assertEqual((pra["jumlah_donasi"], pra["masuk_bank"]), (1, 99296))
+		r = settlement.catat([d.name], "STL-PIVOT-1")
+		self.assertEqual(r["masuk_bank"], 99296)
+		rows = frappe.get_all("Journal Entry Account", {"parent": r["journal_entry"]}, ["dana", "debit"])
+		self.assertEqual({x.dana: x.debit for x in rows if x.debit}, {"INFAK-TT": 87500, "AMIL": 11796})
+		self.assertEqual(frappe.db.get_value("Donation", d.name, "settled"), 1)
+		with self.assertRaises(Exception):  # tidak boleh dua kali
+			settlement.catat([d.name], "STL-PIVOT-2")
+
+	def test_laporan_rekap_split_pivot(self):
+		from frappe.desk.query_report import run
+
+		frappe.set_user("Administrator")
+		self._pivot_lunas(100000, 704, 0)  # lembaga menanggung
+		self._pivot_lunas(50000, 1000, 1000)  # donor menanggung
+		r = run("Rekap Split Pivot", filters={})
+		baris = r["result"][0]
+		kolom = [c["fieldname"] for c in r["columns"]]
+		x = dict(zip(kolom, baris if isinstance(baris, (list, tuple)) else [baris[k] for k in kolom]))
+		self.assertEqual(x["donasi"], 2)
+		self.assertEqual(x["pokok_donasi"], 150000)
+		self.assertEqual(x["split_ke_perusahaan"], 1704)
+		self.assertEqual(x["ditanggung_lembaga"], 704)
+		self.assertEqual(list(x.values())[-1], 149296)  # kolom terakhir = diterima lembaga (neto)
+
+	def test_settlement_hanya_petugas_keuangan(self):
+		from donasionline import settlement
+
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			settlement.ringkas(["x"])
+		frappe.set_user("Administrator")
+
+	def test_xendit_fee_nyata_jadi_beban(self):
+		d = mk(self.co, "infak_bebas", 100000, gateway="Lainnya")
+		d.db_set("fee", 2220)
+		frappe.get_doc({"doctype": "Permintaan Pembayaran", "donation": d.name, "order_id": d.gateway_order_id + "-x", "payment_method": "qris", "status": "paid", "gateway": "xendit"}).insert(ignore_permissions=True, ignore_links=True)
+		d.reload()
+		d.mark_paid()
+		d.reload()
+		self.assertEqual((d.fee, d.fee_status), (2220, "Diposting"))
+		self.assertTrue(d.je_fee)
+
 	def test_non_pivot_tidak_mengubah_perilaku(self):
 		d = self.paid("infak_bebas", 100000)
 		self.assertFalse(d.je_fee)

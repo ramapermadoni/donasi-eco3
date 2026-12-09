@@ -79,6 +79,17 @@ class TestPivot(IntegrationTestCase):
 		self.assertEqual(gateway.pivot_biaya(50000, "bni_va", False)["fee_pivot"], 3000)
 		self.assertEqual(gateway.pivot_biaya(50000, "bca_va", False)["fee_pivot"], 3250)
 
+	def test_kanal_va_yang_tidak_dibuka_disembunyikan(self):
+		frappe.db.set_single_value(PS, "pivot_va_channels", "BRI,BSI")
+		frappe.clear_document_cache(PS, PS)
+		frappe.db.value_cache.clear()
+		self.assertTrue(gateway.pivot_didukung("bri_va"))
+		self.assertFalse(gateway.pivot_didukung("bni_va"))
+		self.assertTrue(gateway.pivot_didukung("qris"))
+		kode = [m["code"] for m in __import__("donasionline.api.payment", fromlist=["x"]).methods()["methods"]]
+		self.assertNotIn("bni_va", kode)
+		frappe.db.set_single_value(PS, "pivot_va_channels", "BCA,BNI,BRI,BSI,CIMB,Mandiri,Permata")
+
 	def test_pivot_didukung(self):
 		self.assertTrue(gateway.pivot_didukung("qris"))
 		self.assertTrue(gateway.pivot_didukung("bri_va"))

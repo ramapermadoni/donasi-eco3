@@ -1,0 +1,20 @@
+{
+ "doctype": "Report",
+ "name": "Rekap Split Pivot",
+ "report_name": "Rekap Split Pivot",
+ "ref_doctype": "Donation",
+ "report_type": "Query Report",
+ "is_standard": "Yes",
+ "module": "Donasi Online",
+ "disabled": 0,
+ "query": "select\n date(d.paid_at) as `Tanggal:Date:100`,\n count(*) as `Donasi:Int:70`,\n sum(d.amount) as `Pokok donasi:Currency:130`,\n sum(case when d.biaya_layanan > 0 then d.biaya_layanan else 0 end) as `Biaya layanan dari donor:Currency:150`,\n sum(d.split_amount) as `Split ke perusahaan:Currency:150`,\n sum(case when ifnull(d.biaya_layanan,0) = 0 then d.split_amount else 0 end) as `Ditanggung lembaga:Currency:150`,\n sum(d.total_bayar) as `Total dibayar donor:Currency:150`,\n sum(d.amount) - sum(case when ifnull(d.biaya_layanan,0) = 0 then d.split_amount else 0 end) as `Diterima lembaga (neto):Currency:160`\nfrom `tabDonation` d\nwhere d.status = 'Paid' and exists (select 1 from `tabPermintaan Pembayaran` p where p.donation = d.name and p.gateway = 'pivot' and p.status = 'paid')\ngroup by date(d.paid_at)\norder by date(d.paid_at) desc",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  }
+ ],
+ "add_total_row": 1
+}

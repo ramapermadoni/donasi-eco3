@@ -88,7 +88,7 @@ def _poll_midtrans(d, p):
 
 	res = gateway.fetch_status(p.order_id, p.gateway)
 	if res and res[0]:
-		_apply_status(frappe.get_doc("Permintaan Pembayaran", p.name), res[0], res[1])
+		_apply_status(frappe.get_doc("Permintaan Pembayaran", p.name), res[0], res[1], res[2] if len(res) > 2 else None)
 		frappe.db.commit()
 
 
