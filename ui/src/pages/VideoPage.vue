@@ -28,7 +28,15 @@ function putar(i) { els.value[i]?.play().catch((e) => { if (e.name === 'NotAllow
 // Ikon kilat di tengah layar (seperti Reels/Shorts): muncul sebentar saat video diputar lagi atau suara diganti.
 const kilat = ref(null)
 let kilatTimer
-function tampilKilat(jenis) { kilat.value = { jenis, k: Date.now() }; clearTimeout(kilatTimer); kilatTimer = setTimeout(() => (kilat.value = null), 750) }
+// Kotak video yang sebenarnya (video mendatar/persegi tidak memenuhi layar): ikon dipusatkan di sini, bukan di tengah layar.
+function kotak(i) {
+  const el = els.value[i], sec = el && el.closest('section')
+  if (!el || !sec) return null
+  const r = el.getBoundingClientRect(), b = sec.getBoundingClientRect()
+  return { t: r.top - b.top, h: r.height, vt: r.top }
+}
+const kotakKilat = ref(null)
+function tampilKilat(jenis) { kotakKilat.value = kotak(aktif.value); kilat.value = { jenis, k: Date.now() }; clearTimeout(kilatTimer); kilatTimer = setTimeout(() => (kilat.value = null), 750) }
 function toggleMute() { muted.value = !muted.value; els.value.forEach((v) => v && (v.muted = muted.value)); tampilKilat(muted.value ? 'bisu' : 'suara') }
 const REAL = import.meta.env.VITE_REAL_API !== '0'
 const toast = ref('')
@@ -127,13 +135,13 @@ async function layarPenuh(i) {
   } catch (e) { /* peramban menolak: abaikan */ }
 }
 // Video aktif dijeda (pengguna, atau peramban menolak memutar): tampilkan tombol putar. Video yang dijeda karena digulir pergi diabaikan.
-function jedaOleh(i) { const el = els.value[i]; if (i === aktif.value && el && !el.ended && items.value[i]) items.value[i].ditahan = true }
+function jedaOleh(i) { const el = els.value[i]; if (i === aktif.value && el && !el.ended && items.value[i]) { items.value[i].kotak = kotak(i); items.value[i].ditahan = true } }
 // Ketuk video: jeda (tombol putar besar tetap tampil) atau putar lagi (ikon kilat sebentar).
 function tap(i) {
   const el = els.value[i]
   if (!el) return
   if (el.paused) { putar(i); if (items.value[i]) items.value[i].ditahan = false; tampilKilat('putar') }
-  else { el.pause(); if (items.value[i]) items.value[i].ditahan = true }
+  else { if (items.value[i]) items.value[i].kotak = kotak(i); el.pause(); if (items.value[i]) items.value[i].ditahan = true }
 }
 
 onMounted(async () => {
@@ -169,7 +177,7 @@ onBeforeUnmount(() => { clearTimeout(kilatTimer); io && io.disconnect(); els.val
             </div>
           </div>
           <Transition name="jeda">
-            <div v-if="v.ditahan && aktif === i" class="absolute inset-0 flex items-center justify-center pointer-events-none" style="background: rgba(0, 0, 0, 0.18)">
+            <div v-if="v.ditahan && aktif === i" class="absolute inset-x-0 flex items-center justify-center pointer-events-none" :style="{ background: 'rgba(0, 0, 0, 0.18)', ...(v.kotak ? { top: v.kotak.t + 'px', height: v.kotak.h + 'px' } : { top: 0, bottom: 0 }) }">
               <button data-t="putar" aria-label="Putar video" class="jeda-tombol pointer-events-auto w-[76px] h-[76px] rounded-full flex items-center justify-center active:scale-90 transition-transform" @click="tap(i)">
                 <svg viewBox="0 0 24 24" width="36" height="36" fill="#fff" aria-hidden="true" style="margin-left: 4px"><path d="M8 5v14l11-7z" /></svg>
               </button>
@@ -198,7 +206,7 @@ onBeforeUnmount(() => { clearTimeout(kilatTimer); io && io.disconnect(); els.val
           </button>
 
           <!-- ikon kilat di tengah: putar / suara -->
-          <div v-if="kilat" :key="kilat.k" class="kilat absolute inset-0 flex items-center justify-center">
+          <div v-if="kilat" :key="kilat.k" class="kilat absolute inset-x-0 flex items-center justify-center" :style="kotakKilat ? { top: kotakKilat.vt + 'px', height: kotakKilat.h + 'px' } : { top: 0, bottom: 0 }">
             <span class="kilat-ikon w-[84px] h-[84px] rounded-full flex items-center justify-center text-white">
               <svg v-if="kilat.jenis === 'putar'" viewBox="0 0 24 24" width="38" height="38" fill="#fff" aria-hidden="true" style="margin-left: 4px"><path d="M8 5v14l11-7z" /></svg>
               <Icon v-else :name="kilat.jenis === 'bisu' ? 'volumeX' : 'volume2'" style="width: 38px; height: 38px; stroke-width: 2" />
