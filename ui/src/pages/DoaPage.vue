@@ -81,8 +81,8 @@ const programs = data.campaigns.slice(0, 9)
               </div>
               <button type="button" :disabled="d.mine >= MAX_AMIN" :aria-label="d.mine >= MAX_AMIN ? t('doa.aminCappedAria') : t('doa.aminAria')" class="amin-btn mt-2 w-full flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 transition-all relative overflow-visible"
                 :style="{ background: d.mine >= MAX_AMIN ? '#f3f4f6' : 'linear-gradient(135deg, var(--lime) 0%, var(--lime-dark) 100%)', border: d.mine >= MAX_AMIN ? '1px solid #e5e7eb' : '1px solid var(--lime-dark)', cursor: d.mine >= MAX_AMIN ? 'not-allowed' : 'pointer', opacity: d.mine >= MAX_AMIN ? 0.7 : 1 }" @click="amin(d, n, $event)">
-                <Icon name="handHeart" class="w-3.5 h-3.5" :style="{ color: d.mine >= MAX_AMIN ? '#9ca3af' : '#1a1a1a' }" />
-                <span :style="{ fontSize: '10px', fontWeight: 700, color: d.mine >= MAX_AMIN ? '#9ca3af' : '#1a1a1a' }">{{ d.mine >= MAX_AMIN ? t('doa.aminDone') : t('doa.amin') }} · {{ d.amin }}</span>
+                <Icon name="handHeart" class="w-3.5 h-3.5" :style="{ color: d.mine >= MAX_AMIN ? '#9ca3af' : '#fff' }" />
+                <span :style="{ fontSize: '10px', fontWeight: 700, color: d.mine >= MAX_AMIN ? '#9ca3af' : '#fff' }">{{ d.mine >= MAX_AMIN ? t('doa.aminDone') : t('doa.amin') }} · {{ d.amin }}</span>
               </button>
             </div>
           </div>

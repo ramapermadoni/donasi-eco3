@@ -246,10 +246,10 @@ async function submit(payload) {
         </div>
       </div>
 
-      <!-- sticky CTA -->
-      <div class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t" style="box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06)">
-        <div class="max-w-[480px] mx-auto px-4 py-3">
-          <button class="w-full py-4 rounded-2xl text-white font-bold text-[15px] transition-all active:scale-[0.98]" style="background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%); box-shadow: 0 6px 24px color-mix(in srgb, var(--lime) 35%, transparent)" @click="sheet = true">{{ t('campaignDetail.donateNow') }}</button>
+      <!-- CTA mengambang (seperti bar navigasi bawah: tanpa latar putih) -->
+      <div class="fixed bottom-0 left-0 right-0 z-30 px-3 pb-3 pt-2 pointer-events-none" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px))">
+        <div class="max-w-[448px] mx-auto">
+          <button class="pointer-events-auto w-full h-14 rounded-full text-white font-bold text-[15px] transition-all active:scale-[0.98]" style="background: linear-gradient(135deg, var(--lime-dark) 0%, var(--lime) 100%); box-shadow: 0 8px 28px color-mix(in srgb, var(--lime-dark) 45%, transparent), 0 2px 8px rgba(0, 0, 0, 0.12)" @click="sheet = true">{{ t('campaignDetail.donateNow') }}</button>
         </div>
       </div>
 

@@ -153,7 +153,7 @@ function watchVideo(e) {
         </div>
         <a :href="lp(`/video?v=${video.id}`)" class="mt-4 flex items-center justify-center gap-2 rounded-xl py-3 active:scale-[0.98] transition-transform"
           :style="{ background: GRAD, boxShadow: GLOW, fontSize: '14px', fontWeight: 800, color: '#fff' }" @click="watchVideo">
-          <Icon name="play" class="w-4 h-4" style="fill:#1a1a1a" /> {{ t('doa.videoCta') }}
+          <Icon name="play" class="w-4 h-4" style="fill:#fff" /> {{ t('doa.videoCta') }}
         </a>
       </template>
 
@@ -192,8 +192,8 @@ function watchVideo(e) {
                 </span>
                 <button type="button" :disabled="busy" :aria-label="t('doa.aminAria')" class="amin-pop-btn flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 transition-all relative overflow-visible"
                   :style="{ background: GRAD, border: '1px solid var(--lime-dark)', cursor: busy ? 'default' : 'pointer', opacity: busy ? .85 : 1, boxShadow: GLOW }" @click="aamiin(cur, $event)">
-                  <Icon name="handHeart" class="w-4 h-4" style="color:#1a1a1a" />
-                  <span style="font-size:14px;font-weight:800;color:#1a1a1a;letter-spacing:.01em">{{ t('doa.aminDone') }}</span>
+                  <Icon name="handHeart" class="w-4 h-4" style="color:#fff" />
+                  <span style="font-size:14px;font-weight:800;color:#fff;letter-spacing:.01em">{{ t('doa.aminDone') }}</span>
                 </button>
               </div>
             </div>

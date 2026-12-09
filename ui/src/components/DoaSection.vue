@@ -75,8 +75,8 @@ onMounted(async () => {
           <button type="button" :disabled="(amins[d.id] || 0) >= cap" class="mt-2 w-full flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 transition-all relative overflow-visible"
             :style="(amins[d.id] || 0) >= cap ? 'background:#f3f4f6;border:1px solid #e5e7eb;cursor:not-allowed;opacity:.7' : 'background:linear-gradient(135deg, var(--lime) 0%, var(--lime-dark) 100%);border:1px solid var(--lime-dark);cursor:pointer'"
             @click="amin(d)">
-            <Icon name="handHeart" class="w-3.5 h-3.5" :style="{ color: (amins[d.id] || 0) >= cap ? '#9ca3af' : '#1a1a1a' }" />
-            <span :style="'font-size:10px;font-weight:700;color:' + ((amins[d.id] || 0) >= cap ? '#9ca3af' : '#1a1a1a')">{{ (amins[d.id] || 0) >= cap ? t('doa.aminDone') : t('doa.amin') }} · {{ d.amin }}</span>
+            <Icon name="handHeart" class="w-3.5 h-3.5" :style="{ color: (amins[d.id] || 0) >= cap ? '#9ca3af' : '#fff' }" />
+            <span :style="'font-size:10px;font-weight:700;color:' + ((amins[d.id] || 0) >= cap ? '#9ca3af' : '#fff')">{{ (amins[d.id] || 0) >= cap ? t('doa.aminDone') : t('doa.amin') }} · {{ d.amin }}</span>
           </button>
         </div>
       </div>
