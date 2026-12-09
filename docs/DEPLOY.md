@@ -72,3 +72,15 @@ Gambar PNG/JPG/BMP/TIFF yang diunggah ke DocType konten otomatis menjadi WebP (m
 
 ## Pembaruan
 Ambil perubahan app, `bench --site SITE migrate`, `bench restart` (Docker: rebuild image, `docker compose up -d`, `docker compose restart frontend`). Patch di `patches.txt` berjalan otomatis saat migrate. Cadangkan DB sebelum migrate.
+
+## Penyedia pembayaran (Midtrans / Xendit)
+
+Pilih di **Pengaturan Donasi > Pembayaran > Penyedia pembayaran**; bagian isian muncul sesuai pilihan.
+
+- **Midtrans**: server key (boleh kosong bila `midtrans_server_key` ada di site_config), client key, mode produksi. Webhook: `/api/method/donasionline.api.payment.webhook` (tanda tangan SHA-512).
+- **Xendit**: Secret API key (`xnd_development_…` = test, `xnd_production_…` = produksi; mode mengikuti awalan) dan Callback verification token (Dashboard > Settings > Developers). Isi URL webhook **Invoice** di dashboard Xendit: `https://<domain>/api/method/donasionline.api.payment.webhook_xendit`. Webhook dicek lewat header `x-callback-token`, dan status lunas dikonfirmasi ulang ke API Xendit sebelum dipercaya.
+- **Simulator**: tanpa uang sungguhan; tombol simulasi lunas hanya ada di mode non-produksi.
+- Kosong = perilaku lama (Midtrans bila `midtrans_enabled` di site_config, selain itu Simulator).
+- Tanpa URL publik, status tetap terbarui lewat pengecekan berkala saat donor membuka halaman donasi.
+- Xendit memakai halaman bayar Xendit (Invoice v2); kanal dibatasi sesuai metode yang dipilih donor bila ada padanannya (QRIS, BNI, BRI, Permata, BSI, Mandiri, ShopeePay), selain itu semua kanal tampil. GoPay tidak ada di Xendit.
+- Kode Xendit baru diuji dengan respons tiruan; belum dicoba ke sandbox nyata (menunggu key test).

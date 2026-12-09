@@ -80,6 +80,7 @@ ENDPOINTS = [
 	("GET", "(baru) payment/instruksi", "payment.instructions", True, "test_konten_publik", ""),
 	("GET", "(baru) video", "content.video_list", True, "test_konten_publik", ""),
 	("POST", "(baru) webhook gateway", "payment.webhook", True, "test_donasi_pembayaran_webhook_paid", "tanda tangan SHA-512 wajib; tanpa kunci = ditolak"),
+	("POST", "(baru) webhook Xendit", "payment.webhook_xendit", True, "test_donasi_pembayaran_webhook_paid", "header x-callback-token wajib; lunas dikonfirmasi ke API Xendit (tes: tests/test_xendit.py)"),
 	("POST", "(baru) simulate_paid", "payment.simulate_paid", False, "test_donasi_pembayaran_webhook_paid", "hanya Petugas/System Manager"),
 ]
 

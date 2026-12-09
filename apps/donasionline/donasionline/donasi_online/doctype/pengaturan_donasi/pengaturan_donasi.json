@@ -13,6 +13,15 @@
   "h_infak",
   "cost_center_operasional",
   "serve_ui",
+  "sec_pembayaran",
+  "payment_gateway",
+  "sec_midtrans",
+  "midtrans_server_key",
+  "midtrans_client_key",
+  "midtrans_production",
+  "sec_xendit",
+  "xendit_secret_key",
+  "xendit_callback_token",
   "sec_otp",
   "otp_channel",
   "otp_message",
@@ -196,6 +205,59 @@
    "label": "Konten contoh sudah dibersihkan (UI memakai konten dari server)",
    "default": "0",
    "description": "Diisi otomatis oleh perintah bersihkan. Bila dicentang: UI membaca kampanye/mitra/video/banner dari server dan impor snapshot tidak lagi membuat konten contoh."
+  },
+  {
+   "fieldname": "sec_pembayaran",
+   "fieldtype": "Section Break",
+   "label": "Pembayaran (pilih penyedia)"
+  },
+  {
+   "fieldname": "payment_gateway",
+   "fieldtype": "Select",
+   "label": "Penyedia pembayaran",
+   "options": "\nSimulator\nMidtrans\nXendit",
+   "description": "Pilih satu, lalu isi pengaturannya di bawah. Kosong = ikuti site_config (Midtrans bila midtrans_enabled, selain itu Simulator). Simulator tidak menerima uang sungguhan."
+  },
+  {
+   "fieldname": "sec_midtrans",
+   "fieldtype": "Section Break",
+   "label": "Midtrans",
+   "depends_on": "eval:doc.payment_gateway=='Midtrans'"
+  },
+  {
+   "fieldname": "midtrans_server_key",
+   "fieldtype": "Password",
+   "label": "Server key",
+   "description": "Kosong = pakai midtrans_server_key di site_config."
+  },
+  {
+   "fieldname": "midtrans_client_key",
+   "fieldtype": "Data",
+   "label": "Client key (publik)"
+  },
+  {
+   "fieldname": "midtrans_production",
+   "fieldtype": "Check",
+   "label": "Mode produksi",
+   "description": "Mati = sandbox."
+  },
+  {
+   "fieldname": "sec_xendit",
+   "fieldtype": "Section Break",
+   "label": "Xendit",
+   "depends_on": "eval:doc.payment_gateway=='Xendit'"
+  },
+  {
+   "fieldname": "xendit_secret_key",
+   "fieldtype": "Password",
+   "label": "Secret API key",
+   "description": "Dashboard Xendit > Settings > Developers > API keys. Berawalan xnd_development_ (test) atau xnd_production_ (produksi); mode mengikuti awalan ini."
+  },
+  {
+   "fieldname": "xendit_callback_token",
+   "fieldtype": "Password",
+   "label": "Callback verification token",
+   "description": "Dashboard Xendit > Settings > Developers > Webhooks. Isi URL webhook invoice di dashboard dengan: https://<domain-anda>/api/method/donasionline.api.payment.webhook_xendit"
   }
  ],
  "permissions": [
@@ -236,6 +298,6 @@
  "states": [],
  "links": [],
  "issingle": 1,
- "modified": "2026-11-22 10:00:00.000000",
+ "modified": "2026-12-09 20:00:00.000000",
  "creation": "2026-11-22 10:00:00.000000"
 }

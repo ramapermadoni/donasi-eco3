@@ -32,7 +32,7 @@ def instructions(code):
 @frappe.whitelist(allow_guest=True)
 def snap_config():
 	"""Hanya kunci klien publik. JANGAN pernah mengirim server key."""
-	return {"clientKey": frappe.local.conf.get("midtrans_client_key") or "", "isProduction": bool(frappe.local.conf.get("midtrans_production"))}
+	return {"clientKey": gateway.client_key() if gateway.provider() == "midtrans" else "", "isProduction": gateway.midtrans_produksi()}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -100,6 +100,33 @@ def webhook(order_id=None, status_code=None, gross_amount=None, signature_key=No
 	return {"ok": True, **_apply_status(pr, new, gross_amount)}
 
 
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def webhook_xendit(external_id=None, status=None, amount=None, **_ignored):
+	"""Notifikasi invoice Xendit. Xendit tidak menandatangani isi: keaslian dicek dari header x-callback-token (token dashboard); tanpa token
+	terkonfigurasi semua ditolak. Status juga diverifikasi ulang ke API Xendit (kunci server) sebelum dipercaya. Idempoten."""
+	import secrets
+
+	token = gateway.xendit_token()
+	if not token:
+		frappe.throw(_("Webhook tidak dikonfigurasi"), frappe.PermissionError)
+	kirim = frappe.get_request_header("x-callback-token") or ""
+	if not secrets.compare_digest(token, kirim):
+		frappe.throw(_("Token tidak valid"), frappe.PermissionError)
+	pr_name = frappe.db.get_value("Permintaan Pembayaran", {"order_id": external_id}) if external_id else None
+	if not pr_name:
+		return {"ok": True, "ignored": True}  # mis. uji webhook dari dashboard: jawab 200 agar tidak diulang
+	new = gateway.XENDIT_STATUS.get(str(status or "").upper())
+	if not new:
+		return {"ok": True, "ignored": True}
+	pr = frappe.get_doc("Permintaan Pembayaran", pr_name)
+	if new == "paid":  # jangan menandai lunas hanya dari isi webhook: konfirmasi ke Xendit
+		res = gateway.fetch_status(external_id, "xendit")
+		if not res or res[0] != "paid":
+			return {"ok": True, "ignored": True}
+		amount = res[1]
+	return {"ok": True, **_apply_status(pr, new, amount)}
+
+
 def _apply_status(pr, new, gross_amount=None):
 	"""Status hanya boleh maju: pending -> paid|failed|expired; paid final."""
 	d = frappe.get_doc("Donation", pr.donation)
@@ -121,8 +148,8 @@ def _apply_status(pr, new, gross_amount=None):
 
 
 def simulasi_diizinkan():
-	"""Tidak pernah di mode produksi (site_config midtrans_production)."""
-	return not frappe.local.conf.get("midtrans_production")
+	"""Tidak pernah di mode produksi (penyedia aktif: Midtrans produksi / kunci Xendit xnd_production_)."""
+	return not gateway.produksi()
 
 
 def simulasikan(d):

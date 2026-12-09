@@ -1,7 +1,9 @@
-"""Adapter gateway pembayaran. Bawaan: SIMULATOR. Midtrans (Core API + Snap) aktif bila site_config midtrans_enabled=1 dan midtrans_server_key terisi.
-Kode Midtrans ditulis dari dokumentasi dan diuji dengan respons tiruan; BELUM dicoba ke sandbox nyata (tunggu kunci).
+"""Adapter gateway pembayaran. Admin memilih penyedia di Pengaturan Donasi > Pembayaran: Simulator, Midtrans, atau Xendit.
+Pengaturan kosong = perilaku lama (Midtrans bila site_config midtrans_enabled=1 dan kuncinya ada, selain itu Simulator).
+Kunci: field Password Pengaturan Donasi; Midtrans juga boleh dari site_config (midtrans_server_key) sebagai cadangan.
+Midtrans (Core API + Snap) dan Xendit (Invoice) ditulis dari dokumentasi dan diuji dengan respons tiruan; BELUM dicoba ke sandbox nyata (tunggu kunci).
 
-Aturan: kunci server hanya di site_config (midtrans_server_key); klien hanya clientKey publik.
+Aturan: kunci server tidak pernah dikirim ke klien dan tidak masuk log/pesan galat; klien hanya clientKey publik (Midtrans).
 """
 import hashlib
 import secrets
@@ -10,8 +12,51 @@ import frappe
 from frappe import _
 
 
+def _ps():
+	return frappe.get_cached_doc("Pengaturan Donasi")
+
+
+def _pw(field):
+	try:
+		return _ps().get_password(field, raise_exception=False) or None
+	except Exception:
+		return None
+
+
 def server_key():
-	return frappe.local.conf.get("midtrans_server_key")
+	"""Server key Midtrans: Pengaturan Donasi dulu, lalu site_config."""
+	return _pw("midtrans_server_key") or frappe.local.conf.get("midtrans_server_key")
+
+
+def client_key():
+	return _ps().get("midtrans_client_key") or frappe.local.conf.get("midtrans_client_key") or ""
+
+
+def midtrans_produksi():
+	return bool(_ps().get("midtrans_production") or frappe.local.conf.get("midtrans_production"))
+
+
+def xendit_key():
+	return _pw("xendit_secret_key")
+
+
+def xendit_token():
+	return _pw("xendit_callback_token")
+
+
+def provider():
+	"""'simulator' | 'midtrans' | 'xendit'. Pilihan eksplisit di Pengaturan Donasi menang; kosong = ikut site_config (perilaku lama)."""
+	sel = (_ps().get("payment_gateway") or "").lower()
+	if sel in ("simulator", "midtrans", "xendit"):
+		return sel
+	return "midtrans" if frappe.local.conf.get("midtrans_enabled") and server_key() else "simulator"
+
+
+def produksi():
+	"""True bila penyedia aktif berada di mode produksi (simulasi lunas dilarang)."""
+	if provider() == "xendit":
+		return (xendit_key() or "").startswith("xnd_production")
+	return midtrans_produksi()
 
 
 def signature(order_id, status_code, gross_amount, key):
@@ -32,11 +77,12 @@ class GatewayError(Exception):
 
 
 def enabled():
-	return bool(frappe.local.conf.get("midtrans_enabled") and server_key())
+	"""Midtrans aktif (penyedia terpilih dan kuncinya ada)."""
+	return provider() == "midtrans" and bool(server_key())
 
 
 def _urls():
-	return PRODUCTION if frappe.local.conf.get("midtrans_production") else SANDBOX
+	return PRODUCTION if midtrans_produksi() else SANDBOX
 
 
 def _call(method, url, body=None):
@@ -58,7 +104,9 @@ def _customer(donor):
 
 
 def charge(order_id, method, amount, donor=None):
-	"""Kembalikan field Permintaan Pembayaran. Midtrans bila aktif, selain itu simulator."""
+	"""Kembalikan field Permintaan Pembayaran sesuai penyedia terpilih (Xendit, Midtrans, atau simulator)."""
+	if provider() == "xendit":
+		return _charge_xendit(order_id, method, int(amount), donor)
 	if enabled():
 		return _charge_midtrans(order_id, method, int(amount), donor)
 	typ = method.method_type
@@ -109,8 +157,64 @@ def _charge_midtrans(order_id, method, amount, donor):
 	return out
 
 
-def fetch_status(order_id):
-	"""Status transaksi dari Midtrans (terautentikasi server key, jadi dipercaya). Kembalikan (status_internal|None, gross_amount) atau None."""
+# --- Xendit (Invoice API v2: halaman bayar Xendit; pembayar memilih/diarahkan ke metode di sana) ---------------------------
+XENDIT_API = "https://api.xendit.co"
+XENDIT_STATUS = {"PAID": "paid", "SETTLED": "paid", "EXPIRED": "expired"}
+# kode Metode Pembayaran -> kanal invoice Xendit. Tanpa pemetaan (mis. gopay) = semua kanal ditampilkan.
+XENDIT_CHANNEL = {"qris": ["QRIS"], "bni_va": ["BNI"], "bri_va": ["BRI"], "permata_va": ["PERMATA"], "bsi_va": ["BSI"], "mandiri_va": ["MANDIRI"], "shopeepay": ["SHOPEEPAY"]}
+
+
+def _xcall(method, path, body=None, params=None):
+	import requests
+
+	r = requests.request(method, XENDIT_API + path, json=body, params=params, auth=(xendit_key() or "", ""), headers={"Accept": "application/json"}, timeout=TIMEOUT)
+	try:
+		j = r.json()
+	except ValueError:
+		raise GatewayError(f"respons bukan JSON (HTTP {r.status_code})")
+	if r.status_code >= 400:
+		j = j if isinstance(j, dict) else {}
+		raise GatewayError(f"Xendit {r.status_code}: {str(j.get('error_code', ''))[:40]} {str(j.get('message', ''))[:100]}")
+	return j
+
+
+def _charge_xendit(order_id, method, amount, donor):
+	if not xendit_key():
+		frappe.throw(_("Pembayaran belum bisa dibuat. Coba lagi atau pilih metode lain."), frappe.ValidationError)
+	body = {"external_id": order_id, "amount": amount, "currency": "IDR", "description": "Donasi", "invoice_duration": EXPIRY_MIN * 60}
+	url = frappe.utils.get_url(f"/donasi/{order_id.rsplit('-', 1)[0]}")
+	if url.startswith("https://"):  # Xendit menolak URL pengalihan non-https
+		body["success_redirect_url"] = url
+	kanal = XENDIT_CHANNEL.get(method.code)
+	try:
+		try:
+			j = _xcall("POST", "/v2/invoices", {**body, **({"payment_methods": kanal} if kanal else {})})
+		except GatewayError as e:
+			if not kanal or " 400" not in str(e):
+				raise
+			j = _xcall("POST", "/v2/invoices", body)  # kanal ditolak akun ini: tampilkan semua kanal
+	except (GatewayError, OSError) as e:
+		frappe.logger("donasionline").error("Xendit charge gagal (%s): %s", method.code, type(e).__name__ + ": " + str(e)[:150])
+		frappe.throw(_("Pembayaran belum bisa dibuat. Coba lagi atau pilih metode lain."), frappe.ValidationError)
+	if not j.get("invoice_url"):
+		frappe.throw(_("Pembayaran belum bisa dibuat. Coba lagi atau pilih metode lain."), frappe.ValidationError)
+	return {"gateway": "xendit", "simulated": 0, "payment_type": "redirect", "redirect_url": j["invoice_url"], "raw_response": frappe.as_json({k: j.get(k) for k in ("id", "status", "expiry_date", "invoice_url")})[:4000]}
+
+
+def fetch_status(order_id, gateway=None):
+	"""Status transaksi dari penyedia (terautentikasi kunci server, jadi dipercaya). `gateway` = penyedia permintaan itu ('midtrans'/'xendit').
+	Kembalikan (status_internal|None, jumlah) atau None."""
+	if (gateway or provider()) == "xendit":
+		if not xendit_key():
+			return None
+		try:
+			rows = _xcall("GET", "/v2/invoices", params={"external_id": order_id})
+		except (GatewayError, OSError):
+			return None
+		j = rows[0] if isinstance(rows, list) and rows else None
+		if not j:
+			return None
+		return XENDIT_STATUS.get(str(j.get("status", "")).upper()), j.get("amount")
 	if not enabled():
 		return None
 	try:
