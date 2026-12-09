@@ -249,7 +249,8 @@ def _pcall(method, path, token=None, body=None):
 		raise GatewayError(f"respons bukan JSON (HTTP {r.status_code})")
 	if r.status_code >= 400 or (isinstance(j, dict) and j.get("code") not in (None, "00")):
 		j = j if isinstance(j, dict) else {}
-		raise GatewayError(f"Pivot {r.status_code}/{str(j.get('code', ''))[:10]}: {str(j.get('message', ''))[:100]}")
+		rinci = j.get("errors") or j.get("details") or j.get("data")
+		raise GatewayError(f"Pivot {r.status_code}/{str(j.get('code', ''))[:40]}: {str(j.get('message', ''))[:200]}" + (f" | {str(rinci)[:300]}" if rinci else ""))
 	return j
 
 

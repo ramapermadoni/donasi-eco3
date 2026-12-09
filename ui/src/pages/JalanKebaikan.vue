@@ -1,6 +1,7 @@
 <script setup>
 import { rpSp, localPhone } from '../utils/format'
 import { lp, t } from '../i18n'
+import { tampilkanPesan } from '../dialog'
 import { ref, computed, watch } from 'vue'
 import payment from '../data/payment.json'
 import { logo, minFor, groupMethods } from '../utils/payment'
@@ -71,7 +72,7 @@ function submit() {
   if (total.value < min) { err.value = `Metode ini minimal ${rupiah(min)}. Tambah jumlah voucher, atau pilih QRIS/e-wallet.`; return }
   confirm.value = true
 }
-function go() { confirm.value = false; alert('Demo: belum terhubung backend.') }
+function go() { confirm.value = false; tampilkanPesan({ tipe: 'info', judul: 'Demo', pesan: 'Belum terhubung backend.' }) }
 const inp = 'w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#005399]'
 const lbl = 'block text-sm font-medium text-gray-700 mb-1.5'
 </script>

@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import BottomNav from '../components/BottomNav.vue'
 import { useMetode } from '../composables/useMetode'
+import { tampilkanPesan } from '../dialog'
 import { packages, animalLabel } from '../data/qurban'
 import { auth } from '../auth'
 
@@ -31,7 +32,7 @@ function pay() {
   if (names.some((n) => !n.trim())) return (err.value = 'Nama pekurban wajib diisi')
   if (!method.value) return (err.value = 'Pilih metode pembayaran')
   if (methodErr.value) return (err.value = methodErr.value)
-  alert(`Pesanan qurban ${rupiah(total.value)} dicatat (demo, belum terhubung backend pembayaran).`)
+  tampilkanPesan({ tipe: 'info', judul: 'Demo', pesan: `Pesanan qurban ${rupiah(total.value)} dicatat (demo, belum terhubung backend pembayaran).` })
 }
 </script>
 

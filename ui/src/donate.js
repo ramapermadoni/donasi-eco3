@@ -2,6 +2,8 @@ import { ref } from 'vue'
 import router from './router'
 import { apiHeaders, lp } from './i18n'
 import { postJson } from './utils/net'
+import { tampilkanPesan } from './dialog'
+import { isEn } from './i18n'
 
 export const submitting = ref(false)
 
@@ -31,8 +33,8 @@ async function post(path, body, slug) {
 // bila terisi body ditambah {event_slug}. Beranda (ShadaqaPage) tidak mengirimnya. Di tiruan: field opsional `details[slug].eventSlug` di data/sedekah.js (Frappe: campaign.event).
 // tetap: {id, title} untuk kampanye sistem (zakat/wakaf) yang tidak ada di daftar campaign biasa.
 export async function donate(payload, slug, eventSlug = null, tetap = null) {
-  if (!payload.method_code) { alert('Pilih metode pembayaran dulu.'); return }
-  if (!REAL) { alert('Mode demo: donasi tidak dikirim.'); return }
+  if (!payload.method_code) { await tampilkanPesan({ tipe: 'peringatan', judul: isEn.value ? 'Choose a payment method' : 'Pilih metode pembayaran', pesan: isEn.value ? 'Please choose how you want to pay first.' : 'Pilih dulu cara pembayarannya.' }); return }
+  if (!REAL) { await tampilkanPesan({ tipe: 'info', judul: 'Mode demo', pesan: 'Donasi tidak dikirim.' }); return }
   submitting.value = true
   try {
     const campaign_id = tetap?.id || (await campaignId(slug))
@@ -48,7 +50,7 @@ export async function donate(payload, slug, eventSlug = null, tetap = null) {
     }, slug)
     router.push(lp('/donasi/' + donation_id))
   } catch (e) {
-    alert(e.message)
+    await tampilkanPesan({ tipe: 'galat', judul: isEn.value ? 'Could not continue' : 'Donasi belum bisa dilanjutkan', pesan: e.message })
   } finally {
     submitting.value = false
   }
