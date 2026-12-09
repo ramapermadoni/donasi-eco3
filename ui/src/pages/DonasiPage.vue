@@ -214,6 +214,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearTimeout(tCopy) })
             <div>
               <p style="font-size: 11px; color: #9ca3af; font-weight: 500">Total Pembayaran</p>
               <p style="font-size: 26px; margin-top: 4px"><span style="font-weight: 800; color: #1a1a1a">{{ amt.head }}<span style="color: #005399">{{ amt.tail }}</span></span></p>
+              <p v-if="d.biaya_layanan > 0" style="font-size: 11px; color: #6b7280; margin-top: 2px">{{ rp(d.amount) }} {{ isEn ? 'donation' : 'donasi' }} + {{ rp(d.biaya_layanan) }} {{ isEn ? 'service fee' : 'biaya layanan' }}</p>
               <p v-if="!d.upsell_breakdown" style="font-size: 10px; color: #9ca3af; margin-top: 2px">{{ t('instruksiBayar.payExactAmount') }}</p>
               <p v-else style="font-size: 10px; color: #9ca3af; margin-top: 2px">{{ rp(d.upsell_breakdown.main_amount) }} + {{ rp(d.upsell_breakdown.upsell_amount) }} {{ d.upsell_breakdown.upsell_label }}</p>
             </div>
