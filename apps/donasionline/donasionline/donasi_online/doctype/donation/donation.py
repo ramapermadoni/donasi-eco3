@@ -44,8 +44,20 @@ class Donation(Document):
 		try:
 			journals.post_receipt(self.name)
 			journals.post_amil(self.name)
+			biaya = self._biaya_ditanggung_lembaga()
+			if biaya > 0:
+				journals.post_fee(self.name, biaya)
 		except journals.PostingBlocked as e:
 			frappe.msgprint(str(e), indicator="orange", alert=True)
+
+	def _biaya_ditanggung_lembaga(self):
+		"""Pivot dengan split: bila LEMBAGA menanggung biaya (donor membayar nominal saja), split (fee Pivot + biaya pindah dana + biaya platform)
+		dipotong dari dana lembaga -> beban fee (E4, ke Dana Amil). Bila DONOR menanggung (biaya_layanan > 0), lembaga menerima nominal utuh -> tidak ada beban.
+		PROVISIONAL: perlakuan ini belum disetujui akuntan."""
+		gw = frappe.db.get_value("Permintaan Pembayaran", {"donation": self.name, "status": "paid"}, "gateway")
+		if gw != "pivot" or (self.biaya_layanan or 0) > 0:
+			return 0
+		return self.split_amount or 0
 
 	def _after_paid(self):
 		"""Agregat donor/mitra dan streak Rutin; idempoten (dihitung ulang dari Donation Paid)."""

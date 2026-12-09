@@ -72,7 +72,7 @@ def create(donation_id, payment_method, **_ignored):
 		if rinci:  # Pivot: simpan total yang harus dibayar + rincian split pada donasi
 			frappe.db.set_value("Donation", d.name, {"total_bayar": rinci["total"], "biaya_layanan": rinci["biaya_donor"], "split_amount": rinci["split"]})
 		pr = frappe.get_doc({"doctype": "Permintaan Pembayaran", "donation": d.name, "order_id": oid, "payment_method": m.name, "status": "pending", "expires_at": d.expired_at, **data}).insert(ignore_permissions=True)
-		frappe.db.set_value("Donation", d.name, "payment_method", m.name)
+		frappe.db.set_value("Donation", d.name, {"payment_method": m.name, "gateway": "Midtrans" if data.get("gateway") == "midtrans" else "Lainnya"})  # akun clearing jurnal (Xendit/Pivot -> Lainnya)
 	total = frappe.db.get_value("Donation", d.name, "total_bayar") or d.amount
 	return {"totalBayar": total, "biayaLayanan": frappe.db.get_value("Donation", d.name, "biaya_layanan") or 0, "orderId": pr.order_id, "qrString": pr.qr_string, "qrImageUrl": pr.qr_code_url, "expiresAt": pr.expires_at, "vaNumber": pr.va_number, "redirectUrl": pr.redirect_url}
 

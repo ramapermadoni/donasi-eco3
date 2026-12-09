@@ -22,6 +22,19 @@ Semua aturan akuntansi berstatus **USULAN/PROVISIONAL** sampai akuntan/ahli syar
 ## Gerbang H.1 (di `journals.check_gate`)
 `posting_enabled`, model A (F1), jenis dana bukan wakaf/fidyah/qurban (blokir jurnal; donasi tetap tercatat), program wajib, kampanye wajib untuk infak terikat, jumlah > 0. Pelanggaran -> `PostingBlocked`; Donation tetap tercatat dan dapat diposting ulang setelah gerbang dibuka.
 
+## Pivot dengan split (PROVISIONAL, belum disetujui akuntan)
+
+Pivot memecah pembayaran: sebagian (split) langsung masuk ke akun utama perusahaan, sisanya ke akun lembaga. Perlakuan jurnal:
+
+| Siapa menanggung | Donor bayar | Split ke perusahaan | Jurnal di lembaga |
+|---|---|---|---|
+| Lembaga | nominal N | S = fee Pivot + biaya pindah dana (+ biaya platform bila ada) | E2 penerimaan bruto N; **E4**: beban fee S ke Dana Amil (`Donation.fee = split_amount`), clearing berkurang S. Memakai aturan E4 yang sama (ditahan bila saldo clearing AMIL kurang). |
+| Donor | N + B | B (menutup fee Pivot + biaya pindah dana) | E2 penerimaan bruto N. **Tidak ada beban**: B tidak pernah masuk kas lembaga (langsung ke perusahaan lewat split), jadi tidak perlu titipan 2-1340. |
+
+- Akun clearing Xendit/Pivot = `Lainnya` (`Donation.gateway` diisi saat metode dipilih).
+- Pemicu: `Donation.mark_paid` memanggil `post_fee` bila pembayaran Pivot dan lembaga yang menanggung.
+- Yang BELUM: pencatatan di sisi perusahaan (pendapatan biaya layanan, beban Pivot), settlement ke bank untuk Pivot, dan keputusan akuntan atas perlakuan fee dari Dana Amil untuk dana non-zakat/infak.
+
 ## Titik yang belum dihubungkan
 - Pemicu E4 (fee) dan E5 (settlement) dari data gateway/rekening koran: fungsi ada (`post_fee`, `settle`), belum ada penjadwal/impor yang memanggilnya.
 - Jenis dana kampanye hasil impor = `infak_bebas` (PROVISIONAL); pengelola harus menetapkan `infak_terikat` per kampanye yang memang terikat.

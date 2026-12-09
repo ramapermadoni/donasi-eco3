@@ -119,6 +119,36 @@ class TestMesinJurnal(IntegrationTestCase):
 		self.assertEqual(d.fee_status, "Ditahan")
 		self.assertEqual(J.balance(self.co, "1-1110", "AMIL"), before)  # tidak pernah negatif karena fee
 
+	def _pivot_lunas(self, amount, split, biaya_layanan):
+		d = mk(self.co, "infak_bebas", amount, gateway="Lainnya")
+		d.db_set({"split_amount": split, "biaya_layanan": biaya_layanan, "total_bayar": amount + biaya_layanan})
+		frappe.get_doc({"doctype": "Permintaan Pembayaran", "donation": d.name, "order_id": d.gateway_order_id + "-t", "payment_method": "qris", "status": "paid", "gateway": "pivot"}).insert(ignore_permissions=True, ignore_links=True)
+		d.reload()
+		d.mark_paid()
+		d.reload()
+		return d
+
+	def test_pivot_lembaga_menanggung_split_jadi_beban_fee(self):
+		"""PROVISIONAL: donor bayar nominal; split (fee Pivot + biaya pindah dana) dipotong dari dana -> beban fee ke Dana Amil (E4)."""
+		d = self._pivot_lunas(100000, 704, 0)
+		self.assertEqual(d.fee, 704)
+		self.assertEqual(d.fee_status, "Diposting")
+		self.assertTrue(d.je_fee)
+		rows = frappe.get_all("GL Entry", {"voucher_no": d.je_fee, "is_cancelled": 0}, ["account", "debit", "credit"])
+		self.assertEqual(sum(r.debit for r in rows), 704)
+		self.assertEqual(sum(r.credit for r in rows), 704)
+
+	def test_pivot_donor_menanggung_tidak_ada_beban(self):
+		"""Donor bayar nominal + biaya layanan; lembaga menerima nominal utuh -> tidak ada beban fee, penerimaan tetap sebesar nominal."""
+		d = self._pivot_lunas(100000, 1000, 1000)
+		self.assertFalse(d.je_fee)
+		self.assertEqual(d.fee or 0, 0)
+		self.assertEqual(sum(r.credit for r in frappe.get_all("GL Entry", {"voucher_no": d.je_receipt, "is_cancelled": 0}, ["credit"])), 100000)
+
+	def test_non_pivot_tidak_mengubah_perilaku(self):
+		d = self.paid("infak_bebas", 100000)
+		self.assertFalse(d.je_fee)
+
 	def test_contoh_settlement_dokumen(self):
 		"""G=100.000, h=12,5%, F=4.000 -> S_INFAK-TT=87.500, S_AMIL=8.500."""
 		d = self.paid("infak_bebas", 100000, gateway="Lainnya")
