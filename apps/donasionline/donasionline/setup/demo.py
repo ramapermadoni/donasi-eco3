@@ -193,8 +193,12 @@ def _konten(kamp, laporan=True):
 				"author": "Redaksi (contoh)", "is_sample": 1, "body_html": f"<p>{ringkas_}</p><p>Artikel ini contoh untuk demonstrasi; tulis isi aslimu di Desk.</p>",
 				"related": "\n".join(a[0] for a in ARTIKEL if a[0] != slug)[:300]}).insert(ignore_permissions=True)
 	for j in LAPORAN if laporan else []:
+		# Tautan nyata: PDF laporan contoh (/contoh/laporan/<bulan>.pdf, dari ui/public/contoh) dan daftar donatur situs (/donasi?tab=donatur)
+		url = {"url_laporan": f"/contoh/laporan/{j.rsplit(' ', 1)[-1].lower()}.pdf", "url_donatur": "/donasi?tab=donatur"}
 		if not _ada("Laporan Donasi", {"judul": j}):
-			frappe.get_doc({"doctype": "Laporan Donasi", "judul": j, "url_laporan": "https://contoh.invalid/laporan", "url_donatur": "https://contoh.invalid/donatur"}).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "Laporan Donasi", "judul": j, **url}).insert(ignore_permissions=True)
+		else:  # perbaiki entri lama yang tertaut ke alamat palsu (contoh.invalid)
+			frappe.db.set_value("Laporan Donasi", {"judul": j}, url)
 	for i, (g, alt, href) in enumerate(BANNER):
 		src = G + g + ".webp"
 		if not _ada("Banner", {"src": src}):
