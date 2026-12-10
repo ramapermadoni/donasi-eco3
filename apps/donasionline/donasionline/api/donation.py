@@ -27,6 +27,19 @@ def _wakaf_dibuka(c):
 	return bool(s.nazhir_terdaftar and (s.nazhir_no_bwi or "").strip())
 
 
+
+def program_kampanye(c):
+	"""Cost Center program untuk Donation. Kampanye tanpa program, atau program milik Company lain (mis. Company diganti setelah instal),
+	jatuh ke Cost Center "Umum" milik Company di Pengaturan Donasi; kampanye ikut diperbaiki."""
+	co = frappe.db.get_single_value("Pengaturan Donasi", "company")
+	if c.program and frappe.db.get_value("Cost Center", c.program, "company") == co:
+		return c.program
+	umum = frappe.db.get_value("Cost Center", {"company": co, "cost_center_name": "Umum", "is_group": 0})
+	if not umum:
+		frappe.throw(_("Cost Center program 'Umum' belum ada di Company {0}. Jalankan seed (bench execute donasionline.setup.seed.run).").format(co), frappe.ValidationError)
+	frappe.db.set_value("Kampanye Donasi", c.name, "program", umum, update_modified=False)
+	return umum
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=60)
 def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_anonymous=0, message=None, ref=None, currency="IDR",
@@ -47,6 +60,7 @@ def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_
 		frappe.throw(_("Kampanye tidak aktif"), frappe.ValidationError)
 	if c.fund_type == "wakaf" and not _wakaf_dibuka(c):
 		frappe.throw(_("Wakaf belum dibuka: belum ada nazhir terdaftar yang menerimanya."), frappe.ValidationError)
+	program = program_kampanye(c)
 	mitra = None
 	if ref and REF_RE.match(ref):
 		mitra = frappe.db.get_value("Mitra", {"slug": ref})  # abaikan bila tak dikenal (aturan handover 04 bag. 2)
@@ -62,7 +76,7 @@ def create(campaign_id=None, amount=None, donor_name=None, donor_phone=None, is_
 			"donor_name": (donor_name or "").strip()[:140] or "Hamba Allah", "donor_phone": norm_phone(donor_phone) if donor_phone else None,
 			"is_anonymous": 1 if str(is_anonymous).lower() in ("1", "true") else 0, "message": pesan,
 			"doa_disembunyikan": 1 if curiga else 0, "doa_disembunyikan_alasan": f"Otomatis: {curiga}" if curiga else None, "doa_disembunyikan_pada": now_datetime() if curiga else None,
-			"fund_type": c.fund_type, "program": c.program, "kampanye": c.name, "campaign_title": c.title or c.nama_kampanye,
+			"fund_type": c.fund_type, "program": program, "kampanye": c.name, "campaign_title": c.title or c.nama_kampanye,
 			"tanggung_biaya": 1 if str(tanggung_biaya).lower() in ("1", "true") else 0, "amount": amount, "currency": "IDR", "idr_equivalent": amount, "donation_type": "one_time" if type != "recurring" else "recurring",
 			"mitra": mitra, "ref": ref if mitra else None, "utm_source": lim(utm_source), "utm_medium": lim(utm_medium), "utm_campaign": lim(utm_campaign),
 			"utm_content": lim(utm_content), "utm_term": lim(utm_term), "event_slug": lim(event_slug),
