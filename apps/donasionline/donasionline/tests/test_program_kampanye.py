@@ -17,3 +17,13 @@ class TestProgramKampanye(IntegrationTestCase):
 			self.assertEqual(frappe.db.get_value("Kampanye Donasi", k, "program"), umum)
 		finally:
 			frappe.db.set_value("Kampanye Donasi", k, "program", awal)
+
+
+class TestSeedCompanyRename(IntegrationTestCase):
+	def test_seed_run_memakai_company_pengaturan(self):
+		from donasionline.setup import seed
+
+		co = frappe.db.get_single_value("Pengaturan Donasi", "company")
+		self.assertTrue(frappe.db.exists("Account", {"company": co, "account_number": "1-0000"}))
+		self.assertEqual(seed.run(), co)
+		self.assertEqual(frappe.db.count("Company", {"abbr": frappe.db.get_value("Company", co, "abbr")}), 1)

@@ -12,8 +12,14 @@ COMPANY_NAME = "Donasi Online"
 COMPANY_ABBR = "DON"
 
 
-def run(company=COMPANY_NAME, abbr=COMPANY_ABBR):
+def run(company=None, abbr=COMPANY_ABBR):
+	"""company kosong: pakai Company di Pengaturan Donasi (mis. hasil rename) bila sudah punya bagan akun donasi, bila tidak COMPANY_NAME."""
 	frappe.flags.in_install = True  # hindari proteksi setup wizard saat seed
+	if not company:
+		ada = frappe.db.get_single_value("Pengaturan Donasi", "company")
+		company = ada if ada and frappe.db.exists("Account", {"company": ada, "account_number": "1-0000"}) else COMPANY_NAME
+		if ada and company == ada:
+			abbr = frappe.db.get_value("Company", ada, "abbr")
 	company = ensure_company(company, abbr)
 	ensure_fiscal_year(company)
 	ensure_dana()
