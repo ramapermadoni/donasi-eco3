@@ -106,11 +106,24 @@ def _lalu(t):
 
 
 @frappe.whitelist(allow_guest=True)
-def teman(offset=0, limit=10):
-	"""Halaman Teman: donasi Paid terbaru semua kampanye. Nama disamarkan, tanpa pesan/nomor (privasi)."""
-	flt = {"status": "Paid"}
-	total = frappe.db.count("Donation", flt)
-	rows = frappe.get_all("Donation", flt, ["donor_name", "is_anonymous", "amount", "payment_method", "paid_at", "campaign_title"], order_by="paid_at desc", start=max(0, int(offset)), limit=min(int(limit), 50))
+def teman(offset=0, limit=10, bulan=None):
+	"""Halaman Teman: donasi Paid terbaru semua kampanye. Nama disamarkan, tanpa pesan/nomor (privasi).
+
+	bulan="YYYY-MM": hanya donasi yang dibayar pada bulan itu (dipakai tombol List Donatur di halaman Laporan)."""
+	from frappe.utils import add_months, get_first_day, getdate
+
+	filters = [["status", "=", "Paid"]]
+	if bulan:
+		try:
+			awal = get_first_day(getdate(f"{str(bulan)[:7]}-01"))
+		except Exception:
+			frappe.throw(_("Format bulan harus YYYY-MM"), frappe.ValidationError)
+		filters += [["paid_at", ">=", f"{awal} 00:00:00"], ["paid_at", "<", f"{add_months(awal, 1)} 00:00:00"]]
+	total = frappe.db.count("Donation", filters)
+	rows = frappe.get_all(
+		"Donation", filters=filters, fields=["donor_name", "is_anonymous", "amount", "payment_method", "paid_at", "campaign_title"],
+		order_by="paid_at desc", start=max(0, int(offset)), limit=min(int(limit), 50),
+	)
 	return {
 		"total": total,
 		"rows": [

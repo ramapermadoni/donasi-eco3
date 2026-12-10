@@ -282,7 +282,8 @@ const MODUL = [
 				id: "penyaluran", judul: "Penyaluran &amp; laporan", tags: "penyaluran laporan transparansi dokumentasi lokasi program laporan donasi",
 				isi: [
 					["p", "<b>Penyaluran</b> adalah berita dokumentasi pemakaian dana (judul, tanggal, lokasi, program, gambar, deskripsi, dan kampanye terkait). Ini bahan kepercayaan donatur, jadi rutin diisi."],
-					["p", "<b>Laporan Donasi</b> berisi tautan ke laporan lengkap (<b>URL Laporan</b>) dan daftar donatur (<b>URL Donatur</b>)."],
+					["p", "<b>Laporan Donasi</b> punya <b>URL Laporan</b> (tombol Laporan), <b>Periode</b> (tanggal berapa pun di bulan laporan), dan <b>URL Donatur</b> (opsional)."],
+					["ul", ["Isi <b>Periode</b> dan kosongkan URL Donatur: tombol <b>List Donatur</b> menampilkan donatur bulan itu (nama disamarkan) dalam bottom sheet.", "Isi <b>URL Donatur</b>: tombol membuka tautan itu (mis. Google Sheet).", "Kosong keduanya: tombol List Donatur tidak tampil."]],
 					["go", [["Penyaluran", "List|Penyaluran"], ["Laporan Donasi", "List|Laporan Donasi"]]],
 				],
 			},

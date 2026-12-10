@@ -4,6 +4,7 @@ import Icon from '../components/Icon.vue'
 import HeroKartu from '../components/HeroKartu.vue'
 import AppFooter from '../components/AppFooter.vue'
 import Paginasi from '../components/Paginasi.vue'
+import DonaturBulanSheet from '../components/DonaturBulanSheet.vue'
 import { useHalaman, useAnimasiTinggi } from '../composables/useHalaman'
 import { t } from '../i18n'
 
@@ -18,6 +19,9 @@ const pages = computed(() => Math.max(1, Math.ceil(total.value / PER)))
 const { halaman, go } = useHalaman({ tab: 'laporan', pages, kartu, onChange: () => muat() })
 useAnimasiTinggi(kartu, isi, () => reports.value)
 const openUrl = (u) => window.open(u, '_blank')
+// List Donatur: URL sendiri dibuka bila diisi; bila tidak, bottom sheet donatur bulan laporan (kolom Periode)
+const sheet = ref({ open: false, bulan: '', judul: '' })
+const bukaDonatur = (r) => (r.url_donatur ? openUrl(r.url_donatur) : (sheet.value = { open: true, bulan: r.bulan, judul: r.judul }))
 
 async function muat() {
   loading.value = true
@@ -54,7 +58,7 @@ onMounted(muat)
                   <p class="text-[13px] font-bold text-gray-900 leading-snug">{{ r.judul }}</p>
                   <div class="mt-2 flex flex-wrap gap-2">
                     <button v-if="r.url_laporan" type="button" class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-bold text-white active:scale-95 transition-transform" style="background: var(--lime)" @click="openUrl(r.url_laporan)"><Icon name="download" class="w-3.5 h-3.5" />{{ t('laporan.report') }}</button>
-                    <button v-if="r.url_donatur" type="button" class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-bold text-[color:var(--lime-text)] bg-[#f0f6fc] border border-[#bfd7ee] active:scale-95 transition-transform" @click="openUrl(r.url_donatur)"><Icon name="users" class="w-3.5 h-3.5" />{{ t('laporan.donorList') }}</button>
+                    <button v-if="r.url_donatur || r.bulan" type="button" class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-bold text-[color:var(--lime-text)] bg-[#f0f6fc] border border-[#bfd7ee] active:scale-95 transition-transform" @click="bukaDonatur(r)"><Icon name="users" class="w-3.5 h-3.5" />{{ t('laporan.donorList') }}</button>
                   </div>
                 </div>
               </li>
@@ -66,6 +70,7 @@ onMounted(muat)
         <p class="mt-4 px-2 text-center text-[11px] leading-relaxed text-gray-500">{{ t('laporan.note') }}</p>
       </div>
 
+      <DonaturBulanSheet :open="sheet.open" :bulan="sheet.bulan" :judul="sheet.judul" @close="sheet.open = false" />
       <AppFooter />
     </div>
   </div>

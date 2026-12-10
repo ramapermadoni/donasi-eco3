@@ -75,7 +75,15 @@ PENYALURAN = [  # slug, judul, indeks program, tanggal mundur (hari), lokasi
 	("contoh-salur-modal-ibu-pasar", "Modal Usaha Diserahkan ke 8 Ibu Pedagang", 6, 15, "Pasar Johar"),
 	("contoh-salur-musala-atap", "Perbaikan Atap Musala Selesai", 4, 25, "Kampung Kauman"),
 ]
-LAPORAN = ["[Contoh] Laporan donasi Januari", "[Contoh] Laporan donasi Februari", "[Contoh] Laporan donasi Maret"]
+BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+
+def _laporan_bulanan():
+	"""Tiga laporan contoh: bulan ini dan dua bulan sebelumnya (periode nyata, supaya tombol List Donatur menampilkan donatur bulan itu)."""
+	from frappe.utils import add_months, getdate, nowdate
+
+	awal = getdate(nowdate()).replace(day=1)
+	return [(f"[Contoh] Laporan donasi {BULAN_ID[m.month - 1]} {m.year}", m) for m in (add_months(awal, -2), add_months(awal, -1), awal)]
 BANNER = [("banner-1", "[Contoh] Berbagi itu mudah", "/campaigns"), ("banner-2", "[Contoh] Tunaikan zakat", "/zakat"), ("banner-3", "[Contoh] Mushaf untuk pelosok", "/campaigns/contoh-mushaf-untuk-pelosok")]
 VIDEO = [("tegak", 0, "[Contoh] Air bersih untuk Dusun Karang Tengah"), ("persegi", 1, "[Contoh] Beasiswa santri yatim"), ("mendatar", 3, "[Contoh] Sembako untuk dhuafa Ramadan")]
 
@@ -138,7 +146,7 @@ def pasang(commit=1, donasi=True):
 
 
 def _donasi(kamp, donors, donation, notifikasi):
-	"""~45 donasi: 38 Paid tersebar 30 hari (sesuai fraksi target), 4 Pending, 2 Expired, 1 Failed."""
+	"""~45 donasi: 38 Paid tersebar 85 hari (mencakup tiga bulan laporan) (sesuai fraksi target), 4 Pending, 2 Expired, 1 Failed."""
 	n_nama = 0
 	paid = []
 	for i, slug in enumerate(kamp):
@@ -163,7 +171,7 @@ def _donasi(kamp, donors, donation, notifikasi):
 			d.db_set("donor", donors[j // 3 % len(donors)])
 			d.reload()
 		d.mark_paid()
-		d.db_set("paid_at", add_to_date(now_datetime(), days=-(j * 29 // max(1, len(paid) - 1)), hours=-(j % 7)))
+		d.db_set("paid_at", add_to_date(now_datetime(), days=-(j * 84 // max(1, len(paid) - 1)), hours=-(j % 7)))
 		if pesan and j % 2 == 0:  # amin dari beberapa donor
 			for a in range(1 + j % 4):
 				frappe.get_doc({"doctype": "Doa Amin", "donation": d.name, "actor": f"contoh-{a}-{j}", "actor_name": "Donatur", "delta": 1}).insert(ignore_permissions=True)
@@ -192,13 +200,18 @@ def _konten(kamp, laporan=True):
 			frappe.get_doc({"doctype": "Artikel", "slug": slug, "title": TANDA + judul, "excerpt": ringkas_, "category": kat, "image_url": G + gambar + ".webp", "tanggal": add_days(tgl(), -(i * 4 + 1)),
 				"author": "Redaksi (contoh)", "is_sample": 1, "body_html": f"<p>{ringkas_}</p><p>Artikel ini contoh untuk demonstrasi; tulis isi aslimu di Desk.</p>",
 				"related": "\n".join(a[0] for a in ARTIKEL if a[0] != slug)[:300]}).insert(ignore_permissions=True)
-	for j in LAPORAN if laporan else []:
-		# Tautan nyata: PDF laporan contoh (/contoh/laporan/<bulan>.pdf, dari ui/public/contoh) dan daftar donatur situs (/donasi?tab=donatur)
-		url = {"url_laporan": f"/contoh/laporan/{j.rsplit(' ', 1)[-1].lower()}.pdf", "url_donatur": "/donasi?tab=donatur"}
-		if not _ada("Laporan Donasi", {"judul": j}):
-			frappe.get_doc({"doctype": "Laporan Donasi", "judul": j, **url}).insert(ignore_permissions=True)
-		else:  # perbaiki entri lama yang tertaut ke alamat palsu (contoh.invalid)
-			frappe.db.set_value("Laporan Donasi", {"judul": j}, url)
+	if laporan:
+		daftar = _laporan_bulanan()
+		for lama in frappe.get_all("Laporan Donasi", {"judul": ["like", TANDA + "Laporan donasi%"]}, pluck="name"):
+			if frappe.db.get_value("Laporan Donasi", lama, "judul") not in {j for j, _ in daftar}:
+				frappe.delete_doc("Laporan Donasi", lama, force=1, ignore_permissions=True)  # entri paket lama (judul bulan lain)
+		for j, m in daftar:
+			# url_laporan: PDF contoh (ui/public/contoh/laporan/<bulan>.pdf). url_donatur dikosongkan: tombol List Donatur menampilkan donatur bulan itu (kolom periode)
+			vals = {"periode": m, "url_laporan": f"/contoh/laporan/{BULAN_ID[m.month - 1].lower()}.pdf", "url_donatur": None}
+			if not _ada("Laporan Donasi", {"judul": j}):
+				frappe.get_doc({"doctype": "Laporan Donasi", "judul": j, **vals}).insert(ignore_permissions=True)
+			else:
+				frappe.db.set_value("Laporan Donasi", {"judul": j}, vals)
 	for i, (g, alt, href) in enumerate(BANNER):
 		src = G + g + ".webp"
 		if not _ada("Banner", {"src": src}):

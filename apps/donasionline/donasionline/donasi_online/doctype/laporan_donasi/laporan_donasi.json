@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "judul",
+  "periode",
   "url_laporan",
   "url_donatur"
  ],
@@ -18,6 +19,12 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "periode",
+   "label": "Periode (tanggal berapa pun di bulan laporan)",
+   "fieldtype": "Date",
+   "description": "Diisi: tombol List Donatur di situs menampilkan donatur bulan ini. Kosongkan jika memakai URL Donatur sendiri."
+  },
+  {
    "fieldname": "url_laporan",
    "label": "URL Laporan",
    "fieldtype": "Data"
@@ -25,14 +32,15 @@
   {
    "fieldname": "url_donatur",
    "label": "URL Donatur",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "description": "Opsional. Bila diisi, tombol List Donatur membuka tautan ini; bila kosong dan Periode terisi, menampilkan donatur bulan itu."
   }
  ],
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
  "links": [],
- "modified": "2026-11-22 12:00:00.000000",
+ "modified": "2026-12-10 10:00:00.000000",
  "creation": "2026-11-22 12:00:00.000000",
  "permissions": [
   {

@@ -48,3 +48,12 @@ Snapshot lama situs sedekah.id (kampanye, mitra, penyaluran, artikel, video, dat
 
 Catatan: penomoran Journal Entry yang sudah terpakai tidak kembali (ada celah nomor), dan log perubahan/dokumen terhapus tetap ada sebagai jejak audit. Cancel ditolak bila periode akuntansinya sudah ditutup. Bila pembukuan akan dipakai resmi, lebih bersih mereview di situs percobaan terpisah.
 
+## Laporan contoh dan tombol List Donatur
+
+Halaman Laporan situs punya dua tombol per laporan:
+
+- **Laporan**: membuka `URL Laporan`. Data contoh memakai PDF fiktif di `/contoh/laporan/<bulan>.pdf` (12 berkas; dibuat `tools/buat_laporan_contoh.py`, ikut build UI).
+- **List Donatur**: bila `URL Donatur` diisi, membuka tautan itu. Bila **kosong** dan kolom **Periode** terisi, membuka *bottom sheet* berisi **donatur pada bulan itu** (donasi Paid dengan `paid_at` di bulan tersebut; nama disamarkan, tanpa pesan/nomor; dimuat bertahap). Tanpa keduanya, tombol tidak tampil.
+
+Data contoh membuat tiga laporan: bulan ini dan dua bulan sebelumnya (judul memuat bulan dan tahun, Periode terisi, URL Donatur kosong), dan donasi contoh tersebar sekitar 85 hari agar tiap bulan ada isinya. Menjalankan `pasang` ulang memperbaiki laporan contoh lama dan mengganti yang berjudul bulan lain. Endpoint: `GET /api/teman?bulan=YYYY-MM` (format salah ditolak). Kolom baru Periode butuh `bench --site <situs> migrate`.
+
